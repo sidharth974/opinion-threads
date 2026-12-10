@@ -2,6 +2,7 @@ import { TourTarget } from '@/providers/tour-provider';
 import { Image } from 'expo-image';
 import { FileText, Music, Plus, Send, Video as VideoIcon, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
+import type { ElementRef, Ref } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -105,6 +106,7 @@ export function CommentInput({
   onCancelReply,
   canSend,
   placeholder = 'Add to the discussion…',
+  inputRef,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -119,6 +121,7 @@ export function CommentInput({
   onCancelReply: () => void;
   canSend: boolean;
   placeholder?: string;
+  inputRef?: Ref<ElementRef<typeof TextInput>>;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -155,6 +158,7 @@ export function CommentInput({
         ) : null}
         <TourTarget id="compose" style={{ flex: 1 }}>
         <TextInput
+          ref={inputRef}
           value={value}
           onChangeText={onChange}
           placeholder={placeholder}

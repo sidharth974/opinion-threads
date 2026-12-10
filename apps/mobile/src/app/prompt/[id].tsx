@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ElementRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
@@ -83,6 +83,7 @@ export default function ThreadScreen() {
   const scrollToId = useRef<string | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<ThreadNode | null>(null);
+  const inputRef = useRef<ElementRef<typeof TextInput>>(null);
   const [menu, setMenu] = useState<ThreadNode | null>(null);
   const [reporting, setReporting] = useState<ThreadNode | null>(null);
   const [editing, setEditing] = useState<ThreadNode | null>(null);
@@ -204,7 +205,10 @@ export default function ThreadScreen() {
         }}
         onReact={(tid, reaction) => react.mutate({ threadId: tid, reaction }, { onError: (e) => toast.show(errorMessage(e), 'error') })}
         onPickReaction={setReactFor}
-        onReply={setReplyTo}
+        onReply={(n) => {
+          setReplyTo(n);
+          setTimeout(() => inputRef.current?.focus(), 50);
+        }}
         onMore={setMenu}
         tourReact={item.node.id === flat[0]?.node.id}
       />
@@ -309,6 +313,7 @@ export default function ThreadScreen() {
 
         {canComment ? (
           <CommentInput
+            inputRef={inputRef}
             value={text}
             onChange={setText}
             onSend={send}

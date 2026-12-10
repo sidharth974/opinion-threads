@@ -1,3 +1,4 @@
+import { encodeAvatar, parseAvatar } from '@/lib/avatar-code';
 import { avatarGradient, dayLabel, formatBytes, formatDuration, shortHandle, timeLeft } from '@/lib/format';
 import { buildShareSeries } from '@/lib/insights';
 import { buildPollOptions, percentages, slugify } from '@/lib/polls';
@@ -158,7 +159,6 @@ describe('accent themes', () => {
   });
 });
 
-import { encodeAvatar, parseAvatar } from '@/lib/avatar-code';
 describe('avatar code', () => {
   it('round-trips and fits the 16-char column', () => {
     const v = encodeAvatar('no', 'abcdefghijklmnop');

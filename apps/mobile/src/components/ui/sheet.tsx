@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Keyboard, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
@@ -14,6 +14,10 @@ export function Sheet({ visible, onClose, title, children }: {
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // The modal sits above the app, not above the keyboard: close the keyboard so the sheet is never hidden behind it.
+  useEffect(() => {
+    if (visible) Keyboard.dismiss();
+  }, [visible]);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }}>
