@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { keys } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
-import { isThemePref, useTheme } from '@/theme/theme-provider';
+import { useTheme } from '@/theme/theme-provider';
 import { isAccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
 
@@ -32,7 +32,7 @@ const ProfileCtx = createContext<Ctx>({
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const uid = session?.user.id ?? null;
-  const { setPref, setAccent } = useTheme();
+  const { setAccent } = useTheme();
   const [preview, setPreview] = useState<{ uid: string | null; on: boolean }>({ uid: null, on: false });
 
   const q = useQuery({
@@ -45,12 +45,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // Server is the source of truth for the theme preference once signed in.
-  const themePref = q.data?.theme_pref;
-  useEffect(() => {
-    if (isThemePref(themePref)) setPref(themePref);
-  }, [themePref, setPref]);
-
+  // Server is the source of truth for the theme once signed in.
   const accentPref = q.data?.accent_theme;
   useEffect(() => {
     if (isAccentId(accentPref)) setAccent(accentPref);

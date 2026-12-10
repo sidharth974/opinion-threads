@@ -12,15 +12,22 @@ import { radius } from '@/theme/tokens';
 import type { MediaItem } from '@/types/db';
 
 /** Image, or video poster that turns into an inline player on tap (mockup: play button + duration chip). */
-export function MediaView({ item, height = 120, cover }: { item: MediaItem; height?: number; cover?: boolean }) {
+/** Tile takes the media's own shape (clamped so very tall/wide files stay reasonable); contained, never cropped. */
+export function mediaRatio(item: Pick<MediaItem, 'width' | 'height'>): number {
+  if (!item.width || !item.height) return 16 / 9;
+  return Math.min(2.2, Math.max(0.75, item.width / item.height));
+}
+
+export function MediaView({ item, cover }: { item: MediaItem; cover?: boolean }) {
+  const aspectRatio = mediaRatio(item);
   const { colors } = useTheme();
   const url = useMediaUrl(item.bucket, item.path);
   const thumb = useMediaUrl(item.bucket, item.thumb_path);
   const [playing, setPlaying] = useState(false);
 
   const frame: ViewStyle = cover
-    ? { height, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: colors.surface2 }
-    : { height, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2 };
+    ? { aspectRatio, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: colors.surface2 }
+    : { aspectRatio, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2 };
 
   if (item.kind === 'file') {
     const ext = (item.name?.split('.').pop() ?? 'file').toUpperCase().slice(0, 5);
@@ -65,7 +72,7 @@ export function MediaView({ item, height = 120, cover }: { item: MediaItem; heig
     return (
       <View style={frame}>
         {url ? (
-          <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="cover" transition={150} accessibilityLabel="Attached image" />
+          <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="contain" transition={150} accessibilityLabel="Attached image" />
         ) : null}
       </View>
     );
@@ -77,7 +84,7 @@ export function MediaView({ item, height = 120, cover }: { item: MediaItem; heig
         <InlineVideo url={url} />
       ) : (
         <Pressable accessibilityRole="button" accessibilityLabel="Play video" onPress={() => setPlaying(true)} style={{ flex: 1 }}>
-          {thumb ? <Image source={{ uri: thumb }} style={{ flex: 1 }} contentFit="cover" /> : null}
+          {thumb ? <Image source={{ uri: thumb }} style={{ flex: 1 }} contentFit="contain" /> : null}
           <View
             style={{
               position: 'absolute',

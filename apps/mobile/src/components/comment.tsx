@@ -141,7 +141,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
         )}
 
         {visible
-          ? node.media.map((m) => <MediaView key={m.id} item={m} height={100} />)
+          ? node.media.map((m) => <MediaView key={m.id} item={m} />)
           : null}
 
         {visible ? (

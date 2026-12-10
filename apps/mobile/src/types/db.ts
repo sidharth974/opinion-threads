@@ -183,7 +183,17 @@ export type NotificationKind =
   | 'spotlight_won'
   | 'spotlight_reminder'
   | 'spotlight_post'
+  | 'streak'
   | 'system';
+
+export type MyStreak = {
+  streak: number;
+  longest: number;
+  active_today: boolean;
+  /** Last 7 UTC days, oldest first; the last entry is today. */
+  days: boolean[];
+  week_score: number;
+};
 
 export type AppNotification = {
   id: string;

@@ -3,8 +3,9 @@ import { Bell, Dices, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
+import { StreakCard } from '@/components/streak';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
-import { Avatar, Button, Card, Note, Segmented, Switch } from '@/components/ui/primitives';
+import { Avatar, Button, Card, Note, Switch } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { ThemePicker } from '@/features/profile-form';
@@ -14,13 +15,13 @@ import { errorMessage } from '@/lib/errors';
 import { shortHandle } from '@/lib/format';
 import { registerForPush, unregisterPush } from '@/lib/push';
 import { useProfile } from '@/providers/profile-provider';
-import { useTheme, type ThemePref } from '@/theme/theme-provider';
-import { isAccentId, withAlpha, type AccentId } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme-provider';
+import { withAlpha, type AccentId } from '@/theme/tokens';
 
 export default function ProfileScreen() {
   const toast = useToast();
   const router = useRouter();
-  const { colors, setPref, accent, setAccent } = useTheme();
+  const { colors, accent, setAccent } = useTheme();
   const { profile, isOwner } = useProfile();
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
@@ -32,11 +33,6 @@ export default function ProfileScreen() {
 
   const onToggleName = (on: boolean) =>
     update.mutate({ is_anonymous: !on }, { onError: (e) => toast.show(errorMessage(e), 'error') });
-
-  const onTheme = (p: ThemePref) => {
-    setPref(p);
-    update.mutate({ theme_pref: p }, { onError: (e) => toast.show(errorMessage(e), 'error') });
-  };
 
   const onAccent = (a: AccentId) => {
     setAccent(a);
@@ -146,22 +142,14 @@ export default function ProfileScreen() {
         </Card>
 
         <Card>
-          <Text size={14} weight="semibold" style={{ marginBottom: 8 }}>
-            Appearance
+          <StreakCard />
+        </Card>
+
+        <Card>
+          <Text size={14} weight="semibold" style={{ marginBottom: 10 }}>
+            Theme
           </Text>
-          <Segmented
-            value={profile.theme_pref}
-            onChange={onTheme}
-            options={[
-              { value: 'system', label: 'System' },
-              { value: 'dark', label: 'Dark' },
-              { value: 'light', label: 'Light' },
-            ]}
-          />
-          <Text size={14} weight="semibold" style={{ marginTop: 16, marginBottom: 10 }}>
-            Colour theme
-          </Text>
-          <ThemePicker value={isAccentId(accent) ? (accent as AccentId) : 'neon'} onChange={onAccent} />
+          <ThemePicker value={accent} onChange={onAccent} />
         </Card>
 
         <Card>

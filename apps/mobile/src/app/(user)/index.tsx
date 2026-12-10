@@ -6,6 +6,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { NotificationBell } from '@/components/notification-bell';
 import { PromptCard } from '@/components/prompt-card';
 import { SpotlightBanner } from '@/components/spotlight-banner';
+import { StreakBanner } from '@/components/streak';
 import { AppBar, Screen } from '@/components/ui/layout';
 import { Chip, EmptyState, ErrorState, Loading } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -56,7 +57,7 @@ export default function FeedScreen() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setViewAsUser(false)}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingLeft: 8, paddingRight: 10, borderRadius: 999, backgroundColor: withAlpha('#D1FE17', 0.12) }}>
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingLeft: 8, paddingRight: 10, borderRadius: 999, backgroundColor: withAlpha(colors.accent, 0.12) }}>
                 <Eye size={14} strokeWidth={1.8} color={colors.accentInk} />
                 <Text size={11} color="accentInk">
                   Exit preview
@@ -76,6 +77,7 @@ export default function FeedScreen() {
         ListHeaderComponent={
           <View>
             <SpotlightBanner />
+            <StreakBanner />
             {(categories.data?.length ?? 0) > 0 ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
                 <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />

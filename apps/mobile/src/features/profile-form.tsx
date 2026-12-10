@@ -4,7 +4,7 @@ import { Avatar, Chip } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
-import { ACCENT_IDS, accentThemes, fonts, type AccentId } from '@/theme/tokens';
+import { ACCENT_IDS, fonts, themes, type AccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
 
 export const GENDERS: { value: NonNullable<Profile['gender']>; label: string }[] = [
@@ -167,14 +167,14 @@ export function InterestChips({ value, onChange }: { value: string[]; onChange: 
   );
 }
 
-/** Slack-style colour themes. */
+/** Catppuccin flavour picker: each card previews its own palette. */
 export function ThemePicker({ value, onChange }: { value: AccentId; onChange: (v: AccentId) => void }) {
-  const { colors, name } = useTheme();
+  const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {ACCENT_IDS.map((id) => {
-        const spec = accentThemes[id];
-        const swatch = name === 'dark' ? spec.dark.accent : spec.light.accent;
+        const spec = themes[id];
+        const p = spec.palette;
         const on = value === id;
         return (
           <Pressable
@@ -183,23 +183,25 @@ export function ThemePicker({ value, onChange }: { value: AccentId; onChange: (v
             accessibilityLabel={`${spec.label} theme`}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(id)}
-            style={{ alignItems: 'center', gap: 6, width: 62 }}>
-            <View
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 16,
-                backgroundColor: colors.surface2,
-                borderWidth: 2,
-                borderColor: on ? swatch : colors.border,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: swatch }} />
+            style={{ width: '48%', borderRadius: 16, padding: 10, backgroundColor: p.bg, borderWidth: 2, borderColor: on ? p.accent : colors.border }}>
+            <View style={{ borderRadius: 10, padding: 8, gap: 6, backgroundColor: p.surface }}>
+              <View style={{ height: 6, width: '70%', borderRadius: 3, backgroundColor: p.text }} />
+              <View style={{ height: 6, width: '45%', borderRadius: 3, backgroundColor: p.muted }} />
+              <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
+                {p.stance.slice(0, 4).map((c, i) => (
+                  <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c }} />
+                ))}
+              </View>
             </View>
-            <Text size={11} weight={on ? 'semibold' : 'regular'} color={on ? 'text' : 'muted'}>
-              {spec.label}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 6 }}>
+              <Text size={12.5} weight="semibold" style={{ color: p.text, flex: 1 }}>
+                {spec.label}
+              </Text>
+              <Text size={10.5} style={{ color: p.muted }}>
+                {spec.name}
+              </Text>
+              {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.accent }} /> : null}
+            </View>
           </Pressable>
         );
       })}

@@ -5,6 +5,7 @@ import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } fro
 
 import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Comment } from '@/components/comment';
+import { MediaView } from '@/components/media-view';
 import { CommentInput } from '@/components/comment-input';
 import { PollBars } from '@/components/poll-bars';
 import { Button, EmptyState, ErrorState, Loading, Note } from '@/components/ui/primitives';
@@ -215,6 +216,9 @@ export default function ThreadScreen() {
 
   const header = (
     <View style={{ gap: 10, paddingBottom: 12 }}>
+      {prompt.media.map((m) => (
+        <MediaView key={m.id} item={m} />
+      ))}
       <Text size={15} weight="semibold" lineHeight={20}>
         {prompt.title}
       </Text>

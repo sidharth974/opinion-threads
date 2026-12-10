@@ -54,7 +54,7 @@ export function AttachmentTray({ items, onRemove, size = 56 }: { items: Attachme
               ) : null}
             </View>
           ) : a.thumbUri ?? (a.kind === 'image' ? a.localUri : null) ? (
-            <Image source={{ uri: (a.thumbUri ?? a.localUri) as string }} style={{ flex: 1 }} contentFit="cover" />
+            <Image source={{ uri: (a.thumbUri ?? a.localUri) as string }} style={{ flex: 1 }} contentFit="contain" />
           ) : (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
               <VideoIcon size={18} color={colors.muted} />

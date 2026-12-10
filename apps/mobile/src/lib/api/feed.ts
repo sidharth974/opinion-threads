@@ -104,6 +104,7 @@ export function useCastVote() {
       void qc.invalidateQueries({ queryKey: keys.results(promptId) });
       void qc.invalidateQueries({ queryKey: keys.prompt(promptId) });
       void qc.invalidateQueries({ queryKey: keys.feedAll });
+      void qc.invalidateQueries({ queryKey: keys.streak });
       // Comment stance mirrors the vote.
       void qc.invalidateQueries({ queryKey: keys.threads(promptId) });
     },

@@ -12,7 +12,6 @@ import { registerForPush } from '@/lib/push';
 import { AGE_RANGES, AvatarPicker, ChoiceChips, GENDERS, InterestChips, SectionLabel, TextField, ThemePicker } from '@/features/profile-form';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
-import { isAccentId, type AccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
 
 const STEPS = ['You', 'About you', 'Interests', 'Make it yours'] as const;
@@ -137,8 +136,8 @@ export default function Onboarding() {
               </Text>
               <Switch value={push} onValueChange={setPush} accessibilityLabel="Notifications" />
             </View>
-            <SectionLabel title="Colour theme" hint="Changes the accent colour across the app." />
-            <ThemePicker value={isAccentId(accent) ? (accent as AccentId) : 'neon'} onChange={setAccent} />
+            <SectionLabel title="Colour theme" hint="Pick a Catppuccin flavour. You can change it later in Profile." />
+            <ThemePicker value={accent} onChange={setAccent} />
           </>
         ) : null}
       </ScrollView>

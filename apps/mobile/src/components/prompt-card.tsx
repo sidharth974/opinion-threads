@@ -50,7 +50,7 @@ function PromptCardBase({
 
   return (
     <Card onPress={() => onOpen(prompt.id)} accessibilityLabel={prompt.title}>
-      {prompt.is_open && cover ? <MediaView item={cover} height={150} cover /> : null}
+      {prompt.is_open && cover ? <MediaView item={cover} cover /> : null}
       {prompt.is_open ? (
         <Tag live>
           ● Live · {timeLabel(published)}

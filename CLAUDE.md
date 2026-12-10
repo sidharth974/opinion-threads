@@ -60,3 +60,8 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Themes:** Slack-style accent themes (`theme/tokens.ts` `accentThemes`), stored in `profiles.accent_theme`.
 - **Delivery:** `.github/workflows/mobile-update.yml` publishes OTA updates on push; native changes need a new build + `version` bump.
 - Not built: live streaming (needs a video provider), SQL/E2E tests.
+
+## Added in `0015`
+- **Themes:** four Catppuccin flavours via `@catppuccin/palette` (`theme/tokens.ts` `themes`: mocha/macchiato/frappe dark, latte light), stored in `profiles.accent_theme`; the old System/Dark/Light + accent options are gone.
+- **Streaks:** `get_my_streak()` RPC, daily `private.streak_tick()` cron (keep-alive nudges + 3/7/14/30/60/100 milestones as `streak` notifications), `components/streak.tsx` (feed banner, profile card).
+- Media tiles use each file's own aspect ratio (`mediaRatio`, contained not cropped); prompt media shows on the thread screen; animated sliding tab indicator in `components/ui/tab-bar.tsx`.

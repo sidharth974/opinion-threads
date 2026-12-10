@@ -31,5 +31,6 @@ export const keys = {
   notifications: ['notifications'] as const,
   unread: ['notifications', 'unread'] as const,
   spotlight: ['spotlight'] as const,
+  streak: ['streak'] as const,
   mediaUrl: (bucket: string, path: string) => ['media-url', bucket, path] as const,
 };

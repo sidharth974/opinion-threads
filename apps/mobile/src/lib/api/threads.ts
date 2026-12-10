@@ -96,6 +96,7 @@ export function usePostThread(promptId: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.threads(promptId) });
       void qc.invalidateQueries({ queryKey: keys.prompt(promptId) });
+      void qc.invalidateQueries({ queryKey: keys.streak });
     },
   });
 }
