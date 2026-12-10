@@ -14,26 +14,35 @@ async function ask(userText: string): Promise<string> {
   const signal = AbortSignal.timeout(30_000);
 
   if (provider === 'gemini') {
-    const primary = Deno.env.get('AI_MODEL') ?? 'gemini-flash-latest';
-    const fallback = Deno.env.get('AI_FALLBACK_MODEL') ?? 'gemini-flash-lite-latest';
+    const primary = Deno.env.get('AI_MODEL') ?? 'gemini-flash-lite-latest';
+    const fallback = Deno.env.get('AI_FALLBACK_MODEL') ?? 'gemini-flash-latest';
     // Google returns 429/503 under load: retry once, then fall back to a lighter model.
-    let res!: Response;
+    let res: Response | null = null;
     let model = primary;
-    for (const [m, wait] of [[primary, 0], [primary, 2500], [fallback, 0]] as const) {
+    let lastErr = '';
+    // Slow, overloaded (429/503) or timed out: retry once, then fall back to the fast lite model.
+    for (const [m, wait, ms] of [[primary, 0, 20_000], [primary, 1500, 20_000], [fallback, 0, 25_000]] as const) {
       if (wait) await new Promise((r) => setTimeout(r, wait));
       model = m;
-      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: 'POST',
-        signal: AbortSignal.timeout(30_000),
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents: [{ role: 'user', parts: [{ text: userText }] }],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 500, responseMimeType: 'application/json' },
-        }),
-      });
+      try {
+        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+          method: 'POST',
+          signal: AbortSignal.timeout(ms),
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: 'application/json' },
+          }),
+        });
+      } catch (e) {
+        res = null;
+        lastErr = e instanceof Error ? e.message : String(e);
+        continue;
+      }
       if (res.ok || (res.status !== 429 && res.status !== 503)) break;
     }
+    if (!res) throw new Error(`ai_unreachable ${model} ${lastErr}`.slice(0, 160));
     if (!res.ok) throw new Error(`ai_http_${res.status} ${model} ${(await res.text()).slice(0, 160).replace(/\s+/g, ' ')}`);
     const j = await res.json();
     return String(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '');
