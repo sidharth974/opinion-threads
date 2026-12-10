@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
@@ -78,6 +78,8 @@ export default function ThreadScreen() {
   const ban = useSetUserBan();
   const archive = useArchivePrompt();
 
+  const listRef = useRef<FlatList<FlatThread>>(null);
+  const [scrollToId, setScrollToId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<ThreadNode | null>(null);
   const [menu, setMenu] = useState<ThreadNode | null>(null);
@@ -91,6 +93,15 @@ export default function ThreadScreen() {
 
   const rows = threadsQ.data;
   const flat = useMemo<FlatThread[]>(() => flattenTree(buildThreadTree(rows ?? [])), [rows]);
+  // After sending, bring the new comment into view above the keyboard once it appears in the list.
+  useEffect(() => {
+    if (!scrollToId) return;
+    const index = flat.findIndex((f) => f.node.id === scrollToId);
+    if (index < 0) return;
+    setScrollToId(null);
+    const t = setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }), 80);
+    return () => clearTimeout(t);
+  }, [flat, scrollToId]);
   const authorIds = useMemo(() => (rows ?? []).map((r) => r.author_id).filter((x): x is string => !!x), [rows]);
   const names = useAuthorNames(promptId, authorIds, moderating).data;
 
@@ -120,7 +131,8 @@ export default function ThreadScreen() {
     post.mutate(
       { parentId: replyTo?.id ?? null, content, mediaIds: att.mediaIds },
       {
-        onSuccess: () => {
+        onSuccess: (newId) => {
+          setScrollToId(newId);
           setText('');
           setReplyTo(null);
           att.reset();
@@ -262,6 +274,11 @@ export default function ThreadScreen() {
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
+          ref={listRef}
+          onScrollToIndexFailed={(info) => {
+            listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: true });
+            setTimeout(() => listRef.current?.scrollToIndex({ index: info.index, viewPosition: 0.5, animated: true }), 200);
+          }}
           data={flat}
           keyExtractor={(i) => i.node.id}
           renderItem={renderItem}
