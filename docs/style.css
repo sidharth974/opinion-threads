@@ -234,3 +234,21 @@ html:not(.js) .mini-bar i{animation-play-state:running}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .reveal{opacity:1;transform:none}.floaty{display:none}}
 
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+
+/* DiceBear avatars, avatar picker and tour mock-ups */
+.cmt .av,.cm .av{object-fit:cover;background:none;overflow:hidden;display:block}
+.pk{display:grid;justify-items:center;gap:7px}.pk .big{width:64px;height:64px;border-radius:50%}
+.shuf{display:inline-flex;gap:4px;align-items:center;font-size:9.5px;padding:4px 10px;border-radius:999px;background:#191C26}.shuf .i{width:11px;height:11px}
+.sty{overflow:hidden;white-space:nowrap}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;justify-items:center}
+.agrid img{width:38px;height:38px;border-radius:50%;padding:2px;border:2px solid transparent;box-sizing:content-box}.agrid img.sel{border-color:var(--acc)}
+.swatches{display:flex;justify-content:center;gap:8px;margin-top:auto}.swatches i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.tour{position:relative}.tour .dim{position:absolute;inset:0;background:rgba(6,8,14,.72);border-radius:inherit}
+.tour .t{position:relative;z-index:2}.tour .ring{position:relative;z-index:3;box-shadow:0 0 0 3px #0b0c10,0 0 0 5px var(--acc);animation:ringpulse 1.6s ease-out infinite}
+.tour .tip{position:absolute;z-index:4;left:10px;right:10px;top:78px;background:#13151C;border:1px solid rgba(209,254,23,.35);border-radius:16px;padding:11px;display:grid;gap:6px;box-shadow:0 14px 30px rgba(0,0,0,.55);animation:slidein .6s .4s both}
+.tour .tip::before{content:"";position:absolute;top:-6px;right:34px;width:12px;height:12px;background:#13151C;border-left:1px solid rgba(209,254,23,.35);border-top:1px solid rgba(209,254,23,.35);transform:rotate(45deg)}
+.tip .th{display:flex;gap:7px;align-items:center}.tip .n{width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font-size:10px;font-weight:700}.tip b{font-size:12px}
+.tip p{margin:0;color:#aab0c2;font-size:10px;line-height:1.35}
+.tip .pg{display:flex;gap:3px}.tip .pg i{flex:1;height:3px;border-radius:2px;background:#2a2e3d}.tip .pg i.on{flex:3;background:var(--acc)}
+.tip .bt{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.tip .sk{color:#8A8FA3;font-size:10px}.tip .go{background:var(--acc);color:var(--on);padding:5px 13px;border-radius:999px;font-size:10px;font-weight:700}
+@keyframes ringpulse{0%{box-shadow:0 0 0 3px #0b0c10,0 0 0 5px var(--acc),0 0 0 5px transparent}100%{box-shadow:0 0 0 3px #0b0c10,0 0 0 5px var(--acc),0 0 0 14px transparent}}

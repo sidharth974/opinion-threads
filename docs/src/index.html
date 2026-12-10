@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Opinion Threads: pick a side, then talk it out</title>
-<meta name="description" content="Vote on a live prompt, then discuss it in threaded chat. Anonymous by default, with streaks, a weekly Spotlight and image, video and file attachments. Free Android app.">
+<meta name="description" content="Vote on a live prompt, then discuss it in threaded chat. Anonymous by default, with streaks, a weekly Spotlight, 16 avatar styles and image, video and file attachments. Free Android app.">
 <meta name="theme-color" content="#F6F7FA">
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add("js")</script>
@@ -42,8 +42,8 @@
       <h4>Should remote work be the default for every office job?</h4>
       <div class="bar mine"><i style="--w:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
       <div class="bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
-      <div class="cmt"><div class="av">🦊</div><div><b>Quiet Falcon 4821</b>Commutes are the real cost. Give people the choice.</div></div>
-      <div class="cmt two"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093</b>Offices still win for new hires.</div></div>
+      <div class="cmt"><img class="av" src="avatars/falcon.svg" alt="" width="24" height="24" loading="lazy"><div><b>Quiet Falcon 4821</b>Commutes are the real cost. Give people the choice.</div></div>
+      <div class="cmt two"><img class="av" src="avatars/otter.svg" alt="" width="24" height="24" loading="lazy"><div><b>Brave Otter 1093</b>Offices still win for new hires.</div></div>
     </div>
     <div class="tabs"><div class="on">{{icon:message-circle}}Feed</div><div>{{icon:user}}Profile</div></div>
   </div></div>
@@ -52,7 +52,7 @@
 <section id="screens"><div class="wrap showcase">
   <div class="eyebrow reveal">Inside the app</div>
   <h2 class="reveal">A closer look</h2>
-  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more.</p>
+  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more, including the avatar picker and the in-app tour.</p>
   <div class="themebar reveal" role="group" aria-label="Try a colour theme">
     <span>Try a theme</span>
     <button style="--c:#D1FE17" data-acc="#D1FE17" data-on="#0b0c10" aria-pressed="true" aria-label="Neon"></button>
@@ -77,8 +77,8 @@
       <div class="t"><b style="font-size:13px">Thread</b></div>
       <div style="font-size:12px;font-weight:600;line-height:1.3">Should remote work be the default for every office job?</div>
       <div><div class="mini-bar me"><i style="--w:62%;background:var(--acc)"></i><span>Yes, by default</span><span>62%</span></div><div class="mini-bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div></div>
-      <div class="cm"><div class="av" style="background:#B58CFF">🦊</div><div><b>Quiet Falcon 4821 <span class="stance fill-acc">Yes</span></b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span><span class="rx">🔥 4</span><span class="rx">😮 1</span></div></div>
-      <div class="cm rep"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093 <span class="stance" style="background:rgba(124,140,255,.2);color:#7C8CFF">No</span></b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
+      <div class="cm"><img class="av" src="avatars/falcon.svg" alt="" width="24" height="24" loading="lazy"><div><b>Quiet Falcon 4821 <span class="stance fill-acc">Yes</span></b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span><span class="rx">🔥 4</span><span class="rx">😮 1</span></div></div>
+      <div class="cm rep"><img class="av" src="avatars/otter.svg" alt="" width="24" height="24" loading="lazy"><div><b>Brave Otter 1093 <span class="stance" style="background:rgba(124,140,255,.2);color:#7C8CFF">No</span></b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
       <div class="inp"><div class="s" style="background:#191C26;color:var(--acc)">{{icon:plus}}</div><div class="f">Add to the discussion…</div><div class="s">{{icon:send}}</div></div>
     </div></div><h3>Vote, then debate</h3><p>Live results and threaded replies.</p></div>
 
@@ -102,7 +102,26 @@
       <div class="dlg"><b>Publish now?</b><p>"Which global shift will matter most in 2027?" will go live and notify members.</p><div class="bt"><span>Cancel</span><span class="go">Publish</span></div></div>
     </div></div><h3>Owner tools</h3><p>Draft, edit, schedule, publish.</p></div>
 
+
     <div class="item reveal" style="--d:.32s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Edit profile</b></div>
+      <div class="pk"><img class="big" src="avatars/hero.svg" alt="" width="64" height="64" loading="lazy"><span class="shuf">{{icon:shuffle}}Surprise me</span></div>
+      <div class="chips sty"><span class="o on">Portrait</span><span class="o">Adventurer</span><span class="o">Sketch</span><span class="o">Micah</span></div>
+      <div class="agrid">
+        <img class="sel" src="avatars/p-adventurer.svg" alt="" loading="lazy"><img src="avatars/p-sketch.svg" alt="" loading="lazy"><img src="avatars/p-micah.svg" alt="" loading="lazy"><img src="avatars/p-smile.svg" alt="" loading="lazy">
+        <img src="avatars/p-fun.svg" alt="" loading="lazy"><img src="avatars/p-cartoon.svg" alt="" loading="lazy"><img src="avatars/p-peeps.svg" alt="" loading="lazy"><img src="avatars/p-robot.svg" alt="" loading="lazy">
+        <img src="avatars/p-pixel.svg" alt="" loading="lazy"><img src="avatars/p-mini.svg" alt="" loading="lazy"><img src="avatars/p-doodle.svg" alt="" loading="lazy"><img src="avatars/p-critter.svg" alt="" loading="lazy">
+      </div>
+      <div class="swatches"><i style="--c:#D1FE17"></i><i style="--c:#7C8CFF"></i><i style="--c:#FF9F6B"></i><i style="--c:#5CE1E6"></i><i style="--c:#FF7AC6"></i><i style="--c:#B58CFF"></i></div>
+    </div></div><h3>Your own avatar</h3><p>16 styles, endless variations.</p></div>
+
+    <div class="item reveal" style="--d:.4s"><div class="ph" aria-hidden="true"><div class="scr tour">
+      <div class="t"><b>Today</b><div class="ic"><span class="chip-streak fill-acc ring" style="padding:3px 8px;font-size:10.5px;display:inline-flex;gap:3px;align-items:center;border-radius:999px;font-weight:700">{{icon:flame}}6</span>{{icon:bell}}</div></div>
+      <div class="pc"><small>&#9679; Live &middot; 3:26 PM</small><h5>Which winter look wins: heritage ski or red-carpet couture?</h5></div>
+      <div class="dim"></div>
+      <div class="tip"><div class="th"><span class="n">1</span><b>Your streak</b></div><p>Vote or comment every day to keep the flame going.</p><div class="pg"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="bt"><span class="sk">Skip tour</span><span class="go">Next</span></div></div>
+    </div></div><h3>A guided tour</h3><p>Points at the real buttons, step by step.</p></div>
+    <div class="item reveal" style="--d:.48s"><div class="ph" aria-hidden="true"><div class="scr">
       <div class="t"><b>Notifications</b></div>
       <div class="nt new"><div class="b acc">{{icon:flame}}</div><div><b>Keep your 6-day streak alive</b><small>Vote or comment today before it resets.</small></div></div>
       <div class="nt new"><div class="b acc">{{icon:message-circle}}</div><div><b>New reply</b><small>Brave Otter replied to your comment.</small></div></div>
@@ -119,12 +138,14 @@
   <p class="sub">Everything you need to take a side, defend it, and see what everyone else thinks.</p>
   <div class="grid">
     <div class="card reveal"><div class="ico a">{{icon:check-check}}</div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
-    <div class="card reveal" style="--d:0.08s"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like and react with ten animated emoji. Your comment is tagged with the side you voted for.</p></div>
     <div class="card reveal" style="--d:0.16s"><div class="ico f">{{icon:eye-off}}</div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
     <div class="card reveal" style="--d:0.24s"><div class="ico c">{{icon:flame}}</div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
     <div class="card reveal" style="--d:0.00s"><div class="ico a">{{icon:sparkles}}</div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
     <div class="card reveal" style="--d:0.08s"><div class="ico d">{{icon:paperclip}}</div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
-    <div class="card reveal" style="--d:0.16s"><div class="ico e">{{icon:palette}}</div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
+    <div class="card reveal" style="--d:0.16s"><div class="ico e">{{icon:palette}}</div><h3>Make it yours</h3><p>Opens in light mode, with dark or follow-your-phone a tap away, plus seven colour themes and a profile you control.</p></div>
+    <div class="card reveal" style="--d:0.00s"><div class="ico c">{{icon:smile}}</div><h3>Sixteen avatar styles</h3><p>Portraits, sketches, robots, pixel art and more, powered by DiceBear. Shuffle for a fresh one or pick a background colour.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico d">{{icon:compass}}</div><h3>Guided app tour</h3><p>A friendly walkthrough points at each button as you go, with Next, Back and Skip. Replay it any time from Profile.</p></div>
     <div class="card reveal" style="--d:0.24s"><div class="ico b">{{icon:bell}}</div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
   </div>
 </div></section>
