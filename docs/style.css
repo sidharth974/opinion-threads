@@ -252,3 +252,29 @@ html:not(.js) .mini-bar i{animation-play-state:running}
 .tip .pg{display:flex;gap:3px}.tip .pg i{flex:1;height:3px;border-radius:2px;background:#2a2e3d}.tip .pg i.on{flex:3;background:var(--acc)}
 .tip .bt{display:flex;justify-content:space-between;align-items:center;margin-top:2px}.tip .sk{color:#8A8FA3;font-size:10px}.tip .go{background:var(--acc);color:var(--on);padding:5px 13px;border-radius:999px;font-size:10px;font-weight:700}
 @keyframes ringpulse{0%{box-shadow:0 0 0 3px #0b0c10,0 0 0 5px var(--acc),0 0 0 5px transparent}100%{box-shadow:0 0 0 3px #0b0c10,0 0 0 5px var(--acc),0 0 0 14px transparent}}
+
+/* Motion pass: anticipation, squash & stretch, follow-through, slow in / slow out, secondary action */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.4,0,.2,1)}
+.btn{transition:transform .35s var(--spring),filter .2s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.btn:active{transform:translateY(0) scale(.93);transition-duration:.08s}
+.js .reveal{transition:opacity .6s var(--ease),transform .8s var(--spring)}
+.js .reveal:not(.in){transform:translateY(26px) scale(.97)}
+.card:hover .ico{animation:wobble .6s var(--ease)}
+@keyframes wobble{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-14deg) scale(1.18)}50%{transform:rotate(9deg) scale(1.1)}75%{transform:rotate(-4deg) scale(1.14)}100%{transform:rotate(-8deg) scale(1.1)}}
+.themebar button{transition:transform .3s var(--spring)}
+.themebar button:hover{transform:scale(1.18)}
+.themebar button:active{transform:scale(.85);transition-duration:.08s}
+.themebar button[aria-pressed="true"]{animation:popin .5s var(--spring)}
+@keyframes popin{0%{transform:scale(.7,1.15)}45%{transform:scale(1.28,.88)}75%{transform:scale(.94,1.06)}100%{transform:scale(1)}}
+.rx.on{animation:likepop 3.4s var(--ease) 1.2s infinite}
+@keyframes likepop{0%,70%,100%{transform:scale(1)}74%{transform:scale(.88,.9)}82%{transform:scale(1.22,1.18)}90%{transform:scale(.96)}}
+.chip-streak .i{transform-origin:50% 90%;animation:flicker 2.2s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(0)}20%{transform:scale(1.18,1.1) rotate(-6deg)}45%{transform:scale(.94,1.06) rotate(4deg)}70%{transform:scale(1.1,1.05) rotate(-3deg)}}
+.tour .tip .go{animation:nudge 2.4s var(--ease) 1.4s infinite}
+@keyframes nudge{0%,60%,100%{transform:translateX(0) scale(1)}68%{transform:translateX(-3px) scale(.93)}80%{transform:translateX(4px) scale(1.08)}90%{transform:translateX(0) scale(1)}}
+.agrid img{transition:transform .35s var(--spring)}.agrid img:hover{transform:scale(1.18) rotate(-4deg)}
+.agrid img.sel{animation:popin .6s var(--spring) .3s both}
+.item:hover .ph{transition:transform .5s var(--spring)}
+.nav a.logo-link:hover .logo,header .logo:hover{animation:popin .5s var(--spring)}
+@media (prefers-reduced-motion:reduce){.rx.on,.chip-streak .i,.tour .tip .go,.themebar button[aria-pressed="true"]{animation:none!important}}

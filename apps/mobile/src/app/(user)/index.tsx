@@ -7,6 +7,7 @@ import { NotificationBell } from '@/components/notification-bell';
 import { PromptCard } from '@/components/prompt-card';
 import { SpotlightBanner } from '@/components/spotlight-banner';
 import { StreakButton } from '@/components/streak';
+import { FadeRise } from '@/components/ui/motion';
 import { AppBar, Screen } from '@/components/ui/layout';
 import { Chip, EmptyState, ErrorState, Loading } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -85,7 +86,8 @@ export default function FeedScreen() {
         keyExtractor={(p) => p.id}
         renderItem={({ item, index }) => {
           const card = <PromptCard prompt={item} onOpen={open} onVote={onVote} voting={vote.isPending && vote.variables?.promptId === item.id} />;
-          return index === 0 ? <TourTarget id="prompt">{card}</TourTarget> : card;
+          const el = index === 0 ? <TourTarget id="prompt">{card}</TourTarget> : card;
+          return index < 7 ? <FadeRise index={index}>{el}</FadeRise> : el;
         }}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4, paddingBottom: 24 }}

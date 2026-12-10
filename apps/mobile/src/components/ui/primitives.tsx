@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { LucideIcon } from 'lucide-react-native';
 import { type ReactNode } from 'react';
+import { APressable, useSquish } from '@/components/ui/motion';
 import {
   ActivityIndicator,
   Pressable,
@@ -49,6 +50,7 @@ export function Chip({
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
+  const sq = useSquish(0.92);
   const content = (
     <>
       <Text size={12} weight={selected ? 'semibold' : 'regular'} color={selected ? 'onAccent' : color ?? 'text'}>
@@ -68,14 +70,16 @@ export function Chip({
   ];
   if (!onPress) return <View style={s}>{content}</View>;
   return (
-    <Pressable
+    <APressable
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={s}>
+      onPressIn={sq.onPressIn}
+      onPressOut={sq.onPressOut}
+      style={[s, { transform: [{ scale: sq.scale }] }]}>
       {content}
-    </Pressable>
+    </APressable>
   );
 }
 
@@ -104,19 +108,22 @@ export function Button({
   const primary = variant === 'primary';
   const fg = primary ? colors.onAccent : danger ? colors.danger : colors.text;
   const dim = disabled || loading;
+  const sq = useSquish(0.95);
   return (
-    <Pressable
+    <APressable
       accessibilityRole="button"
       accessibilityState={{ disabled: !!dim, busy: !!loading }}
       disabled={dim}
       onPress={onPress}
-      style={({ pressed }) => [
+      onPressIn={sq.onPressIn}
+      onPressOut={sq.onPressOut}
+      style={[
         styles.btn,
         compact && { padding: 9 },
         primary
           ? { backgroundColor: colors.accent }
           : { backgroundColor: colors.surface2, borderColor: 'transparent', borderWidth: 1 },
-        { opacity: dim ? 0.5 : pressed ? 0.85 : 1 },
+        { opacity: dim ? 0.5 : 1, transform: [{ scale: sq.scale }] },
         style,
       ]}>
       {loading ? (
@@ -129,7 +136,7 @@ export function Button({
           </Text>
         </>
       )}
-    </Pressable>
+    </APressable>
   );
 }
 
