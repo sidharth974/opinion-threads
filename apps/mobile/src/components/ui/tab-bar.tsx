@@ -92,13 +92,12 @@ export function makeTabBar(meta: Record<string, TabMeta>) {
             pointerEvents="none"
             style={{
               position: 'absolute',
-              top: 0,
-              left: 6 + (cell - 64) / 2,
-              width: 64,
-              height: 34,
-              borderBottomLeftRadius: 32,
-              borderBottomRightRadius: 32,
-              backgroundColor: withAlpha(colors.accent, 0.1),
+              top: 7,
+              left: 6 + (cell - 60) / 2,
+              width: 60,
+              height: 32,
+              borderRadius: 16,
+              backgroundColor: withAlpha(colors.accent, 0.16),
               transform: [{ translateX: x }],
             }}
           />
