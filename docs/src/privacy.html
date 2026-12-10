@@ -3,7 +3,9 @@
 <title>Privacy Policy – Opinion Threads</title>
 <meta name="description" content="What Opinion Threads collects, why, who can see it, and how to delete your data.">
 <meta name="theme-color" content="#F6F7FA">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script></head>
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="./"><span class="mark">{{logo}}</span>Opinion Threads</a>
@@ -14,20 +16,49 @@
 </div></header>
 
 <main class="wrap doc">
-  <div class="pill">{{icon:shield-check}}Privacy Policy</div>
+  <div class="shield" aria-hidden="true">{{icon:shield-check}}</div>
+  <div style="height:14px"></div>
+  <div class="pill">Privacy Policy</div>
   <h1>Your data, plainly explained</h1>
   <p class="muted">Last updated: 10 December 2026</p>
   <p>Opinion Threads (&ldquo;the app&rdquo;) is operated by Siddharth Shinde (&ldquo;I&rdquo;, &ldquo;me&rdquo;). This policy explains what the app collects, why, and the choices you have.</p>
 
+  <div class="toc"><a href="#collect">What I collect</a><a href="#anon">Anonymity</a><a href="#use">How I use it</a><a href="#processors">Who processes it</a><a href="#delete">Deleting data</a><a href="#contact">Contact</a></div>
+
   <div class="glance">
-    <div class="card">{{icon:ban}}<div><b>No ads, no selling</b><span>Your data is never sold or used for advertising.</span></div></div>
-    <div class="card">{{icon:eye-off}}<div><b>Anonymous to members</b><span>Others see a generated handle, not your name.</span></div></div>
-    <div class="card">{{icon:eye}}<div><b>Owner can see identity</b><span>Needed for moderation. Members cannot.</span></div></div>
-    <div class="card">{{icon:trash-2}}<div><b>Delete any time</b><span>In the app: Profile &rarr; Delete account.</span></div></div>
+    <div class="card reveal">{{icon:ban}}<div><b>No ads, no selling</b><span>Your data is never sold or used for advertising.</span></div></div>
+    <div class="card reveal">{{icon:eye-off}}<div><b>Anonymous to members</b><span>Others see a generated handle, not your name.</span></div></div>
+    <div class="card reveal">{{icon:eye}}<div><b>Owner can see identity</b><span>Needed for moderation. Members cannot.</span></div></div>
+    <div class="card reveal">{{icon:trash-2}}<div><b>Delete any time</b><span>In the app: Profile &rarr; Delete account.</span></div></div>
   </div>
 
-  <div class="prose">
-    <h2>{{icon:database}}What I collect</h2>
+  
+  <div class="eyebrow reveal" style="margin-top:44px">See it in the app</div>
+  <h2 class="reveal">Privacy you can see</h2>
+  <p class="sub reveal">Two screens that show how your identity is handled.</p>
+  <div class="stage showcase">
+    <div class="item reveal"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b style="font-size:13px">Thread</b></div>
+      <div style="font-size:12px;font-weight:600;line-height:1.3">Should remote work be the default?</div>
+      <div class="cm"><div class="av" style="background:#B58CFF">🦊</div><div><b>Quiet Falcon 4821</b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span></div></div>
+      <div class="cm"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093</b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
+      <div class="cm"><div class="av" style="background:#FF9F6B">🦉</div><div><b>Calm Owl 2207</b><p>Hybrid is the honest answer.</p></div></div>
+    </div></div><h3>What members see</h3><p>Only a generated handle.</p></div>
+    <div class="item reveal" style="--d:.12s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Profile</b></div>
+      <div class="row2"><div><span class="swap"><span>Quiet Falcon 4821</span><span>Siddharth S.</span></span><small>Shown on your comments</small></div></div>
+      <div class="row2"><div>Show my name<small>Off by default</small></div><span class="sw" style="--acc:#D1FE17"><i></i></span></div>
+      <div class="row2">{{icon:bell}}<div>New prompt notifications<small>Turn off any time</small></div><span class="sw" style="--acc:#D1FE17;animation-delay:-3s"><i style="animation-delay:-3s"></i></span></div>
+      <div class="row2" style="margin-top:auto;color:#FF5C6C">{{icon:trash-2}}<div>Delete account<small>Removes your sign-in and media</small></div></div>
+    </div></div><h3>You are in control</h3><p>Name, alerts and deletion in one place.</p></div>
+  </div>
+  <div class="pair">
+    <div class="card reveal"><div class="ico f">{{icon:eye-off}}</div><h3>Other members</h3><p>See your generated handle only. Your name and email stay hidden unless you choose to show your name.</p><div class="who"><span class="id">Quiet Falcon 4821</span></div></div>
+    <div class="card reveal" style="--d:.1s"><div class="ico c">{{icon:eye}}</div><h3>The app owner</h3><p>Can always see who is behind an account, so abuse can be moderated. Hover to reveal what they see.</p><div class="who"><span class="id">Siddharth S.</span><span class="blur muted">name@example.com</span></div></div>
+  </div>
+
+  <div class="prose reveal">
+    <h2 id="collect">{{icon:database}}What I collect</h2>
     <ul>
       <li><strong>Account details.</strong> When you sign in with Google or Apple I receive your email address, display name and profile picture URL from that provider. I never see your password.</li>
       <li><strong>Your activity.</strong> Your votes, comments, replies, upvotes, reactions and reports, plus the days you were active (used for streaks and the weekly Spotlight).</li>
@@ -37,13 +68,13 @@
       <li><strong>Push notification token.</strong> If you allow notifications, a device token is stored so the app can notify you.</li>
     </ul>
 
-    <h2>{{icon:eye-off}}Anonymity and who can see what</h2>
+    <h2 id="anon">{{icon:eye-off}}Anonymity and who can see what</h2>
     <p>By default your comments are shown to other members under a generated anonymous handle, not your name. <strong>The app owner can always see the real identity (name and email) behind any account and comment</strong>, so that abuse can be moderated. Other members cannot.</p>
 
-    <h2>{{icon:settings}}How I use it</h2>
+    <h2 id="use">{{icon:settings}}How I use it</h2>
     <p>To run the app: sign you in, show polls and discussions, count votes, work out streaks and the weekly Spotlight, send notifications you have allowed, show the owner aggregate insights, and moderate content and enforce the rules. I do not sell your data and I do not show ads.</p>
 
-    <h2>{{icon:users}}Who processes your data</h2>
+    <h2 id="processors">{{icon:users}}Who processes your data</h2>
     <ul>
       <li><strong>Supabase</strong> hosts the database, authentication and file storage.</li>
       <li><strong>Google</strong> and <strong>Apple</strong> provide sign-in.</li>
@@ -51,7 +82,7 @@
     </ul>
     <p>These providers process data on my behalf under their own privacy terms.</p>
 
-    <h2>{{icon:trash-2}}Retention and deleting your data</h2>
+    <h2 id="delete">{{icon:trash-2}}Retention and deleting your data</h2>
     <p>I keep your data while your account exists. You can delete your account in the app (Profile &rarr; Delete account). This removes your sign-in and uploaded media, and the text of your past comments is replaced with &ldquo;[deleted]&rdquo; so that other people&rsquo;s threads stay readable. You can also email me to request deletion.</p>
 
     <h2>{{icon:bell}}Your choices</h2>
@@ -66,7 +97,7 @@
     <h2>{{icon:refresh-cw}}Changes</h2>
     <p>If this policy changes, I will update the date above.</p>
 
-    <h2>{{icon:mail}}Contact</h2>
+    <h2 id="contact">{{icon:mail}}Contact</h2>
     <p>Siddharth Shinde &middot; <a href="mailto:siddharthnavnath7@gmail.com">siddharthnavnath7@gmail.com</a></p>
   </div>
 </main>

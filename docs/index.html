@@ -3,7 +3,9 @@
 <title>Opinion Threads: pick a side, then talk it out</title>
 <meta name="description" content="Vote on a live prompt, then discuss it in threaded chat. Anonymous by default, with streaks, a weekly Spotlight and image, video and file attachments. Free Android app.">
 <meta name="theme-color" content="#F6F7FA">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script></head>
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="./"><span class="mark"><svg class="logo" viewBox="215 216 595 592" aria-hidden="true"><path fill="#D1FE17" fill-rule="evenodd" d="M287 216 H738 A72 72 0 0 1 810 288 V606 A72 72 0 0 1 738 678 H345 L215 808 V288 A72 72 0 0 1 287 216 Z M288 289 H585 L413 461 V605 H288 Z M737 289 V605 H421 Z"/></svg></span>Opinion Threads</a>
@@ -17,7 +19,7 @@
 </div></header>
 
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero"><span class="blob a"></span><span class="blob b"></span><div class="wrap">
   <div>
     <span class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Live polls &middot; threaded debate</span>
     <h1>Pick a side. Then <em>talk it out.</em></h1>
@@ -33,32 +35,97 @@
     </div>
   </div>
 
-  <div class="phone" aria-hidden="true"><div class="screen">
+  <div class="phone" aria-hidden="true"><span class="floaty" style="left:12%;bottom:30%;animation-delay:.5s">🔥</span><span class="floaty" style="left:70%;bottom:26%;animation-delay:2s">👍</span><span class="floaty" style="left:42%;bottom:22%;animation-delay:3.4s">😮</span><div class="screen">
     <div class="top"><b>Today</b><span class="chip-streak"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>6</span></div>
     <div class="pcard">
       <small>Tech &middot; 2h left</small>
       <h4>Should remote work be the default for every office job?</h4>
-      <div class="bar mine"><i style="width:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
-      <div class="bar"><i style="width:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
+      <div class="bar mine"><i style="--w:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
+      <div class="bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
       <div class="cmt"><div class="av">🦊</div><div><b>Quiet Falcon 4821</b>Commutes are the real cost. Give people the choice.</div></div>
+      <div class="cmt two"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093</b>Offices still win for new hires.</div></div>
     </div>
     <div class="tabs"><div class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Feed</div><div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div></div>
   </div></div>
 </div></section>
 
+<section id="screens"><div class="wrap showcase">
+  <div class="eyebrow reveal">Inside the app</div>
+  <h2 class="reveal">A closer look</h2>
+  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more.</p>
+  <div class="themebar reveal" role="group" aria-label="Try a colour theme">
+    <span>Try a theme</span>
+    <button style="--c:#D1FE17" data-acc="#D1FE17" data-on="#0b0c10" aria-pressed="true" aria-label="Neon"></button>
+    <button style="--c:#4CC9F0" data-acc="#4CC9F0" data-on="#06202b" aria-pressed="false" aria-label="Ocean"></button>
+    <button style="--c:#FF9F6B" data-acc="#FF9F6B" data-on="#2a1204" aria-pressed="false" aria-label="Sunset"></button>
+    <button style="--c:#B58CFF" data-acc="#B58CFF" data-on="#1a0d33" aria-pressed="false" aria-label="Grape"></button>
+    <button style="--c:#3DDC97" data-acc="#3DDC97" data-on="#04241a" aria-pressed="false" aria-label="Mint"></button>
+    <button style="--c:#FF7AC6" data-acc="#FF7AC6" data-on="#330a22" aria-pressed="false" aria-label="Rose"></button>
+    <button style="--c:#F2F3F7" data-acc="#F2F3F7" data-on="#0b0c10" aria-pressed="false" aria-label="Mono"></button>
+  </div>
+  <div class="track">
+
+    <div class="item reveal"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Today</b><div class="ic"><span class="chip-streak fill-acc" style="padding:3px 8px;font-size:10.5px;display:inline-flex;gap:3px;align-items:center;border-radius:999px;font-weight:700"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>6</span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div></div>
+      <div class="chips"><span class="o on">All</span><span class="o">Technology</span><span class="o">Fashion</span></div>
+      <div class="pc"><div class="m"></div><small>&#9679; Live &middot; 3:26 PM</small><h5>Which winter look wins: heritage ski or red-carpet couture?</h5><div class="opts"><span class="o on">Heritage ski wear</span><span class="o">Red-carpet couture</span><span class="o">A mix of both</span></div></div>
+      <div class="pc"><small>&#9679; Live &middot; 3:24 PM</small><h5>Is the world moving fast enough on post-quantum encryption?</h5><div class="opts"><span class="o">Yes</span><span class="o">No, too slow</span></div></div>
+      <div class="tb"><div class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Feed</div><div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div></div>
+    </div></div><h3>A fresh prompt, daily</h3><p>Photos, filters and a live feed.</p></div>
+
+    <div class="item reveal" style="--d:.08s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b style="font-size:13px">Thread</b></div>
+      <div style="font-size:12px;font-weight:600;line-height:1.3">Should remote work be the default for every office job?</div>
+      <div><div class="mini-bar me"><i style="--w:62%;background:var(--acc)"></i><span>Yes, by default</span><span>62%</span></div><div class="mini-bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div></div>
+      <div class="cm"><div class="av" style="background:#B58CFF">🦊</div><div><b>Quiet Falcon 4821 <span class="stance fill-acc">Yes</span></b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span><span class="rx">🔥 4</span><span class="rx">😮 1</span></div></div>
+      <div class="cm rep"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093 <span class="stance" style="background:rgba(124,140,255,.2);color:#7C8CFF">No</span></b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
+      <div class="inp"><div class="s" style="background:#191C26;color:var(--acc)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></div><div class="f">Add to the discussion…</div><div class="s"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></svg></div></div>
+    </div></div><h3>Vote, then debate</h3><p>Live results and threaded replies.</p></div>
+
+    <div class="item reveal" style="--d:.16s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Profile</b></div>
+      <div class="sc"><div class="t" style="font-size:11px"><span style="display:flex;gap:5px;align-items:center;font-weight:600"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg> Activity streak</span><span style="color:#8A8FA3;font-size:9.5px">Done today</span></div>
+        <div class="row"><div class="st"><b>6</b><span>Current</span></div><div class="st"><b>9</b><span>Best</span></div><div class="st"><b>41</b><span>Week score</span></div></div>
+        <div class="dots"><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>M</div><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>T</div><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>W</div><div><i>&nbsp;</i>T</div><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>F</div><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>S</div><div><i class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></i>S</div></div></div>
+      <div class="sc" style="gap:7px"><div style="font-weight:600">Theme</div><div class="tiles"><div class="tile on"><div><i style="--c:var(--acc)"></i><i style="--c:#7C8CFF"></i><i style="--c:#FF9F6B"></i></div><span>Your theme</span></div><div class="tile"><div><i style="--c:#4CC9F0"></i><i style="--c:#B58CFF"></i><i style="--c:#FF7AC6"></i></div><span>Ocean</span></div></div></div>
+      <div class="tb"><div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Feed</div><div class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div></div>
+    </div></div><h3>Streaks and themes</h3><p>Keep the flame going, make it yours.</p></div>
+
+    <div class="item reveal" style="--d:.24s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Dashboard</b><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div>
+      <div class="kpi"><div><b>1.2k</b><span>Votes</span></div><div><b>348</b><span>Comments</span></div></div>
+      <div style="font-weight:600;font-size:11px">Live now</div>
+      <div class="li"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16h8"/><path d="M7 11h12"/><path d="M7 6h3"/></svg><div>Remote work default?<small>Today, 3:24 PM</small></div><span class="bd live">Live</span></div>
+      <div style="font-weight:600;font-size:11px;margin-top:2px">Drafts</div>
+      <div class="li"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div>Roman telescope<small>Not scheduled</small></div><span class="bd">Draft</span></div>
+      <div class="li"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><div>UN veto reform?<small>Not scheduled</small></div><span class="bd">Draft</span></div>
+      <div class="dlg"><b>Publish now?</b><p>"Which global shift will matter most in 2027?" will go live and notify members.</p><div class="bt"><span>Cancel</span><span class="go">Publish</span></div></div>
+    </div></div><h3>Owner tools</h3><p>Draft, edit, schedule, publish.</p></div>
+
+    <div class="item reveal" style="--d:.32s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Notifications</b></div>
+      <div class="nt new"><div class="b acc"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></div><div><b>Keep your 6-day streak alive</b><small>Vote or comment today before it resets.</small></div></div>
+      <div class="nt new"><div class="b acc"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></div><div><b>New reply</b><small>Brave Otter replied to your comment.</small></div></div>
+      <div class="nt"><div class="b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9"/><path d="M16.472 15a6 6 0 0 1-8.943 0"/><path d="M9 10V9"/><circle cx="12" cy="12" r="10"/></svg></div><div><b>3 new reactions</b><small>Your comment is getting attention.</small></div></div>
+      <div class="nt"><div class="b acc"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></div><div><b>You won the Spotlight</b><small>Post your prompt within 72 hours.</small></div></div>
+    </div></div><h3>Never miss a beat</h3><p>Replies, reactions, streaks, Spotlight.</p></div>
+
+  </div>
+</div></section>
+
 <section id="features"><div class="wrap">
-  <div class="eyebrow">Features</div>
-  <h2>Built for real conversations</h2>
+  <div class="eyebrow reveal">Features</div>
+  <h2 class="reveal">Built for real conversations</h2>
   <p class="sub">Everything you need to take a side, defend it, and see what everyone else thinks.</p>
   <div class="grid">
-    <div class="card"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
-    <div class="card"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
-    <div class="card"><div class="ico f"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
-    <div class="card"><div class="ico c"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
-    <div class="card"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
-    <div class="card"><div class="ico d"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
-    <div class="card"><div class="ico e"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
-    <div class="card"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
+    <div class="card reveal"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
+    <div class="card reveal" style="--d:0.16s"><div class="ico f"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
+    <div class="card reveal" style="--d:0.24s"><div class="ico c"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
+    <div class="card reveal" style="--d:0.00s"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico d"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
+    <div class="card reveal" style="--d:0.16s"><div class="ico e"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
+    <div class="card reveal" style="--d:0.24s"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
   </div>
 </div></section>
 
@@ -66,7 +133,7 @@
   <div class="eyebrow">How it works</div>
   <h2>Three steps to a better debate</h2>
   <p class="sub">No feeds to scroll forever. One question, two sides, one thread.</p>
-  <ol class="steps">
+  <ol class="steps reveal">
     <li><h3>See the prompt</h3><p>New prompts go live on the feed. Each has a clear question and a few options.</p></li>
     <li><h3>Cast your vote</h3><p>Choose a side to unlock the live results and the discussion.</p></li>
     <li><h3>Join the thread</h3><p>Make your case, reply to others and upvote the best arguments.</p></li>
@@ -74,7 +141,7 @@
 </div></section>
 
 <section id="install"><div class="wrap">
-  <div class="install">
+  <div class="install reveal">
     <div>
       <div class="eyebrow">Get the app</div>
       <h2>Install on Android in a minute</h2>

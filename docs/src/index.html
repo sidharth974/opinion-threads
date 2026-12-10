@@ -3,7 +3,9 @@
 <title>Opinion Threads: pick a side, then talk it out</title>
 <meta name="description" content="Vote on a live prompt, then discuss it in threaded chat. Anonymous by default, with streaks, a weekly Spotlight and image, video and file attachments. Free Android app.">
 <meta name="theme-color" content="#F6F7FA">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script></head>
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="./"><span class="mark">{{logo}}</span>Opinion Threads</a>
@@ -17,7 +19,7 @@
 </div></header>
 
 <main>
-<section class="hero"><div class="wrap">
+<section class="hero"><span class="blob a"></span><span class="blob b"></span><div class="wrap">
   <div>
     <span class="pill">{{icon:message-circle}}Live polls &middot; threaded debate</span>
     <h1>Pick a side. Then <em>talk it out.</em></h1>
@@ -33,32 +35,97 @@
     </div>
   </div>
 
-  <div class="phone" aria-hidden="true"><div class="screen">
+  <div class="phone" aria-hidden="true"><span class="floaty" style="left:12%;bottom:30%;animation-delay:.5s">🔥</span><span class="floaty" style="left:70%;bottom:26%;animation-delay:2s">👍</span><span class="floaty" style="left:42%;bottom:22%;animation-delay:3.4s">😮</span><div class="screen">
     <div class="top"><b>Today</b><span class="chip-streak">{{icon:flame}}6</span></div>
     <div class="pcard">
       <small>Tech &middot; 2h left</small>
       <h4>Should remote work be the default for every office job?</h4>
-      <div class="bar mine"><i style="width:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
-      <div class="bar"><i style="width:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
+      <div class="bar mine"><i style="--w:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
+      <div class="bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
       <div class="cmt"><div class="av">🦊</div><div><b>Quiet Falcon 4821</b>Commutes are the real cost. Give people the choice.</div></div>
+      <div class="cmt two"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093</b>Offices still win for new hires.</div></div>
     </div>
     <div class="tabs"><div class="on">{{icon:message-circle}}Feed</div><div>{{icon:user}}Profile</div></div>
   </div></div>
 </div></section>
 
+<section id="screens"><div class="wrap showcase">
+  <div class="eyebrow reveal">Inside the app</div>
+  <h2 class="reveal">A closer look</h2>
+  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more.</p>
+  <div class="themebar reveal" role="group" aria-label="Try a colour theme">
+    <span>Try a theme</span>
+    <button style="--c:#D1FE17" data-acc="#D1FE17" data-on="#0b0c10" aria-pressed="true" aria-label="Neon"></button>
+    <button style="--c:#4CC9F0" data-acc="#4CC9F0" data-on="#06202b" aria-pressed="false" aria-label="Ocean"></button>
+    <button style="--c:#FF9F6B" data-acc="#FF9F6B" data-on="#2a1204" aria-pressed="false" aria-label="Sunset"></button>
+    <button style="--c:#B58CFF" data-acc="#B58CFF" data-on="#1a0d33" aria-pressed="false" aria-label="Grape"></button>
+    <button style="--c:#3DDC97" data-acc="#3DDC97" data-on="#04241a" aria-pressed="false" aria-label="Mint"></button>
+    <button style="--c:#FF7AC6" data-acc="#FF7AC6" data-on="#330a22" aria-pressed="false" aria-label="Rose"></button>
+    <button style="--c:#F2F3F7" data-acc="#F2F3F7" data-on="#0b0c10" aria-pressed="false" aria-label="Mono"></button>
+  </div>
+  <div class="track">
+
+    <div class="item reveal"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Today</b><div class="ic"><span class="chip-streak fill-acc" style="padding:3px 8px;font-size:10.5px;display:inline-flex;gap:3px;align-items:center;border-radius:999px;font-weight:700">{{icon:flame}}6</span>{{icon:bell}}</div></div>
+      <div class="chips"><span class="o on">All</span><span class="o">Technology</span><span class="o">Fashion</span></div>
+      <div class="pc"><div class="m"></div><small>&#9679; Live &middot; 3:26 PM</small><h5>Which winter look wins: heritage ski or red-carpet couture?</h5><div class="opts"><span class="o on">Heritage ski wear</span><span class="o">Red-carpet couture</span><span class="o">A mix of both</span></div></div>
+      <div class="pc"><small>&#9679; Live &middot; 3:24 PM</small><h5>Is the world moving fast enough on post-quantum encryption?</h5><div class="opts"><span class="o">Yes</span><span class="o">No, too slow</span></div></div>
+      <div class="tb"><div class="on">{{icon:house}}Feed</div><div>{{icon:user}}Profile</div></div>
+    </div></div><h3>A fresh prompt, daily</h3><p>Photos, filters and a live feed.</p></div>
+
+    <div class="item reveal" style="--d:.08s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b style="font-size:13px">Thread</b></div>
+      <div style="font-size:12px;font-weight:600;line-height:1.3">Should remote work be the default for every office job?</div>
+      <div><div class="mini-bar me"><i style="--w:62%;background:var(--acc)"></i><span>Yes, by default</span><span>62%</span></div><div class="mini-bar"><i style="--w:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div></div>
+      <div class="cm"><div class="av" style="background:#B58CFF">🦊</div><div><b>Quiet Falcon 4821 <span class="stance fill-acc">Yes</span></b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span><span class="rx">🔥 4</span><span class="rx">😮 1</span></div></div>
+      <div class="cm rep"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093 <span class="stance" style="background:rgba(124,140,255,.2);color:#7C8CFF">No</span></b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
+      <div class="inp"><div class="s" style="background:#191C26;color:var(--acc)">{{icon:plus}}</div><div class="f">Add to the discussion…</div><div class="s">{{icon:send}}</div></div>
+    </div></div><h3>Vote, then debate</h3><p>Live results and threaded replies.</p></div>
+
+    <div class="item reveal" style="--d:.16s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Profile</b></div>
+      <div class="sc"><div class="t" style="font-size:11px"><span style="display:flex;gap:5px;align-items:center;font-weight:600">{{icon:flame}} Activity streak</span><span style="color:#8A8FA3;font-size:9.5px">Done today</span></div>
+        <div class="row"><div class="st"><b>6</b><span>Current</span></div><div class="st"><b>9</b><span>Best</span></div><div class="st"><b>41</b><span>Week score</span></div></div>
+        <div class="dots"><div><i class="on">{{icon:flame}}</i>M</div><div><i class="on">{{icon:flame}}</i>T</div><div><i class="on">{{icon:flame}}</i>W</div><div><i>&nbsp;</i>T</div><div><i class="on">{{icon:flame}}</i>F</div><div><i class="on">{{icon:flame}}</i>S</div><div><i class="on">{{icon:flame}}</i>S</div></div></div>
+      <div class="sc" style="gap:7px"><div style="font-weight:600">Theme</div><div class="tiles"><div class="tile on"><div><i style="--c:var(--acc)"></i><i style="--c:#7C8CFF"></i><i style="--c:#FF9F6B"></i></div><span>Your theme</span></div><div class="tile"><div><i style="--c:#4CC9F0"></i><i style="--c:#B58CFF"></i><i style="--c:#FF7AC6"></i></div><span>Ocean</span></div></div></div>
+      <div class="tb"><div>{{icon:house}}Feed</div><div class="on">{{icon:user}}Profile</div></div>
+    </div></div><h3>Streaks and themes</h3><p>Keep the flame going, make it yours.</p></div>
+
+    <div class="item reveal" style="--d:.24s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Dashboard</b>{{icon:bell}}</div>
+      <div class="kpi"><div><b>1.2k</b><span>Votes</span></div><div><b>348</b><span>Comments</span></div></div>
+      <div style="font-weight:600;font-size:11px">Live now</div>
+      <div class="li">{{icon:chart-bar}}<div>Remote work default?<small>Today, 3:24 PM</small></div><span class="bd live">Live</span></div>
+      <div style="font-weight:600;font-size:11px;margin-top:2px">Drafts</div>
+      <div class="li">{{icon:clock}}<div>Roman telescope<small>Not scheduled</small></div><span class="bd">Draft</span></div>
+      <div class="li">{{icon:clock}}<div>UN veto reform?<small>Not scheduled</small></div><span class="bd">Draft</span></div>
+      <div class="dlg"><b>Publish now?</b><p>"Which global shift will matter most in 2027?" will go live and notify members.</p><div class="bt"><span>Cancel</span><span class="go">Publish</span></div></div>
+    </div></div><h3>Owner tools</h3><p>Draft, edit, schedule, publish.</p></div>
+
+    <div class="item reveal" style="--d:.32s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Notifications</b></div>
+      <div class="nt new"><div class="b acc">{{icon:flame}}</div><div><b>Keep your 6-day streak alive</b><small>Vote or comment today before it resets.</small></div></div>
+      <div class="nt new"><div class="b acc">{{icon:message-circle}}</div><div><b>New reply</b><small>Brave Otter replied to your comment.</small></div></div>
+      <div class="nt"><div class="b">{{icon:smile}}</div><div><b>3 new reactions</b><small>Your comment is getting attention.</small></div></div>
+      <div class="nt"><div class="b acc">{{icon:sparkles}}</div><div><b>You won the Spotlight</b><small>Post your prompt within 72 hours.</small></div></div>
+    </div></div><h3>Never miss a beat</h3><p>Replies, reactions, streaks, Spotlight.</p></div>
+
+  </div>
+</div></section>
+
 <section id="features"><div class="wrap">
-  <div class="eyebrow">Features</div>
-  <h2>Built for real conversations</h2>
+  <div class="eyebrow reveal">Features</div>
+  <h2 class="reveal">Built for real conversations</h2>
   <p class="sub">Everything you need to take a side, defend it, and see what everyone else thinks.</p>
   <div class="grid">
-    <div class="card"><div class="ico a">{{icon:check-check}}</div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
-    <div class="card"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
-    <div class="card"><div class="ico f">{{icon:eye-off}}</div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
-    <div class="card"><div class="ico c">{{icon:flame}}</div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
-    <div class="card"><div class="ico a">{{icon:sparkles}}</div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
-    <div class="card"><div class="ico d">{{icon:paperclip}}</div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
-    <div class="card"><div class="ico e">{{icon:palette}}</div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
-    <div class="card"><div class="ico b">{{icon:bell}}</div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
+    <div class="card reveal"><div class="ico a">{{icon:check-check}}</div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
+    <div class="card reveal" style="--d:0.16s"><div class="ico f">{{icon:eye-off}}</div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
+    <div class="card reveal" style="--d:0.24s"><div class="ico c">{{icon:flame}}</div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
+    <div class="card reveal" style="--d:0.00s"><div class="ico a">{{icon:sparkles}}</div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico d">{{icon:paperclip}}</div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
+    <div class="card reveal" style="--d:0.16s"><div class="ico e">{{icon:palette}}</div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
+    <div class="card reveal" style="--d:0.24s"><div class="ico b">{{icon:bell}}</div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
   </div>
 </div></section>
 
@@ -66,7 +133,7 @@
   <div class="eyebrow">How it works</div>
   <h2>Three steps to a better debate</h2>
   <p class="sub">No feeds to scroll forever. One question, two sides, one thread.</p>
-  <ol class="steps">
+  <ol class="steps reveal">
     <li><h3>See the prompt</h3><p>New prompts go live on the feed. Each has a clear question and a few options.</p></li>
     <li><h3>Cast your vote</h3><p>Choose a side to unlock the live results and the discussion.</p></li>
     <li><h3>Join the thread</h3><p>Make your case, reply to others and upvote the best arguments.</p></li>
@@ -74,7 +141,7 @@
 </div></section>
 
 <section id="install"><div class="wrap">
-  <div class="install">
+  <div class="install reveal">
     <div>
       <div class="eyebrow">Get the app</div>
       <h2>Install on Android in a minute</h2>

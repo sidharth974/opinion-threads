@@ -3,7 +3,9 @@
 <title>Privacy Policy – Opinion Threads</title>
 <meta name="description" content="What Opinion Threads collects, why, who can see it, and how to delete your data.">
 <meta name="theme-color" content="#F6F7FA">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script></head>
 <body>
 <header class="nav"><div class="wrap">
   <a class="brand" href="./"><span class="mark"><svg class="logo" viewBox="215 216 595 592" aria-hidden="true"><path fill="#D1FE17" fill-rule="evenodd" d="M287 216 H738 A72 72 0 0 1 810 288 V606 A72 72 0 0 1 738 678 H345 L215 808 V288 A72 72 0 0 1 287 216 Z M288 289 H585 L413 461 V605 H288 Z M737 289 V605 H421 Z"/></svg></span>Opinion Threads</a>
@@ -14,20 +16,49 @@
 </div></header>
 
 <main class="wrap doc">
-  <div class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Privacy Policy</div>
+  <div class="shield" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+  <div style="height:14px"></div>
+  <div class="pill">Privacy Policy</div>
   <h1>Your data, plainly explained</h1>
   <p class="muted">Last updated: 10 December 2026</p>
   <p>Opinion Threads (&ldquo;the app&rdquo;) is operated by Siddharth Shinde (&ldquo;I&rdquo;, &ldquo;me&rdquo;). This policy explains what the app collects, why, and the choices you have.</p>
 
+  <div class="toc"><a href="#collect">What I collect</a><a href="#anon">Anonymity</a><a href="#use">How I use it</a><a href="#processors">Who processes it</a><a href="#delete">Deleting data</a><a href="#contact">Contact</a></div>
+
   <div class="glance">
-    <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><div><b>No ads, no selling</b><span>Your data is never sold or used for advertising.</span></div></div>
-    <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg><div><b>Anonymous to members</b><span>Others see a generated handle, not your name.</span></div></div>
-    <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><div><b>Owner can see identity</b><span>Needed for moderation. Members cannot.</span></div></div>
-    <div class="card"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><div><b>Delete any time</b><span>In the app: Profile &rarr; Delete account.</span></div></div>
+    <div class="card reveal"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><div><b>No ads, no selling</b><span>Your data is never sold or used for advertising.</span></div></div>
+    <div class="card reveal"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg><div><b>Anonymous to members</b><span>Others see a generated handle, not your name.</span></div></div>
+    <div class="card reveal"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg><div><b>Owner can see identity</b><span>Needed for moderation. Members cannot.</span></div></div>
+    <div class="card reveal"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><div><b>Delete any time</b><span>In the app: Profile &rarr; Delete account.</span></div></div>
   </div>
 
-  <div class="prose">
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>What I collect</h2>
+  
+  <div class="eyebrow reveal" style="margin-top:44px">See it in the app</div>
+  <h2 class="reveal">Privacy you can see</h2>
+  <p class="sub reveal">Two screens that show how your identity is handled.</p>
+  <div class="stage showcase">
+    <div class="item reveal"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b style="font-size:13px">Thread</b></div>
+      <div style="font-size:12px;font-weight:600;line-height:1.3">Should remote work be the default?</div>
+      <div class="cm"><div class="av" style="background:#B58CFF">🦊</div><div><b>Quiet Falcon 4821</b><p>Commutes are the real cost. Give people the choice.</p><span class="rx on">👍 12</span></div></div>
+      <div class="cm"><div class="av" style="background:#5CE1E6">🐢</div><div><b>Brave Otter 1093</b><p>Offices still win for new hires.</p><span class="rx">👍 3</span></div></div>
+      <div class="cm"><div class="av" style="background:#FF9F6B">🦉</div><div><b>Calm Owl 2207</b><p>Hybrid is the honest answer.</p></div></div>
+    </div></div><h3>What members see</h3><p>Only a generated handle.</p></div>
+    <div class="item reveal" style="--d:.12s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Profile</b></div>
+      <div class="row2"><div><span class="swap"><span>Quiet Falcon 4821</span><span>Siddharth S.</span></span><small>Shown on your comments</small></div></div>
+      <div class="row2"><div>Show my name<small>Off by default</small></div><span class="sw" style="--acc:#D1FE17"><i></i></span></div>
+      <div class="row2"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><div>New prompt notifications<small>Turn off any time</small></div><span class="sw" style="--acc:#D1FE17;animation-delay:-3s"><i style="animation-delay:-3s"></i></span></div>
+      <div class="row2" style="margin-top:auto;color:#FF5C6C"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><div>Delete account<small>Removes your sign-in and media</small></div></div>
+    </div></div><h3>You are in control</h3><p>Name, alerts and deletion in one place.</p></div>
+  </div>
+  <div class="pair">
+    <div class="card reveal"><div class="ico f"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></div><h3>Other members</h3><p>See your generated handle only. Your name and email stay hidden unless you choose to show your name.</p><div class="who"><span class="id">Quiet Falcon 4821</span></div></div>
+    <div class="card reveal" style="--d:.1s"><div class="ico c"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></div><h3>The app owner</h3><p>Can always see who is behind an account, so abuse can be moderated. Hover to reveal what they see.</p><div class="who"><span class="id">Siddharth S.</span><span class="blur muted">name@example.com</span></div></div>
+  </div>
+
+  <div class="prose reveal">
+    <h2 id="collect"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>What I collect</h2>
     <ul>
       <li><strong>Account details.</strong> When you sign in with Google or Apple I receive your email address, display name and profile picture URL from that provider. I never see your password.</li>
       <li><strong>Your activity.</strong> Your votes, comments, replies, upvotes, reactions and reports, plus the days you were active (used for streaks and the weekly Spotlight).</li>
@@ -37,13 +68,13 @@
       <li><strong>Push notification token.</strong> If you allow notifications, a device token is stored so the app can notify you.</li>
     </ul>
 
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Anonymity and who can see what</h2>
+    <h2 id="anon"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>Anonymity and who can see what</h2>
     <p>By default your comments are shown to other members under a generated anonymous handle, not your name. <strong>The app owner can always see the real identity (name and email) behind any account and comment</strong>, so that abuse can be moderated. Other members cannot.</p>
 
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>How I use it</h2>
+    <h2 id="use"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>How I use it</h2>
     <p>To run the app: sign you in, show polls and discussions, count votes, work out streaks and the weekly Spotlight, send notifications you have allowed, show the owner aggregate insights, and moderate content and enforce the rules. I do not sell your data and I do not show ads.</p>
 
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>Who processes your data</h2>
+    <h2 id="processors"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>Who processes your data</h2>
     <ul>
       <li><strong>Supabase</strong> hosts the database, authentication and file storage.</li>
       <li><strong>Google</strong> and <strong>Apple</strong> provide sign-in.</li>
@@ -51,7 +82,7 @@
     </ul>
     <p>These providers process data on my behalf under their own privacy terms.</p>
 
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Retention and deleting your data</h2>
+    <h2 id="delete"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Retention and deleting your data</h2>
     <p>I keep your data while your account exists. You can delete your account in the app (Profile &rarr; Delete account). This removes your sign-in and uploaded media, and the text of your past comments is replaced with &ldquo;[deleted]&rdquo; so that other people&rsquo;s threads stay readable. You can also email me to request deletion.</p>
 
     <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>Your choices</h2>
@@ -66,7 +97,7 @@
     <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Changes</h2>
     <p>If this policy changes, I will update the date above.</p>
 
-    <h2><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Contact</h2>
+    <h2 id="contact"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Contact</h2>
     <p>Siddharth Shinde &middot; <a href="mailto:siddharthnavnath7@gmail.com">siddharthnavnath7@gmail.com</a></p>
   </div>
 </main>
