@@ -1,10 +1,10 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MessageSquare } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/logo';
 import { Note } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
@@ -39,9 +39,7 @@ export default function LoginScreen() {
         style={{ position: 'absolute', left: 0, right: 0, top: 0, height: '55%' }}
       />
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 26, gap: 14, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <View style={{ width: 58, height: 58, borderRadius: 18, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <MessageSquare size={30} strokeWidth={2} color={colors.onAccent} />
-        </View>
+        <Logo size={72} />
         <Text size={28} weight="bold" lineHeight={31} style={{ marginTop: 6 }} accessibilityRole="header">
           {'What do\nyou think?'}
         </Text>
