@@ -1,12 +1,27 @@
 import { Image } from 'expo-image';
 import { ImageIcon, Send, Video as VideoIcon, X } from 'lucide-react-native';
-import { Pressable, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
 import type { Attachment } from '@/lib/media';
 import { fonts, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme-provider';
+
+/** True while the software keyboard is open, so the composer can drop the home-indicator padding. */
+function useKeyboardVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
+}
 
 export function AttachmentTray({ items, onRemove, size = 56 }: { items: Attachment[]; onRemove: (key: string) => void; size?: number }) {
   const { colors } = useTheme();
@@ -96,6 +111,7 @@ export function CommentInput({
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const keyboardUp = useKeyboardVisible();
   return (
     <View style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}>
       {replyingTo ? (
@@ -113,7 +129,7 @@ export function CommentInput({
           <AttachmentTray items={attachments} onRemove={onRemoveAttachment} />
         </View>
       ) : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) + 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardUp ? 10 : Math.max(insets.bottom, 12) + 4 }}>
         {mediaAllowed ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Attach image" hitSlop={8} onPress={onPickImage}>
             <ImageIcon size={20} strokeWidth={1.8} color={colors.muted} />

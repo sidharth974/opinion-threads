@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 
 import { Comment } from '@/components/comment';
 import { CommentInput } from '@/components/comment-input';
@@ -224,7 +224,7 @@ export default function ThreadScreen() {
           ) : undefined
         }
       />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <FlatList
           data={flat}
           keyExtractor={(i) => i.node.id}
