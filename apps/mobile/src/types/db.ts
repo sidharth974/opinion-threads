@@ -105,6 +105,9 @@ export type ThreadRow = {
   /** Only present for the owner. */
   author_id: string | null;
   media: MediaItem[];
+  gif_url?: string | null;
+  gif_width?: number | null;
+  gif_height?: number | null;
 };
 
 export type OwnerUser = {
@@ -173,6 +176,8 @@ export type AppConfig = {
   max_video_seconds: number;
   max_file_bytes: number;
   max_files_per_comment: number;
+  /** GIPHY client key; GIF button is hidden while empty. */
+  gif_api_key?: string;
 };
 
 export const REPORT_REASONS = ['spam', 'harassment', 'nsfw', 'violence', 'other'] as const;

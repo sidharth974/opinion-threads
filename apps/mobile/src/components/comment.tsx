@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useTourTarget } from '@/providers/tour-provider';
 import * as Haptics from 'expo-haptics';
 import { Ellipsis, Reply, SmilePlus, ThumbsUp } from 'lucide-react-native';
@@ -129,7 +130,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
           </View>
         ) : null}
 
-        {visible ? (
+        {visible && (node.content || !node.gif_url) ? (
           <Text size={12.5} color="text2" lineHeight={17.5} style={{ marginVertical: 3 }} selectable>
             {node.content}
             {node.edited_at ? (
@@ -147,6 +148,15 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
         {visible
           ? node.media.map((m) => <MediaView key={m.id} item={m} />)
           : null}
+
+        {visible && node.gif_url ? (
+          <Image
+            source={{ uri: node.gif_url }}
+            accessibilityLabel="GIF"
+            style={{ width: Math.min(240, node.gif_width ?? 240), aspectRatio: (node.gif_width ?? 1) / (node.gif_height ?? 1), borderRadius: 12, marginVertical: 4, backgroundColor: colors.surface2 }}
+            contentFit="cover"
+          />
+        ) : null}
 
         {visible ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

@@ -9,6 +9,8 @@ import { Comment } from '@/components/comment';
 import { MediaView } from '@/components/media-view';
 import { CommentInput } from '@/components/comment-input';
 import { PollBars } from '@/components/poll-bars';
+import { GifPicker } from '@/components/gif-picker';
+import type { Gif } from '@/lib/api/gifs';
 import { PredictRow } from '@/components/predict-row';
 import { Button, EmptyState, ErrorState, Loading, Note } from '@/components/ui/primitives';
 import { AppBar, Screen } from '@/components/ui/layout';
@@ -95,6 +97,8 @@ export default function ThreadScreen() {
   const scrollToId = useRef<string | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<ThreadNode | null>(null);
+  const [gif, setGif] = useState<Gif | null>(null);
+  const [gifOpen, setGifOpen] = useState(false);
   const inputRef = useRef<ElementRef<typeof TextInput>>(null);
   const [menu, setMenu] = useState<ThreadNode | null>(null);
   const [reporting, setReporting] = useState<ThreadNode | null>(null);
@@ -142,14 +146,15 @@ export default function ThreadScreen() {
 
   const send = () => {
     const content = text.trim();
-    if (!content || att.uploading) return;
+    if ((!content && !gif) || att.uploading) return;
     post.mutate(
-      { parentId: replyTo?.id ?? null, content, mediaIds: att.mediaIds },
+      { parentId: replyTo?.id ?? null, content, mediaIds: att.mediaIds, gif },
       {
         onSuccess: (newId) => {
           scrollToId.current = newId;
           setText('');
           setReplyTo(null);
+          setGif(null);
           att.reset();
         },
         onError: (e) => toast.show(errorMessage(e), 'error'),
@@ -397,7 +402,11 @@ export default function ThreadScreen() {
             mediaAllowed={config.allow_user_media || isOwner}
             replyingTo={replyTo ? replyTo.author_label : null}
             onCancelReply={() => setReplyTo(null)}
-            canSend={text.trim().length > 0 && !att.uploading}
+            canSend={(text.trim().length > 0 || !!gif) && !att.uploading}
+            gif={gif}
+            gifEnabled={!!config.gif_api_key}
+            onPickGif={() => setGifOpen(true)}
+            onClearGif={() => setGif(null)}
           />
         ) : (
           <View style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, padding: 16, paddingBottom: 28 }}>
@@ -413,6 +422,7 @@ export default function ThreadScreen() {
       </KeyboardAvoidingView>
 
       {/* Reaction picker */}
+      <GifPicker visible={gifOpen} apiKey={config.gif_api_key} onClose={() => setGifOpen(false)} onPick={(g) => { setGif(g); setGifOpen(false); }} />
       <Sheet visible={!!reactFor} onClose={() => setReactFor(null)} title="React">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, padding: 12 }}>
           {REACTIONS.map((r) => (

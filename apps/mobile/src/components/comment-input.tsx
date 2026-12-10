@@ -107,6 +107,10 @@ export function CommentInput({
   canSend,
   placeholder = 'Add to the discussion…',
   inputRef,
+  gif,
+  gifEnabled,
+  onPickGif,
+  onClearGif,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -122,6 +126,10 @@ export function CommentInput({
   canSend: boolean;
   placeholder?: string;
   inputRef?: Ref<ElementRef<typeof TextInput>>;
+  gif?: { preview: string; width: number; height: number } | null;
+  gifEnabled?: boolean;
+  onPickGif?: () => void;
+  onClearGif?: () => void;
 }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -136,6 +144,21 @@ export function CommentInput({
           <Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" hitSlop={10} onPress={onCancelReply}>
             <X size={14} color={colors.muted} />
           </Pressable>
+        </View>
+      ) : null}
+      {gif ? (
+        <View style={{ paddingHorizontal: 12, paddingTop: 8, flexDirection: 'row' }}>
+          <View>
+            <Image source={{ uri: gif.preview }} style={{ height: 96, aspectRatio: gif.width / gif.height, borderRadius: 12, backgroundColor: colors.surface2 }} contentFit="cover" />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Remove GIF"
+              hitSlop={8}
+              onPress={onClearGif}
+              style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center' }}>
+              <X size={12} color={colors.bg} />
+            </Pressable>
+          </View>
         </View>
       ) : null}
       {attachments.length > 0 ? (
@@ -155,6 +178,18 @@ export function CommentInput({
               <Plus size={19} strokeWidth={2} color={colors.text} />
             </Pressable>
           </TourTarget>
+        ) : null}
+        {gifEnabled ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add a GIF"
+            hitSlop={8}
+            onPress={onPickGif}
+            style={{ height: 36, paddingHorizontal: 11, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+            <Text size={11.5} weight="bold">
+              GIF
+            </Text>
+          </Pressable>
         ) : null}
         <TourTarget id="compose" style={{ flex: 1 }}>
         <TextInput

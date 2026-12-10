@@ -86,3 +86,8 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Explore tab** (`app/(user)/explore.tsx`): Ideas / Results (closed prompts; thread shows "Best arguments") / Leaders. Hooks in `lib/api/community.ts`.
 - Not built (needs deeper RLS/trigger work): private rooms, steelman mode.
 - SQL was verified on a throwaway local Postgres (all migrations 0001–0020 + a smoke test of the new RPCs); not yet applied to the live project.
+
+## GIF comments (`0021`)
+- Tenor's API was shut down on 2026-06-30, so GIFs use **GIPHY** (`lib/api/gifs.ts`, `components/gif-picker.tsx`, starts on Indian-reaction searches; "Powered by GIPHY" is required).
+- The picker only appears when `app_config.gif_api_key` is set: `update public.app_config set value = to_jsonb('KEY'::text) where key = 'gif_api_key';` (client keys are public by design; get one at developers.giphy.com and apply for production access).
+- `threads.gif_url/gif_width/gif_height` (URL must match `media*.giphy.com`, enforced by CHECK + `post_thread_gif`); a comment can be GIF-only. We store the 200px-wide rendition to keep mobile data low.

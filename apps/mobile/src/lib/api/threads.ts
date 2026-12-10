@@ -81,8 +81,21 @@ export function useFeedRealtime() {
 export function usePostThread(promptId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: { id?: string; parentId: string | null; content: string; mediaIds: string[] }) => {
+    mutationFn: async (v: { id?: string; parentId: string | null; content: string; mediaIds: string[]; gif?: { url: string; width: number; height: number } | null }) => {
       const id = v.id ?? Crypto.randomUUID();
+      if (v.gif) {
+        const { error } = await supabase.rpc('post_thread_gif', {
+          p_id: id,
+          p_prompt_id: promptId,
+          p_parent_id: v.parentId,
+          p_content: v.content,
+          p_gif_url: v.gif.url,
+          p_width: v.gif.width,
+          p_height: v.gif.height,
+        });
+        if (error) throw error;
+        return id;
+      }
       const { error } = await supabase.rpc('post_thread', {
         p_id: id,
         p_prompt_id: promptId,
