@@ -94,5 +94,39 @@ Deno.serve(async (req) => {
         .eq('id', job.id);
     }
   }
+  // Personal notifications (replies, reactions, Spotlight...). "New prompt" is delivered above via the outbox.
+  const { data: pending } = await db
+    .from('notifications')
+    .select('id, user_id, title, body, data')
+    .eq('pushed', false)
+    .order('created_at')
+    .limit(200);
+  for (const n of pending ?? []) {
+    const { data: claimed } = await db.from('notifications').update({ pushed: true }).eq('id', n.id).eq('pushed', false).select('id');
+    if (!claimed?.length) continue;
+    const { data: rows } = await db
+      .from('push_tokens')
+      .select('token, profiles!inner(push_enabled, is_banned)')
+      .eq('user_id', n.user_id)
+      .eq('profiles.push_enabled', true)
+      .eq('profiles.is_banned', false);
+    if (!rows?.length) continue;
+    try {
+      const tickets = await sendBatch(
+        rows.map((r) => ({ to: r.token, title: n.title, body: n.body ?? undefined, data: n.data ?? {}, channelId: 'default', sound: null })),
+      );
+      const dead: string[] = [];
+      tickets.forEach((t, idx) => {
+        if (t.status === 'ok') summary.sent++;
+        else if (t.details?.error === 'DeviceNotRegistered') dead.push(rows[idx].token);
+      });
+      if (dead.length) {
+        await db.from('push_tokens').delete().in('token', dead);
+        summary.pruned += dead.length;
+      }
+    } catch {
+      // Best effort: the entry is still in the in-app inbox.
+    }
+  }
   return json(summary);
 });
