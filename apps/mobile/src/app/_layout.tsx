@@ -19,6 +19,7 @@ import { ToastProvider } from '@/components/ui/toast';
 import { keys, queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
 import { useIntroSeen } from '@/lib/intro';
+import { useApkUpdatePrompt } from '@/lib/app-update';
 import { useAutoUpdate } from '@/lib/updates';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { ProfileProvider, useProfile } from '@/providers/profile-provider';
@@ -110,6 +111,7 @@ function RootStack() {
 
 export default function RootLayout() {
   useAutoUpdate();
+  useApkUpdatePrompt();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!fontsLoaded) return null;
   return (

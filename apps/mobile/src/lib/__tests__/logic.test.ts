@@ -8,6 +8,7 @@ import type { ThreadRow } from '@/types/db';
 import { emojiCodepoints, emojiForSeed, notoAnimatedUrl, reactionEmoji, REACTIONS } from '@/lib/emoji';
 import { fileMime } from '@/lib/file-types';
 import { withAccent, palettes } from '@/theme/tokens';
+import { isNewerVersion } from '@/lib/version';
 
 const row = (id: string, parent: string | null, ts: string, up = 0, depth = 0): ThreadRow => ({
   id, prompt_id: 'p', parent_id: parent, depth, state: 'visible', is_hidden: false, content: id,
@@ -135,6 +136,15 @@ describe('attachments + formatting', () => {
     expect(timeLeft('2026-01-01T03:30:00Z', now)).toBe('3h 30m left');
     expect(timeLeft('2026-01-03T05:00:00Z', now)).toBe('2d 5h left');
     expect(timeLeft('2025-12-31T00:00:00Z', now)).toBe('expired');
+  });
+});
+
+describe('apk update check', () => {
+  it('compares versions numerically', () => {
+    expect(isNewerVersion('v1.2.3', '1.2.2')).toBe(true);
+    expect(isNewerVersion('1.10.0', '1.9.9')).toBe(true);
+    expect(isNewerVersion('v1.2.2', '1.2.2')).toBe(false);
+    expect(isNewerVersion('1.2', '1.2.1')).toBe(false);
   });
 });
 
