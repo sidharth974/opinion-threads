@@ -18,36 +18,17 @@ type Step = { target: string; title: string; body: string; screen: Screen; fixed
 type Rect = { x: number; y: number; w: number; h: number };
 
 const USER_STEPS: Step[] = [
-  { target: 'streak', screen: 'feed', title: 'Your streak', body: 'Vote or comment every day to keep the flame going. Three days in a row makes you eligible for the weekly Spotlight.' },
-  { target: 'bell', screen: 'feed', title: 'Notifications', body: 'Replies, reactions, new prompts, streak reminders and Spotlight news all land here.' },
-  { target: 'filters', screen: 'feed', title: 'Filter by category', body: 'Tap a category to see only those prompts. Tap All to go back.' },
-  { target: 'prompt', screen: 'feed', title: 'Live prompts', body: 'Tap an option to vote. Tap the card itself to open the discussion.' },
-  { target: 'tab-index', screen: 'feed', fixed: true, title: 'Feed', body: "Your home for today's prompts and the Spotlight banner when it's your turn." },
-  { target: 'suggest', screen: 'explore', title: 'Suggest a prompt', body: 'Got a question worth debating? Post it here. Members vote ideas up and the owner picks the best ones.' },
-  { target: 'explore-tabs', screen: 'explore', title: 'Ideas, Results, Leaders', body: 'Results shows closed prompts with the best argument from each side. Leaders is the weekly board, and you only appear if you switch it on.' },
-  { target: 'tab-explore', screen: 'explore', fixed: true, title: 'Explore', body: 'Your window into what the community is building and how past debates ended.' },
-  { target: 'tab-profile', screen: 'profile', fixed: true, title: 'Profile', body: 'Your identity, streak, level, theme and settings live here.' },
-  { target: 'anon', screen: 'profile', title: 'Anonymous by default', body: 'Others see a generated handle. Turn this on to show your name. The app owner can always see who you are.' },
-  { target: 'streak-card', screen: 'profile', title: 'Streak stats', body: 'Your current and best streak, this week’s score and your last seven days.' },
-  { target: 'stats', screen: 'profile', title: 'Level and badges', body: 'Earn XP by voting, commenting, changing minds and calling winners. Unlock badges as you go.' },
-  { target: 'activity', screen: 'profile', title: 'My activity', body: 'Everything you saved, voted on or commented on, in one place.' },
-  { target: 'theme', screen: 'profile', title: 'Make it yours', body: 'Pick a colour theme, and use the small switch for system, light or dark mode.' },
-  { target: 'push', screen: 'profile', title: 'Push alerts', body: 'Turn alerts for new prompts on or off. Replies and reactions still appear in your bell.' },
-  { target: 'save', screen: 'thread', fixed: true, title: 'Save and share', body: 'Bookmark a prompt to find it again in My activity, or share the result with a friend.' },
-  { target: 'predict', screen: 'thread', title: 'Predict the winner', body: 'Before you vote, guess which side will win. When the prompt closes we tell you how you did.' },
-  { target: 'poll', screen: 'thread', title: 'Vote to join in', body: 'Pick a side to see live results and unlock comments. You can change your vote later.' },
-  { target: 'react', screen: 'thread', title: 'React to comments', body: 'Tap to add a reaction, from a like to animated emoji. Tap the brain if a comment changed your mind. Reply to build a thread.' },
-  { target: 'gif', screen: 'thread', fixed: true, title: 'Reply with a GIF', body: 'Search Indian reaction GIFs, Bollywood moments and desi memes, and drop one into the discussion.' },
-  { target: 'attach', screen: 'thread', fixed: true, title: 'Attach media', body: 'Add photos, a short video, or files like PDFs and audio to back up your point.' },
-  { target: 'compose', screen: 'thread', fixed: true, title: 'Join the discussion', body: 'Your comment is tagged with the side you voted for.' },
+  { target: 'prompt', screen: 'feed', title: 'Pick a side', body: 'Tap an option to vote, then tap the card to join the discussion.' },
+  { target: 'streak', screen: 'feed', title: 'Keep your streak', body: 'Vote or comment every day to keep the flame going.' },
+  { target: 'tab-explore', screen: 'feed', fixed: true, title: 'Explore', body: 'Suggest prompts, see past results and the weekly leaders.' },
+  { target: 'tab-profile', screen: 'feed', fixed: true, title: 'Make it yours', body: 'Your avatar, theme, stats and settings live here. You are anonymous by default.' },
 ];
 
 const OWNER_STEPS: Step[] = [
-  { target: 'tab-index', screen: 'owner', fixed: true, title: 'Dashboard', body: 'Live, scheduled and draft prompts in one place. Tap a live prompt to edit it or close voting.' },
-  { target: 'viewas', screen: 'owner', fixed: true, title: 'View as User', body: 'Preview exactly what members see, then tap Exit preview to come back.' },
-  { target: 'tab-compose-tab', screen: 'owner', fixed: true, title: 'Compose', body: 'Write a prompt, add images, schedule it, repeat it or publish right away.' },
-  { target: 'tab-insights', screen: 'owner', fixed: true, title: 'Insights', body: 'Votes over time, opinion shifts and the discussion brief with the top comments per side.' },
-  { target: 'tab-users', screen: 'owner', fixed: true, title: 'Users and moderation', body: 'Review reports, hide comments and ban accounts. You can always see real identities.' },
+  { target: 'tab-index', screen: 'owner', fixed: true, title: 'Dashboard', body: 'Live, scheduled and draft prompts in one place.' },
+  { target: 'tab-compose-tab', screen: 'owner', fixed: true, title: 'Compose', body: 'Write a prompt and publish it now or schedule it.' },
+  { target: 'tab-insights', screen: 'owner', fixed: true, title: 'Insights', body: 'Votes over time and the top comments per side.' },
+  { target: 'viewas', screen: 'owner', fixed: true, title: 'View as User', body: 'Preview exactly what members see.' },
 ];
 
 type Ctx = {
