@@ -1,6 +1,7 @@
 // Hourly (pg_cron): turns the best new topics into neutral two-sided polls with an AI model, then queues them.
 // Provider is a setting: AI_PROVIDER = gemini (default) | anthropic | openai (any OpenAI-compatible API, e.g. xAI Grok).
 import { admin, cors, fail, isCron, json } from '../_shared/http.ts';
+import { findImage } from '../_shared/images.ts';
 import { buildUserPrompt, isAllowedCover, SYSTEM_PROMPT, validateDraft } from '../_shared/content.ts';
 
 const MAX_AI_CALLS = 8;
@@ -93,6 +94,7 @@ Deno.serve(async (req) => {
     const k = String(it.category ?? 'Other');
     byCat.set(k, [...(byCat.get(k) ?? []), it]);
   }
+  for (const [k, list] of byCat) byCat.set(k, [...list.filter((x) => x.video_id), ...list.filter((x) => !x.video_id)]); // media first
   const order: Record<string, any>[] = [];
   for (let i = 0; order.length < (items?.length ?? 0); i++) {
     let any = false;
@@ -117,8 +119,15 @@ Deno.serve(async (req) => {
       await db.from('content_items').update({ status: 'skipped' }).eq('id', it.id);
       continue;
     }
-    const cover = isAllowedCover(it.thumbnail_url) ? it.thumbnail_url : null;
-    const coverCredit = cover ? (it.video_id ? `Video: ${it.credit ?? 'YouTube'} on YouTube` : String(it.credit ?? 'Wikimedia Commons')) : null;
+    let cover: string | null = isAllowedCover(it.thumbnail_url) ? it.thumbnail_url : null;
+    let coverCredit: string | null = cover ? (it.video_id ? `Video: ${it.credit ?? 'YouTube'} on YouTube` : String(it.credit ?? 'Wikimedia Commons')) : null;
+    if (!cover) {
+      // No video thumbnail: attach a free-licence photo matching the AI's generic image hint.
+      let hint = '';
+      try { hint = String(JSON.parse(reply.match(/\{[\s\S]*\}/)?.[0] ?? '{}').image_query ?? ''); } catch { /* no hint */ }
+      const img = hint ? await findImage(hint) : null;
+      if (img) { cover = img.url; coverCredit = img.credit; }
+    }
     await db.from('content_drafts').insert({
       item_id: it.id,
       title: d.title,
