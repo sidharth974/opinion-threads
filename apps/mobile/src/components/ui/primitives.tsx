@@ -14,7 +14,9 @@ import {
 
 import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Text } from '@/components/ui/text';
-import { emojiForSeed } from '@/lib/emoji';
+import { avatarSvg } from '@/lib/avatar';
+import { isLegacyEmoji, parseAvatar } from '@/lib/avatar-code';
+import { SvgXml } from 'react-native-svg';
 import { useTheme } from '@/theme/theme-provider';
 import { radius, withAlpha } from '@/theme/tokens';
 import { avatarGradient } from '@/lib/format';
@@ -139,17 +141,24 @@ export function Button({
  * deterministic one from their handle, so anonymous commenters are animated too without revealing anything.
  */
 export function Avatar({ seed, size = 30, emoji, color }: { seed: string; size?: number; emoji?: string | null; color?: string | null }) {
-  const [c1, c2] = avatarGradient(seed);
-  const face = emoji || emojiForSeed(seed);
-  const bg = color ? [withAlpha(color, 0.35), withAlpha(color, 0.18)] : [withAlpha(c1, 0.45), withAlpha(c2, 0.25)];
+  if (isLegacyEmoji(emoji)) {
+    const [c1, c2] = avatarGradient(seed);
+    const bg = color ? [withAlpha(color, 0.35), withAlpha(color, 0.18)] : [withAlpha(c1, 0.45), withAlpha(c2, 0.25)];
+    return (
+      <LinearGradient
+        colors={[bg[0], bg[1]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
+        <AnimatedEmoji emoji={emoji!} size={Math.round(size * 0.66)} />
+      </LinearGradient>
+    );
+  }
+  const a = parseAvatar(emoji) ?? { style: 'lo' as const, seed };
   return (
-    <LinearGradient
-      colors={[bg[0], bg[1]]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
-      <AnimatedEmoji emoji={face} size={Math.round(size * 0.66)} />
-    </LinearGradient>
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
+      <SvgXml xml={avatarSvg(a.style, a.seed, color)} width={size} height={size} />
+    </View>
   );
 }
 

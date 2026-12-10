@@ -2,9 +2,11 @@ import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Avatar, Chip } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
-import { AVATAR_COLORS, AVATAR_EMOJIS } from '@/lib/emoji';
+import { AVATAR_STYLES } from '@/lib/avatar';
+import { encodeAvatar, parseAvatar, randomAvatarSeed, STARTER_SEEDS, type AvatarStyleCode } from '@/lib/avatar-code';
+import { AVATAR_COLORS } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
-import { Monitor, Moon, Sun } from 'lucide-react-native';
+import { Monitor, Moon, Shuffle, Sun } from 'lucide-react-native';
 import type { ThemePref } from '@/theme/theme-provider';
 import { ACCENT_IDS, accentThemes, fonts, palettes, withAccent, type AccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
@@ -77,7 +79,7 @@ export function TextField({ label, ...props }: { label: string } & TextInputProp
   );
 }
 
-/** Pick the animated emoji and colour of your avatar. */
+/** Pick a DiceBear avatar (style, variant, background colour). Stored as `db:<style>:<seed>` in avatar_emoji. */
 export function AvatarPicker({
   seed,
   emoji,
@@ -90,39 +92,51 @@ export function AvatarPicker({
   onChange: (v: { emoji: string | null; color: string | null }) => void;
 }) {
   const { colors } = useTheme();
+  const cur = parseAvatar(emoji);
+  const style: AvatarStyleCode = cur?.style ?? 'lo';
+  const seeds = cur && !(STARTER_SEEDS as readonly string[]).includes(cur.seed) ? [cur.seed, ...STARTER_SEEDS.slice(0, 7)] : STARTER_SEEDS;
+  const pick = (st: AvatarStyleCode, sd: string) => onChange({ emoji: encodeAvatar(st, sd), color });
   return (
     <View style={{ gap: 14 }}>
-      <View style={{ alignItems: 'center' }}>
-        <Avatar seed={seed} size={92} emoji={emoji} color={color} />
+      <View style={{ alignItems: 'center', gap: 10 }}>
+        <Avatar seed={seed} size={104} emoji={emoji} color={color} />
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => pick(style, randomAvatarSeed())}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.surface2 }}>
+          <Shuffle size={14} strokeWidth={1.9} color={colors.text} />
+          <Text size={12.5} weight="semibold">
+            Surprise me
+          </Text>
+        </Pressable>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
-        {AVATAR_EMOJIS.map((e) => (
-          <Pressable
-            key={e}
-            accessibilityRole="button"
-            accessibilityLabel={`Avatar ${e}`}
-            accessibilityState={{ selected: emoji === e }}
-            onPress={() => onChange({ emoji: e, color })}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 1.5,
-              borderColor: emoji === e ? colors.accentInk : colors.border,
-              backgroundColor: colors.surface2,
-            }}>
-            <Avatar seed={e} size={36} emoji={e} color={color} />
-          </Pressable>
+        {AVATAR_STYLES.map((st) => (
+          <Chip key={st.code} label={st.label} selected={style === st.code} onPress={() => pick(st.code, cur?.seed ?? seeds[0])} />
         ))}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
+        {seeds.map((sd) => {
+          const selected = cur?.style === style && cur.seed === sd;
+          return (
+            <Pressable
+              key={sd}
+              accessibilityRole="button"
+              accessibilityLabel={`Avatar ${sd}`}
+              accessibilityState={{ selected }}
+              onPress={() => pick(style, sd)}
+              style={{ padding: 3, borderRadius: 999, borderWidth: 2, borderColor: selected ? colors.accentInk : 'transparent' }}>
+              <Avatar seed={sd} size={52} emoji={encodeAvatar(style, sd)} color={color} />
+            </Pressable>
+          );
+        })}
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10 }}>
         {AVATAR_COLORS.map((c) => (
           <Pressable
             key={c}
             accessibilityRole="button"
-            accessibilityLabel={`Colour ${c}`}
+            accessibilityLabel={`Background ${c}`}
             accessibilityState={{ selected: color === c }}
             onPress={() => onChange({ emoji, color: color === c ? null : c })}
             style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c, borderWidth: color === c ? 3 : 0, borderColor: colors.text }}

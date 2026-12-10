@@ -157,3 +157,16 @@ describe('accent themes', () => {
     expect(ocean.bg).toBe(palettes.dark.bg);
   });
 });
+
+import { encodeAvatar, parseAvatar } from '@/lib/avatar-code';
+describe('avatar code', () => {
+  it('round-trips and fits the 16-char column', () => {
+    const v = encodeAvatar('no', 'abcdefghijklmnop');
+    expect(v.length).toBeLessThanOrEqual(16);
+    expect(parseAvatar(v)).toEqual({ style: 'no', seed: 'abcdefghij' });
+  });
+  it('treats emoji and junk as legacy', () => {
+    expect(parseAvatar('😎')).toBeNull();
+    expect(parseAvatar('db:zz:abc')).toBeNull();
+  });
+});

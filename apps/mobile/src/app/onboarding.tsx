@@ -92,7 +92,7 @@ export default function Onboarding() {
           </Text>
           <Text size={13} color="muted" lineHeight={18}>
             {[
-              'Pick an animated avatar and a name. You can change both any time.',
+              'Pick an avatar and a name. You can change both any time.',
               'All optional and private. Only you and the app owner can see these; they help shape which prompts are asked.',
               'Choose up to 8 topics.',
               'Privacy, notifications and your colour theme.',
