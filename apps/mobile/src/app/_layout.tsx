@@ -16,6 +16,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppDialogHost } from '@/components/ui/dialog';
 import { ToastProvider } from '@/components/ui/toast';
+import { TourProvider } from '@/providers/tour-provider';
 import { keys, queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
 import { useIntroSeen } from '@/lib/intro';
@@ -122,7 +123,9 @@ export default function RootLayout() {
             <AuthProvider>
               <ProfileProvider>
                 <ToastProvider>
-                  <RootStack />
+                  <TourProvider>
+                    <RootStack />
+                  </TourProvider>
                   <AppDialogHost />
                 </ToastProvider>
               </ProfileProvider>

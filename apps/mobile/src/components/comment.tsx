@@ -1,3 +1,4 @@
+import { useTourTarget } from '@/providers/tour-provider';
 import * as Haptics from 'expo-haptics';
 import { Ellipsis, Reply, SmilePlus, ThumbsUp } from 'lucide-react-native';
 import { memo, useState } from 'react';
@@ -23,6 +24,8 @@ export type CommentProps = {
   /** Owner-only real name for the author. */
   realName?: string;
   canReply: boolean;
+  /** Marks this comment's react button as an app-tour target. */
+  tourReact?: boolean;
   onUpvote: (id: string) => void;
   onReact: (id: string, reaction: string) => void;
   onPickReaction: (node: ThreadNode) => void;
@@ -67,8 +70,9 @@ function ReactionChip({ emoji, count, mine, onPress }: { emoji: string; count: n
   );
 }
 
-function CommentBase({ node, level, options, realName, canReply, onUpvote, onReact, onPickReaction, onReply, onMore }: CommentProps) {
+function CommentBase({ node, level, options, realName, canReply, onUpvote, onReact, onPickReaction, onReply, onMore, tourReact }: CommentProps) {
   const { colors } = useTheme();
+  const reactRef = useTourTarget(tourReact ? 'react' : '__none');
   const idx = options.findIndex((o) => o.id === node.stance_option);
   const stanceColor = idx >= 0 ? colors.stance[idx % colors.stance.length] : colors.muted;
   const stanceLabel = idx >= 0 ? options[idx].label : null;
@@ -161,7 +165,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
             {Object.entries(node.reactions ?? {}).map(([id, n]) => (
               <ReactionChip key={id} emoji={reactionEmoji(id)} count={n} mine={node.my_reaction === id} onPress={() => onReact(node.id, id)} />
             ))}
-            <Pressable accessibilityRole="button" accessibilityLabel="Add reaction" hitSlop={8} onPress={() => onPickReaction(node)}>
+            <Pressable ref={reactRef} collapsable={false} accessibilityRole="button" accessibilityLabel="Add reaction" hitSlop={8} onPress={() => onPickReaction(node)}>
               <SmilePlus size={15} strokeWidth={1.8} color={colors.muted} />
             </Pressable>
             {canReply && node.depth < MAX_DEPTH ? (

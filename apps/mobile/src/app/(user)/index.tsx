@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { Eye } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { NotificationBell } from '@/components/notification-bell';
@@ -15,6 +15,7 @@ import { useCastVote, useCategories, useFeed } from '@/lib/api/feed';
 import { useFeedRealtime } from '@/lib/api/threads';
 import { errorMessage } from '@/lib/errors';
 import { useProfile } from '@/providers/profile-provider';
+import { TourTarget, useTour } from '@/providers/tour-provider';
 import { useTheme } from '@/theme/theme-provider';
 import { withAlpha } from '@/theme/tokens';
 import type { FeedPrompt } from '@/types/db';
@@ -26,12 +27,18 @@ export default function FeedScreen() {
   const { isOwner, setViewAsUser } = useProfile();
   const [category, setCategory] = useState<string | null>(null);
 
+  const { offer } = useTour();
   const feed = useFeed(category);
   const categories = useCategories();
   const vote = useCastVote();
   useFeedRealtime();
 
   const prompts = useMemo<FeedPrompt[]>(() => feed.data?.pages.flat() ?? [], [feed.data]);
+  const firstId = prompts[0]?.id ?? null;
+  const ready = !feed.isLoading;
+  useEffect(() => {
+    if (ready) offer(firstId);
+  }, [ready, firstId, offer]);
   const newToday = useMemo(() => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -64,27 +71,36 @@ export default function FeedScreen() {
                 </Text>
               </Pressable>
             ) : null}
-            <StreakButton />
-            <NotificationBell />
+            <TourTarget id="streak">
+              <StreakButton />
+            </TourTarget>
+            <TourTarget id="bell">
+              <NotificationBell />
+            </TourTarget>
           </View>
         }
       />
       <FlatList
         data={prompts}
         keyExtractor={(p) => p.id}
-        renderItem={({ item }) => <PromptCard prompt={item} onOpen={open} onVote={onVote} voting={vote.isPending && vote.variables?.promptId === item.id} />}
+        renderItem={({ item, index }) => {
+          const card = <PromptCard prompt={item} onOpen={open} onVote={onVote} voting={vote.isPending && vote.variables?.promptId === item.id} />;
+          return index === 0 ? <TourTarget id="prompt">{card}</TourTarget> : card;
+        }}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
         contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4, paddingBottom: 24 }}
         ListHeaderComponent={
           <View>
             <SpotlightBanner />
             {(categories.data?.length ?? 0) > 0 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
-                <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />
-                {categories.data!.map((c) => (
-                  <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
-                ))}
-              </ScrollView>
+              <TourTarget id="filters">
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
+                  <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />
+                  {categories.data!.map((c) => (
+                    <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
+                  ))}
+                </ScrollView>
+              </TourTarget>
             ) : null}
           </View>
         }

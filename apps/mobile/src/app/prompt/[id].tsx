@@ -35,6 +35,7 @@ import { useAttachments, type PickMode } from '@/lib/media';
 import { dayTimeLabel, formatBytes } from '@/lib/format';
 import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
 import { useProfile } from '@/providers/profile-provider';
+import { TourTarget } from '@/providers/tour-provider';
 import { useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/tokens';
 import { REPORT_REASONS, type ReportReason } from '@/types/db';
@@ -205,10 +206,11 @@ export default function ThreadScreen() {
         onPickReaction={setReactFor}
         onReply={setReplyTo}
         onMore={setMenu}
+        tourReact={item.node.id === flat[0]?.node.id}
       />
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [options, moderating, names, canComment],
+    [options, moderating, names, canComment, flat[0]?.node.id],
   );
 
   if (promptQ.isLoading) {
@@ -246,6 +248,7 @@ export default function ThreadScreen() {
           {prompt.body}
         </Text>
       ) : null}
+      <TourTarget id="poll">
       <PollBars
         options={barOptions}
         myVote={prompt.my_vote}
@@ -253,6 +256,7 @@ export default function ThreadScreen() {
         onSelect={open ? onVote : undefined}
         disabled={vote.isPending}
       />
+      </TourTarget>
       <Note align="right">
         {!open ? 'Voting is closed' : prompt.my_vote ? 'Tap an option to change your vote' : 'Vote to see results and join the discussion'}
       </Note>

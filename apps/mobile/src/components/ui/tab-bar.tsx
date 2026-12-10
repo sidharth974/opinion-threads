@@ -1,3 +1,4 @@
+import { useTourTarget } from '@/providers/tour-provider';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import type { LucideIcon } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -11,16 +12,19 @@ import { withAlpha } from '@/theme/tokens';
 export type TabMeta = { label: string; icon: LucideIcon };
 
 /** One tab: icon lifts and springs when selected, label fades in colour, glow dot sits under it. */
-function TabItem({ focused, label, Icon, badge, onPress }: { focused: boolean; label: string; Icon: LucideIcon; badge: boolean; onPress: () => void }) {
+function TabItem({ id, focused, label, Icon, badge, onPress }: { id: string; focused: boolean; label: string; Icon: LucideIcon; badge: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const [t] = useState(() => new Animated.Value(focused ? 1 : 0));
   useEffect(() => {
     Animated.spring(t, { toValue: focused ? 1 : 0, useNativeDriver: true, friction: 6, tension: 140 }).start();
   }, [focused, t]);
+  const tourRef = useTourTarget(id);
   const lift = t.interpolate({ inputRange: [0, 1], outputRange: [0, -3] });
   const scale = t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.18] });
   return (
     <Pressable
+      ref={tourRef}
+      collapsable={false}
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: focused }}
@@ -105,6 +109,7 @@ export function makeTabBar(meta: Record<string, TabMeta>) {
           return (
             <TabItem
               key={route.key}
+              id={`tab-${route.name}`}
               focused={focused}
               label={m.label}
               Icon={m.icon}

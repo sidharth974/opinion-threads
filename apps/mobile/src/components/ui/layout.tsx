@@ -1,6 +1,7 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { registerTourScroller } from "@/lib/tour-scroll";
 import { ChevronLeft } from "lucide-react-native";
-import { type ReactNode } from "react";
+import { useCallback, useRef, type ElementRef, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Pressable,
@@ -121,9 +122,24 @@ export function Body({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
+  const scrollRef = useRef<ElementRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  useFocusEffect(
+    useCallback(() => {
+      registerTourScroller({
+        scrollBy: (dy) => scrollRef.current?.scrollTo({ y: Math.max(0, offset.current + dy), animated: true }),
+      });
+      return () => registerTourScroller(null);
+    }, []),
+  );
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView
+        ref={scrollRef}
+        onScroll={(e) => {
+          offset.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[

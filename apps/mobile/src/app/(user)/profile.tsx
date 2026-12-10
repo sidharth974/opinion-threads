@@ -16,6 +16,7 @@ import { errorMessage } from '@/lib/errors';
 import { shortHandle } from '@/lib/format';
 import { registerForPush, unregisterPush } from '@/lib/push';
 import { useProfile } from '@/providers/profile-provider';
+import { TourTarget, useTour } from '@/providers/tour-provider';
 import { useTheme, type ThemePref } from '@/theme/theme-provider';
 import { withAlpha, type AccentId } from '@/theme/tokens';
 
@@ -23,6 +24,7 @@ export default function ProfileScreen() {
   const toast = useToast();
   const router = useRouter();
   const { colors, pref, setPref, accent, setAccent } = useTheme();
+  const { start } = useTour();
   const { profile, isOwner } = useProfile();
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
@@ -115,7 +117,7 @@ export default function ProfileScreen() {
           />
         </View>
 
-        <Card>
+        <TourTarget id="anon"><Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ flex: 1 }}>
               <Text size={14} weight="semibold">
@@ -125,7 +127,7 @@ export default function ProfileScreen() {
             </View>
             <Switch value={showName} onValueChange={onToggleName} accessibilityLabel="Show my name on comments" />
           </View>
-        </Card>
+        </Card></TourTarget>
 
         <Card style={{ padding: 12 }}>
           <Tag style={{ marginBottom: 8 }}>Preview</Tag>
@@ -149,11 +151,11 @@ export default function ProfileScreen() {
           </View>
         </Card>
 
-        <Card>
+        <TourTarget id="streak-card"><Card>
           <StreakCard />
-        </Card>
+        </Card></TourTarget>
 
-        <Card>
+        <TourTarget id="theme"><Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
             <Text size={14} weight="semibold" style={{ flex: 1 }}>
               Theme
@@ -161,9 +163,9 @@ export default function ProfileScreen() {
             <ModeToggle value={pref} onChange={onTheme} />
           </View>
           <ThemePicker value={accent} onChange={onAccent} />
-        </Card>
+        </Card></TourTarget>
 
-        <Card>
+        <TourTarget id="push"><Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Bell size={18} strokeWidth={1.8} color={colors.text} />
             <Text size={14} style={{ flex: 1 }}>
@@ -171,8 +173,13 @@ export default function ProfileScreen() {
             </Text>
             <Switch value={profile.push_enabled} onValueChange={(v) => void onPush(v)} accessibilityLabel="New prompt notifications" />
           </View>
-        </Card>
+        </Card></TourTarget>
 
+        <Pressable accessibilityRole="button" onPress={start} style={{ alignItems: 'center', padding: 6 }}>
+          <Text size={12} color="accentInk">
+            Take the app tour
+          </Text>
+        </Pressable>
         <Pressable accessibilityRole="button" onPress={() => update.mutate({ onboarded: false })} style={{ alignItems: 'center', padding: 6 }}>
           <Text size={12} color="muted">
             Replay profile setup

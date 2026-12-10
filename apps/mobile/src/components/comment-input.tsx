@@ -1,3 +1,4 @@
+import { TourTarget } from '@/providers/tour-provider';
 import { Image } from 'expo-image';
 import { FileText, Music, Plus, Send, Video as VideoIcon, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -141,15 +142,18 @@ export function CommentInput({
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardUp ? 10 : Math.max(insets.bottom, 12) + 4 }}>
         {mediaAllowed ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Add attachment"
-            hitSlop={8}
-            onPress={onAdd}
-            style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-            <Plus size={19} strokeWidth={2} color={colors.text} />
-          </Pressable>
+          <TourTarget id="attach">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add attachment"
+              hitSlop={8}
+              onPress={onAdd}
+              style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+              <Plus size={19} strokeWidth={2} color={colors.text} />
+            </Pressable>
+          </TourTarget>
         ) : null}
+        <TourTarget id="compose" style={{ flex: 1 }}>
         <TextInput
           value={value}
           onChangeText={onChange}
@@ -173,6 +177,7 @@ export function CommentInput({
             color: colors.text,
           }}
         />
+        </TourTarget>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Send"

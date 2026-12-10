@@ -32,7 +32,7 @@ export const isThemePref = (v: unknown): v is ThemePref =>
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
-  const [pref, setPrefState] = useState<ThemePref>('system');
+  const [pref, setPrefState] = useState<ThemePref>('light');
   const [accent, setAccentState] = useState<AccentId>('neon');
 
   useEffect(() => {

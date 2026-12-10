@@ -1,6 +1,7 @@
+import { TourTarget, useTour } from '@/providers/tour-provider';
 import { useRouter } from 'expo-router';
 import { Clock, Eye, FileText, MessageSquare, Pencil, Radio, Rocket, Trash2, Lock } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
@@ -47,6 +48,11 @@ export default function DashboardScreen() {
   const scheduled = useScheduledPrompts();
   const drafts = useDraftPrompts();
   const live = useLivePrompts();
+  const { offer } = useTour();
+  const ready = !live.isLoading;
+  useEffect(() => {
+    if (ready) offer(null);
+  }, [ready, offer]);
   const transition = usePromptTransition();
   const del = useDeletePrompt();
   const [selected, setSelected] = useState<OwnerPrompt | null>(null);
@@ -104,6 +110,7 @@ export default function DashboardScreen() {
         right={
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <NotificationBell />
+          <TourTarget id="viewas">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="View as User"
@@ -114,6 +121,7 @@ export default function DashboardScreen() {
               View as User
             </Text>
           </Pressable>
+          </TourTarget>
           </View>
         }
       />
