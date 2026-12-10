@@ -293,3 +293,9 @@ html:not(.js) .mini-bar i{animation-play-state:running}
 @keyframes fillx{from{width:0}}
 .bdg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.bdg span{background:rgba(209,254,23,.14);border-radius:10px;text-align:center;padding:5px 0;font-size:15px}.bdg .lk{background:#191C26;opacity:.55}
 .lb{display:flex;align-items:center;gap:7px;background:#191C26;border-radius:10px;padding:6px 8px;font-size:10.5px}.lb span{width:12px;color:#8A8FA3}.lb b{flex:1;font-weight:600}.lb img{border-radius:50%}.lb em{font-style:normal;font-weight:700}.lb.me{box-shadow:inset 0 0 0 1.5px var(--acc)}
+
+/* Carousel auto-scroll: snapping is switched off while it drifts, and back on when you take over */
+.track.auto{scroll-snap-type:none}
+.autobtn{display:inline-flex;margin:0 0 6px auto;font:inherit;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;transition:transform .3s var(--spring),color .2s}
+.autobtn:hover{color:var(--text);transform:scale(1.05)}.autobtn:active{transform:scale(.94)}
+.showcase{display:flex;flex-direction:column}.showcase .autobtn{align-self:flex-end}
