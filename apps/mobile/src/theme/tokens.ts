@@ -1,6 +1,4 @@
-import { flavors } from '@catppuccin/palette';
-
-/** Light/dark mode of a theme (drives status bar etc.). */
+/** Design tokens lifted 1:1 from mvp-screens.html. */
 export type ThemeName = 'dark' | 'light';
 
 export type Palette = {
@@ -21,54 +19,64 @@ export type Palette = {
   scrim: string;
 };
 
-/** The four Catppuccin flavours the app ships with. */
-export type AccentId = 'mocha' | 'macchiato' | 'frappe' | 'latte';
-type FlavorKey = AccentId;
-type ThemeSpec = { label: string; name: ThemeName; accentKey: string; palette: Palette };
-
-const hex = (f: FlavorKey, c: string): string =>
-  (flavors[f].colors as unknown as Record<string, { hex: string }>)[c].hex;
-
-function build(f: FlavorKey, label: string, name: ThemeName, accentKey: string): ThemeSpec {
-  const h = (c: string) => hex(f, c);
-  const dark = name === 'dark';
-  const accent = h(accentKey);
-  const others = ['blue', 'peach', 'teal', 'pink', 'mauve', 'yellow', 'sapphire', 'lavender']
-    .filter((c) => h(c) !== accent)
-    .slice(0, 5)
-    .map(h);
-  return {
-    label,
-    name,
-    accentKey,
-    palette: {
-      bg: dark ? h('crust') : h('mantle'),
-      surface: h('base'),
-      surface2: dark ? h('surface0') : h('crust'),
-      border: dark ? h('surface1') : h('surface0'),
-      text: h('text'),
-      text2: h('subtext1'),
-      muted: h('subtext0'),
-      accent,
-      onAccent: dark ? h('crust') : h('base'),
-      accentInk: accent,
-      danger: h('red'),
-      ok: h('green'),
-      stance: [accent, ...others] as unknown as Palette['stance'],
-      scrim: dark ? 'rgba(0,0,0,0.6)' : 'rgba(76,79,105,0.4)',
-    },
-  };
-}
-
-export const themes: Record<AccentId, ThemeSpec> = {
-  mocha: build('mocha', 'Mocha', 'dark', 'mauve'),
-  macchiato: build('macchiato', 'Macchiato', 'dark', 'green'),
-  frappe: build('frappe', 'Frappé', 'dark', 'peach'),
-  latte: build('latte', 'Latte', 'light', 'blue'),
+export const palettes: Record<ThemeName, Palette> = {
+  dark: {
+    bg: '#0b0c10',
+    surface: '#13151C',
+    surface2: '#191C26',
+    border: '#242735',
+    text: '#F2F3F7',
+    text2: '#d6d8e2',
+    muted: '#8A8FA3',
+    accent: '#D1FE17',
+    onAccent: '#0b0c10',
+    accentInk: '#D1FE17',
+    danger: '#FF5C6C',
+    ok: '#3DDC97',
+    stance: ['#D1FE17', '#7C8CFF', '#FF9F6B', '#5CE1E6', '#FF7AC6', '#B58CFF'],
+    scrim: 'rgba(0,0,0,0.6)',
+  },
+  light: {
+    bg: '#F6F7FA',
+    surface: '#FFFFFF',
+    surface2: '#EEF0F5',
+    border: '#E1E4EC',
+    text: '#12141A',
+    text2: '#2A2E3B',
+    muted: '#5F6578',
+    accent: '#D1FE17',
+    onAccent: '#0b0c10',
+    accentInk: '#4A6300',
+    danger: '#D6293D',
+    ok: '#14935E',
+    stance: ['#4A6300', '#4B5BE0', '#D9682A', '#0E8A91', '#C23A93', '#7A4FD6'],
+    scrim: 'rgba(20,24,40,0.4)',
+  },
 };
-export const DEFAULT_THEME: AccentId = 'mocha';
-export const ACCENT_IDS = Object.keys(themes) as AccentId[];
-export const isAccentId = (v: unknown): v is AccentId => typeof v === 'string' && Object.prototype.hasOwnProperty.call(themes, v);
+
+export type AccentId = 'neon' | 'ocean' | 'sunset' | 'grape' | 'mint' | 'rose' | 'mono';
+type AccentSpec = { label: string; dark: { accent: string; onAccent: string }; light: { accent: string; onAccent: string; ink: string } };
+
+/** Slack-style colour themes: they replace the accent used for buttons, chips, links and the first poll option. */
+export const accentThemes: Record<AccentId, AccentSpec> = {
+  neon: { label: 'Neon', dark: { accent: '#D1FE17', onAccent: '#0b0c10' }, light: { accent: '#D1FE17', onAccent: '#0b0c10', ink: '#4A6300' } },
+  ocean: { label: 'Ocean', dark: { accent: '#4CC9F0', onAccent: '#06202b' }, light: { accent: '#4CC9F0', onAccent: '#06202b', ink: '#0A6C8F' } },
+  sunset: { label: 'Sunset', dark: { accent: '#FF9F6B', onAccent: '#2a1204' }, light: { accent: '#FF9F6B', onAccent: '#2a1204', ink: '#B34E12' } },
+  grape: { label: 'Grape', dark: { accent: '#B58CFF', onAccent: '#1a0d33' }, light: { accent: '#B58CFF', onAccent: '#1a0d33', ink: '#6A3FD1' } },
+  mint: { label: 'Mint', dark: { accent: '#3DDC97', onAccent: '#04241a' }, light: { accent: '#3DDC97', onAccent: '#04241a', ink: '#0E7F52' } },
+  rose: { label: 'Rose', dark: { accent: '#FF7AC6', onAccent: '#330a22' }, light: { accent: '#FF7AC6', onAccent: '#330a22', ink: '#B0287A' } },
+  mono: { label: 'Mono', dark: { accent: '#F2F3F7', onAccent: '#0b0c10' }, light: { accent: '#12141A', onAccent: '#FFFFFF', ink: '#12141A' } },
+};
+export const ACCENT_IDS = Object.keys(accentThemes) as AccentId[];
+export const isAccentId = (v: unknown): v is AccentId => typeof v === 'string' && v in accentThemes;
+
+export function withAccent(base: Palette, name: ThemeName, id: AccentId): Palette {
+  if (id === 'neon') return base;
+  const spec = accentThemes[id];
+  const t = name === 'dark' ? spec.dark : spec.light;
+  const ink = name === 'dark' ? spec.dark.accent : spec.light.ink;
+  return { ...base, accent: t.accent, onAccent: t.onAccent, accentInk: ink, stance: [name === 'dark' ? t.accent : ink, ...base.stance.slice(1)] as unknown as Palette['stance'] };
+}
 
 export const radius = { card: 20, field: 14, pill: 999, media: 14, thumb: 12, bar: 12 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;

@@ -4,7 +4,9 @@ import { Avatar, Chip } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
-import { ACCENT_IDS, fonts, themes, type AccentId } from '@/theme/tokens';
+import { Monitor, Moon, Sun } from 'lucide-react-native';
+import type { ThemePref } from '@/theme/theme-provider';
+import { ACCENT_IDS, accentThemes, fonts, palettes, withAccent, type AccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
 
 export const GENDERS: { value: NonNullable<Profile['gender']>; label: string }[] = [
@@ -167,44 +169,66 @@ export function InterestChips({ value, onChange }: { value: string[]; onChange: 
   );
 }
 
-/** Catppuccin flavour picker: each card previews its own palette. */
+/** Colour theme picker: each tile previews its own palette in the current light/dark mode. */
 export function ThemePicker({ value, onChange }: { value: AccentId; onChange: (v: AccentId) => void }) {
-  const { colors } = useTheme();
+  const { colors, name } = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {ACCENT_IDS.map((id) => {
-        const spec = themes[id];
-        const p = spec.palette;
+        const p = withAccent(palettes[name], name, id);
         const on = value === id;
         return (
           <Pressable
             key={id}
             accessibilityRole="button"
-            accessibilityLabel={`${spec.label} theme`}
+            accessibilityLabel={`${accentThemes[id].label} theme`}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(id)}
-            style={{ width: '48%', borderRadius: 16, padding: 10, backgroundColor: p.bg, borderWidth: 2, borderColor: on ? p.accent : colors.border }}>
-            <View style={{ borderRadius: 10, padding: 8, gap: 6, backgroundColor: p.surface }}>
-              <View style={{ height: 6, width: '70%', borderRadius: 3, backgroundColor: p.text }} />
-              <View style={{ height: 6, width: '45%', borderRadius: 3, backgroundColor: p.muted }} />
-              <View style={{ flexDirection: 'row', gap: 4, marginTop: 2 }}>
-                {p.stance.slice(0, 4).map((c, i) => (
-                  <View key={i} style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: c }} />
+            style={{ width: '31%', flexGrow: 1, borderRadius: 16, padding: 8, backgroundColor: p.bg, borderWidth: 2, borderColor: on ? p.accent : colors.border }}>
+            <View style={{ borderRadius: 10, padding: 7, gap: 5, backgroundColor: p.surface }}>
+              <View style={{ height: 5, width: '70%', borderRadius: 3, backgroundColor: p.text }} />
+              <View style={{ height: 5, width: '45%', borderRadius: 3, backgroundColor: p.muted }} />
+              <View style={{ flexDirection: 'row', gap: 3, marginTop: 2 }}>
+                {p.stance.slice(0, 3).map((c, i) => (
+                  <View key={i} style={{ flex: 1, height: 7, borderRadius: 4, backgroundColor: c }} />
                 ))}
               </View>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 6 }}>
-              <Text size={12.5} weight="semibold" style={{ color: p.text, flex: 1 }}>
-                {spec.label}
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 7, gap: 6 }}>
+              <Text size={12} weight="semibold" style={{ color: p.text, flex: 1 }}>
+                {accentThemes[id].label}
               </Text>
-              <Text size={10.5} style={{ color: p.muted }}>
-                {spec.name}
-              </Text>
-              {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: p.accent }} /> : null}
+              {on ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: p.accent }} /> : null}
             </View>
           </Pressable>
         );
       })}
+    </View>
+  );
+}
+
+/** Tiny system / light / dark switch. */
+export function ModeToggle({ value, onChange }: { value: ThemePref; onChange: (v: ThemePref) => void }) {
+  const { colors } = useTheme();
+  const opts: { v: ThemePref; Icon: typeof Sun; label: string }[] = [
+    { v: 'system', Icon: Monitor, label: 'System' },
+    { v: 'light', Icon: Sun, label: 'Light' },
+    { v: 'dark', Icon: Moon, label: 'Dark' },
+  ];
+  return (
+    <View style={{ flexDirection: 'row', padding: 2, borderRadius: 999, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border }}>
+      {opts.map(({ v, Icon, label }) => (
+        <Pressable
+          key={v}
+          accessibilityRole="button"
+          accessibilityLabel={`${label} mode`}
+          accessibilityState={{ selected: value === v }}
+          hitSlop={4}
+          onPress={() => onChange(v)}
+          style={{ width: 28, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: value === v ? colors.accent : 'transparent' }}>
+          <Icon size={13} strokeWidth={2} color={value === v ? colors.onAccent : colors.muted} />
+        </Pressable>
+      ))}
     </View>
   );
 }

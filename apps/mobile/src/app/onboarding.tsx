@@ -136,7 +136,7 @@ export default function Onboarding() {
               </Text>
               <Switch value={push} onValueChange={setPush} accessibilityLabel="Notifications" />
             </View>
-            <SectionLabel title="Colour theme" hint="Pick a Catppuccin flavour. You can change it later in Profile." />
+            <SectionLabel title="Colour theme" hint="Changes the accent colour across the app." />
             <ThemePicker value={accent} onChange={setAccent} />
           </>
         ) : null}

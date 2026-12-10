@@ -61,7 +61,7 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Delivery:** `.github/workflows/mobile-update.yml` publishes OTA updates on push; native changes need a new build + `version` bump.
 - Not built: live streaming (needs a video provider), SQL/E2E tests.
 
-## Added in `0015`
-- **Themes:** four Catppuccin flavours via `@catppuccin/palette` (`theme/tokens.ts` `themes`: mocha/macchiato/frappe dark, latte light), stored in `profiles.accent_theme`; the old System/Dark/Light + accent options are gone.
-- **Streaks:** `get_my_streak()` RPC, daily `private.streak_tick()` cron (keep-alive nudges + 3/7/14/30/60/100 milestones as `streak` notifications), `components/streak.tsx` (feed banner, profile card).
+## Added in `0015`/`0016`
+- **Themes:** the original seven accent themes plus a small System/Light/Dark toggle (`ModeToggle` in `features/profile-form.tsx`); the Catppuccin experiment was reverted in `0016`. The picker uses preview tiles.
+- **Streaks:** `get_my_streak()` RPC, daily `private.streak_tick()` cron (keep-alive nudges + milestones as `streak` notifications), `components/streak.tsx`: animated flame chip in the feed app bar (tap for a sheet) and a profile card.
 - Media tiles use each file's own aspect ratio (`mediaRatio`, contained not cropped); prompt media shows on the thread screen; animated sliding tab indicator in `components/ui/tab-bar.tsx`.

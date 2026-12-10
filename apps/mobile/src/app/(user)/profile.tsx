@@ -8,20 +8,20 @@ import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Avatar, Button, Card, Note, Switch } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
-import { ThemePicker } from '@/features/profile-form';
+import { ModeToggle, ThemePicker } from '@/features/profile-form';
 import { useRegenerateHandle, useUpdateProfile } from '@/lib/api/profile';
 import { signOut, deleteAccount } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { shortHandle } from '@/lib/format';
 import { registerForPush, unregisterPush } from '@/lib/push';
 import { useProfile } from '@/providers/profile-provider';
-import { useTheme } from '@/theme/theme-provider';
+import { useTheme, type ThemePref } from '@/theme/theme-provider';
 import { withAlpha, type AccentId } from '@/theme/tokens';
 
 export default function ProfileScreen() {
   const toast = useToast();
   const router = useRouter();
-  const { colors, accent, setAccent } = useTheme();
+  const { colors, pref, setPref, accent, setAccent } = useTheme();
   const { profile, isOwner } = useProfile();
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
@@ -33,6 +33,11 @@ export default function ProfileScreen() {
 
   const onToggleName = (on: boolean) =>
     update.mutate({ is_anonymous: !on }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+
+  const onTheme = (p: ThemePref) => {
+    setPref(p);
+    update.mutate({ theme_pref: p }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+  };
 
   const onAccent = (a: AccentId) => {
     setAccent(a);
@@ -146,9 +151,12 @@ export default function ProfileScreen() {
         </Card>
 
         <Card>
-          <Text size={14} weight="semibold" style={{ marginBottom: 10 }}>
-            Theme
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+            <Text size={14} weight="semibold" style={{ flex: 1 }}>
+              Theme
+            </Text>
+            <ModeToggle value={pref} onChange={onTheme} />
+          </View>
           <ThemePicker value={accent} onChange={onAccent} />
         </Card>
 

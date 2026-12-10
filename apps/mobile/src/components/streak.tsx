@@ -1,5 +1,8 @@
 import { Flame } from 'lucide-react-native';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
+
+import { Sheet } from '@/components/ui/sheet';
 
 import { Text } from '@/components/ui/text';
 import { useMyStreak } from '@/lib/api/streak';
@@ -42,11 +45,30 @@ export function StreakDots({ days }: { days: boolean[] }) {
   );
 }
 
-/** Feed banner: tells the member a streak is going on (or how to start one) and why it matters. */
-export function StreakBanner() {
+/** Compact app-bar flame with the streak count; pulses while today's activity is still missing. Tap for details. */
+export function StreakButton() {
   const { colors } = useTheme();
   const s = useMyStreak().data;
+  const [open, setOpen] = useState(false);
+  const [pulse] = useState(() => new Animated.Value(0));
+  const urgent = !!s && s.streak > 0 && !s.active_today;
+  const hot = !!s && s.active_today;
+  useEffect(() => {
+    if (!urgent && !hot) {
+      pulse.setValue(0);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: urgent ? 700 : 1400, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0, duration: urgent ? 700 : 1400, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [urgent, hot, pulse]);
   if (!s) return null;
+  const scale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, urgent ? 1.2 : 1.1] });
 
   let title: string;
   let sub: string;
@@ -54,45 +76,47 @@ export function StreakBanner() {
     title = 'Start a streak today';
     sub = 'Vote or comment once a day. 3 days in a row makes you eligible for the weekly Spotlight.';
   } else if (!s.active_today) {
-    title = `${s.streak}-day streak, keep it alive`;
+    title = `${s.streak}-day streak at risk`;
     sub = 'Vote or comment on a prompt today before it resets.';
   } else if (s.streak < 3) {
     title = `${s.streak}-day streak`;
     sub = `${3 - s.streak} more day${3 - s.streak === 1 ? '' : 's'} to become Spotlight eligible. Come back tomorrow.`;
   } else {
-    title = `${s.streak}-day streak, you're on fire`;
-    sub = 'You are Spotlight eligible. Keep participating to climb this week\'s ranking.';
+    title = `${s.streak}-day streak`;
+    sub = "You are Spotlight eligible. Keep participating to climb this week's ranking.";
   }
-  const hot = s.streak > 0 && s.active_today;
-
   return (
-    <View
-      accessibilityRole="summary"
-      accessibilityLabel={title}
-      style={{
-        marginBottom: 12,
-        padding: 14,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: withAlpha(colors.accent, hot ? 0.5 : 0.3),
-        backgroundColor: withAlpha(colors.accent, hot ? 0.12 : 0.06),
-        gap: 12,
-      }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: hot ? colors.accent : colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
-          <Flame size={20} color={hot ? colors.onAccent : colors.accentInk} fill={hot ? colors.onAccent : 'transparent'} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text size={14} weight="semibold">
-            {title}
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${title}. Tap for details`} onPress={() => setOpen(true)} hitSlop={8}>
+        <Animated.View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingVertical: 5,
+            paddingHorizontal: 9,
+            borderRadius: 999,
+            backgroundColor: hot ? colors.accent : withAlpha(urgent ? colors.danger : colors.muted, 0.16),
+            transform: [{ scale }],
+          }}>
+          <Flame size={14} strokeWidth={2.2} color={hot ? colors.onAccent : urgent ? colors.danger : colors.muted} fill={hot ? colors.onAccent : 'transparent'} />
+          <Text size={12} weight="bold" style={{ color: hot ? colors.onAccent : urgent ? colors.danger : colors.muted }}>
+            {s.streak}
           </Text>
-          <Text size={12} color="muted" lineHeight={17}>
+        </Animated.View>
+      </Pressable>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={title}>
+        <View style={{ paddingHorizontal: 10, paddingBottom: 8, gap: 14 }}>
+          <Text size={13} color="muted" lineHeight={18}>
             {sub}
           </Text>
+          <StreakDots days={s.days} />
+          <Text size={11.5} color="muted">
+            Best {s.longest} days · Week score {s.week_score}
+          </Text>
         </View>
-      </View>
-      {s.streak > 0 ? <StreakDots days={s.days} /> : null}
-    </View>
+      </Sheet>
+    </>
   );
 }
 

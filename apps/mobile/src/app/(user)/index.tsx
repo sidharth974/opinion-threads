@@ -6,7 +6,7 @@ import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { NotificationBell } from '@/components/notification-bell';
 import { PromptCard } from '@/components/prompt-card';
 import { SpotlightBanner } from '@/components/spotlight-banner';
-import { StreakBanner } from '@/components/streak';
+import { StreakButton } from '@/components/streak';
 import { AppBar, Screen } from '@/components/ui/layout';
 import { Chip, EmptyState, ErrorState, Loading } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -64,6 +64,7 @@ export default function FeedScreen() {
                 </Text>
               </Pressable>
             ) : null}
+            <StreakButton />
             <NotificationBell />
           </View>
         }
@@ -77,7 +78,6 @@ export default function FeedScreen() {
         ListHeaderComponent={
           <View>
             <SpotlightBanner />
-            <StreakBanner />
             {(categories.data?.length ?? 0) > 0 ? (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
                 <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />

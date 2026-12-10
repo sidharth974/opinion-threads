@@ -7,7 +7,7 @@ import { errorMessage } from '@/lib/errors';
 import type { ThreadRow } from '@/types/db';
 import { emojiCodepoints, emojiForSeed, notoAnimatedUrl, reactionEmoji, REACTIONS } from '@/lib/emoji';
 import { fileMime } from '@/lib/file-types';
-import { ACCENT_IDS, isAccentId, themes } from '@/theme/tokens';
+import { withAccent, palettes } from '@/theme/tokens';
 
 const row = (id: string, parent: string | null, ts: string, up = 0, depth = 0): ThreadRow => ({
   id, prompt_id: 'p', parent_id: parent, depth, state: 'visible', is_hidden: false, content: id,
@@ -138,17 +138,12 @@ describe('attachments + formatting', () => {
   });
 });
 
-describe('catppuccin themes', () => {
-  it('ships four themes with complete palettes', () => {
-    expect(ACCENT_IDS).toEqual(['mocha', 'macchiato', 'frappe', 'latte']);
-    for (const id of ACCENT_IDS) {
-      const p = themes[id].palette;
-      expect(p.bg).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(p.stance[0]).toBe(p.accent);
-      expect(new Set(p.stance).size).toBe(6);
-    }
-    expect(themes.latte.name).toBe('light');
-    expect(themes.mocha.name).toBe('dark');
-    expect(isAccentId('neon')).toBe(false);
+describe('accent themes', () => {
+  it('keeps the default palette untouched and recolours others', () => {
+    expect(withAccent(palettes.dark, 'dark', 'neon')).toBe(palettes.dark);
+    const ocean = withAccent(palettes.dark, 'dark', 'ocean');
+    expect(ocean.accent).toBe('#4CC9F0');
+    expect(ocean.stance[0]).toBe('#4CC9F0');
+    expect(ocean.bg).toBe(palettes.dark.bg);
   });
 });
