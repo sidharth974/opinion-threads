@@ -281,12 +281,14 @@ export default function ThreadScreen() {
         </Text>
       ) : null}
       {open && !prompt.my_vote ? (
-        <PredictRow
-          options={prompt.poll_options}
-          picked={prediction.data ?? null}
-          busy={predict.isPending}
-          onPick={(id) => predict.mutate(id, { onError: (e) => toast.show(errorMessage(e), 'error') })}
-        />
+        <TourTarget id="predict">
+          <PredictRow
+            options={prompt.poll_options}
+            picked={prediction.data ?? null}
+            busy={predict.isPending}
+            onPick={(id) => predict.mutate(id, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+          />
+        </TourTarget>
       ) : null}
       <TourTarget id="poll">
       <PollBars

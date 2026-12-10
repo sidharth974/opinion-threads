@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { withAlpha } from '@/theme/tokens';
 
 export type TourNode = ElementRef<typeof View>;
-type Screen = 'feed' | 'profile' | 'thread' | 'owner';
+type Screen = 'feed' | 'explore' | 'profile' | 'thread' | 'owner';
 type Step = { target: string; title: string; body: string; screen: Screen; fixed?: boolean };
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -23,15 +23,21 @@ const USER_STEPS: Step[] = [
   { target: 'filters', screen: 'feed', title: 'Filter by category', body: 'Tap a category to see only those prompts. Tap All to go back.' },
   { target: 'prompt', screen: 'feed', title: 'Live prompts', body: 'Tap an option to vote. Tap the card itself to open the discussion.' },
   { target: 'tab-index', screen: 'feed', fixed: true, title: 'Feed', body: "Your home for today's prompts and the Spotlight banner when it's your turn." },
-  { target: 'tab-explore', screen: 'feed', fixed: true, title: 'Explore', body: 'Suggest your own prompts, browse closed results with the best arguments, and see the weekly leaderboard.' },
-  { target: 'tab-profile', screen: 'feed', fixed: true, title: 'Profile', body: 'Your identity, streak, theme and settings live here.' },
+  { target: 'suggest', screen: 'explore', title: 'Suggest a prompt', body: 'Got a question worth debating? Post it here. Members vote ideas up and the owner picks the best ones.' },
+  { target: 'explore-tabs', screen: 'explore', title: 'Ideas, Results, Leaders', body: 'Results shows closed prompts with the best argument from each side. Leaders is the weekly board, and you only appear if you switch it on.' },
+  { target: 'tab-explore', screen: 'explore', fixed: true, title: 'Explore', body: 'Your window into what the community is building and how past debates ended.' },
+  { target: 'tab-profile', screen: 'profile', fixed: true, title: 'Profile', body: 'Your identity, streak, level, theme and settings live here.' },
   { target: 'anon', screen: 'profile', title: 'Anonymous by default', body: 'Others see a generated handle. Turn this on to show your name. The app owner can always see who you are.' },
   { target: 'streak-card', screen: 'profile', title: 'Streak stats', body: 'Your current and best streak, this week’s score and your last seven days.' },
+  { target: 'stats', screen: 'profile', title: 'Level and badges', body: 'Earn XP by voting, commenting, changing minds and calling winners. Unlock badges as you go.' },
+  { target: 'activity', screen: 'profile', title: 'My activity', body: 'Everything you saved, voted on or commented on, in one place.' },
   { target: 'theme', screen: 'profile', title: 'Make it yours', body: 'Pick a colour theme, and use the small switch for system, light or dark mode.' },
   { target: 'push', screen: 'profile', title: 'Push alerts', body: 'Turn alerts for new prompts on or off. Replies and reactions still appear in your bell.' },
   { target: 'save', screen: 'thread', fixed: true, title: 'Save and share', body: 'Bookmark a prompt to find it again in My activity, or share the result with a friend.' },
+  { target: 'predict', screen: 'thread', title: 'Predict the winner', body: 'Before you vote, guess which side will win. When the prompt closes we tell you how you did.' },
   { target: 'poll', screen: 'thread', title: 'Vote to join in', body: 'Pick a side to see live results and unlock comments. You can change your vote later.' },
   { target: 'react', screen: 'thread', title: 'React to comments', body: 'Tap to add a reaction, from a like to animated emoji. Tap the brain if a comment changed your mind. Reply to build a thread.' },
+  { target: 'gif', screen: 'thread', fixed: true, title: 'Reply with a GIF', body: 'Search Indian reaction GIFs, Bollywood moments and desi memes, and drop one into the discussion.' },
   { target: 'attach', screen: 'thread', fixed: true, title: 'Attach media', body: 'Add photos, a short video, or files like PDFs and audio to back up your point.' },
   { target: 'compose', screen: 'thread', fixed: true, title: 'Join the discussion', body: 'Your comment is tagged with the side you voted for.' },
 ];
@@ -103,6 +109,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     const p = path.current;
     if (p.startsWith('/prompt')) return 'thread';
     if (isOwner && !viewAsUser) return 'owner';
+    if (p.includes('explore')) return 'explore';
     return p.includes('profile') ? 'profile' : 'feed';
   }, [isOwner, viewAsUser]);
 
@@ -112,6 +119,9 @@ export function TourProvider({ children }: { children: ReactNode }) {
       if (to === 'feed') {
         if (screen.current === 'thread') router.back();
         else router.navigate('/(user)');
+      } else if (to === 'explore') {
+        if (screen.current === 'thread') router.back();
+        router.navigate('/(user)/explore');
       } else if (to === 'profile') {
         if (screen.current === 'thread') router.back();
         router.navigate('/(user)/profile');
@@ -162,7 +172,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (screen.current === 'thread') {
       router.back();
       screen.current = 'feed';
-    } else if (screen.current === 'profile') {
+    } else if (screen.current === 'profile' || screen.current === 'explore') {
       router.navigate('/(user)');
       screen.current = 'feed';
     }

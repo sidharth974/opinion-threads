@@ -156,11 +156,11 @@ export default function ProfileScreen() {
           <StreakCard />
         </Card></TourTarget>
 
-        <Card>
+        <TourTarget id="stats"><Card>
           <StatsCard />
-        </Card>
+        </Card></TourTarget>
 
-        <Card onPress={() => router.push('/activity')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <TourTarget id="activity"><Card onPress={() => router.push('/activity')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <History size={18} strokeWidth={1.8} color={colors.text} />
           <Text size={14} style={{ flex: 1 }}>
             My activity
@@ -168,7 +168,7 @@ export default function ProfileScreen() {
           <Text size={12} color="muted">
             Saved, votes, comments
           </Text>
-        </Card>
+        </Card></TourTarget>
 
         <TourTarget id="theme"><Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>

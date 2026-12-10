@@ -180,6 +180,7 @@ export function CommentInput({
           </TourTarget>
         ) : null}
         {gifEnabled ? (
+          <TourTarget id="gif">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Add a GIF"
@@ -190,6 +191,7 @@ export function CommentInput({
               GIF
             </Text>
           </Pressable>
+          </TourTarget>
         ) : null}
         <TourTarget id="compose" style={{ flex: 1 }}>
         <TextInput

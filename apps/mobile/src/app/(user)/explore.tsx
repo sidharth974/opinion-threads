@@ -13,6 +13,7 @@ import { useUpdateProfile } from '@/lib/api/profile';
 import { errorMessage } from '@/lib/errors';
 import { relativeTime } from '@/lib/format';
 import { useProfile } from '@/providers/profile-provider';
+import { TourTarget } from '@/providers/tour-provider';
 import { useTheme } from '@/theme/theme-provider';
 import { withAlpha } from '@/theme/tokens';
 import type { FeedPrompt } from '@/types/db';
@@ -25,6 +26,7 @@ export default function ExploreScreen() {
     <Screen>
       <AppBar title="Explore" subtitle="Ideas, results and the weekly board" />
       <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
+        <TourTarget id="explore-tabs">
         <Segmented
           value={tab}
           onChange={setTab}
@@ -34,6 +36,7 @@ export default function ExploreScreen() {
             { value: 'leaders', label: 'Leaders' },
           ]}
         />
+        </TourTarget>
       </View>
       {tab === 'ideas' ? <Ideas /> : tab === 'results' ? <Results /> : <Leaders />}
     </Screen>
@@ -61,7 +64,9 @@ function Ideas() {
           </Text>
           <Note>Suggest a prompt. The community votes and the owner picks the best ones.</Note>
         </View>
-        <Button label="Suggest" icon={Plus} compact onPress={() => router.push('/suggest')} />
+        <TourTarget id="suggest">
+          <Button label="Suggest" icon={Plus} compact onPress={() => router.push('/suggest')} />
+        </TourTarget>
       </Card>
       {q.isLoading ? <Loading /> : null}
       {q.error ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
