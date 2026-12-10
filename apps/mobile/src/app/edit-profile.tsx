@@ -54,7 +54,7 @@ export default function EditProfile() {
       <AppBar title="Edit profile" back />
       <Body gap={18}>
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Avatar seed={profile.anon_handle} size={88} emoji={avatar.emoji} color={avatar.color} />
+          <Avatar seed={profile.anon_handle} size={88} emoji={avatar.emoji} color={avatar.color} animate />
           <Button label="Change avatar" icon={Palette} variant="outline" compact onPress={() => setPickAvatar(true)} />
         </View>
         <TextField label="Display name" value={name} onChangeText={setName} maxLength={40} />

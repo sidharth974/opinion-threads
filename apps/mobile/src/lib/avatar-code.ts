@@ -2,8 +2,13 @@
  * Avatars are stored in `profiles.avatar_emoji` (max 16 chars) as `db:<style>:<seed>`.
  * Anything else is a legacy emoji and still renders as before.
  */
-export const AVATAR_STYLE_CODES = ['lo', 'ln', 'no', 'nn', 'ad', 'mi', 'bs', 'fe', 'av', 'bo', 'op', 'px', 'mn', 'cr', 'th', 'sh'] as const;
+export const STATIC_STYLE_CODES = ['lo', 'ln', 'no', 'nn', 'ad', 'mi', 'bs', 'fe', 'av', 'bo', 'op', 'px', 'mn', 'cr', 'th', 'sh'] as const;
+/** DiceBear 11 styles that carry a looping animation. Builds before 1.3.0 don't know these codes and fall back to the default avatar. */
+export const ANIMATED_STYLE_CODES = ['ma', 'mt', 'ms', 'mm', 'mp', 'mg', 'mb', 'mc', 'md'] as const;
+export const AVATAR_STYLE_CODES = [...STATIC_STYLE_CODES, ...ANIMATED_STYLE_CODES] as const;
 export type AvatarStyleCode = (typeof AVATAR_STYLE_CODES)[number];
+
+export const isAnimatedStyle = (c: string): boolean => (ANIMATED_STYLE_CODES as readonly string[]).includes(c);
 
 export const encodeAvatar = (style: AvatarStyleCode, seed: string) => `db:${style}:${seed.slice(0, 10)}`;
 

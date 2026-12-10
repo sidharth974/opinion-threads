@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { UpdateBanner } from '@/components/update-banner';
 import { AppDialogHost } from '@/components/ui/dialog';
 import { ToastProvider } from '@/components/ui/toast';
 import { TourProvider } from '@/providers/tour-provider';
@@ -129,6 +130,7 @@ export default function RootLayout() {
                   <TourProvider>
                     <RootStack />
                   </TourProvider>
+                  <UpdateBanner />
                   <AppDialogHost />
                 </ToastProvider>
               </ProfileProvider>

@@ -1,4 +1,4 @@
-import { encodeAvatar, parseAvatar } from '@/lib/avatar-code';
+import { encodeAvatar, isAnimatedStyle, parseAvatar } from '@/lib/avatar-code';
 import { avatarGradient, dayLabel, formatBytes, formatDuration, shortHandle, timeLeft } from '@/lib/format';
 import { buildShareSeries } from '@/lib/insights';
 import { buildPollOptions, percentages, slugify } from '@/lib/polls';
@@ -168,5 +168,15 @@ describe('avatar code', () => {
   it('treats emoji and junk as legacy', () => {
     expect(parseAvatar('😎')).toBeNull();
     expect(parseAvatar('db:zz:abc')).toBeNull();
+  });
+});
+
+describe('animated avatar codes', () => {
+  it('round-trips an animated style and flags it as animated', () => {
+    const v = encodeAvatar('ma', 'abc123');
+    expect(parseAvatar(v)).toEqual({ style: 'ma', seed: 'abc123' });
+    expect(isAnimatedStyle('ma')).toBe(true);
+    expect(isAnimatedStyle('lo')).toBe(false);
+    expect(v.length).toBeLessThanOrEqual(16);
   });
 });

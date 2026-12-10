@@ -2,8 +2,8 @@ import { Pressable, ScrollView, TextInput, View, type TextInputProps } from 'rea
 
 import { Avatar, Chip } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
-import { AVATAR_CREDITS, AVATAR_STYLES } from '@/lib/avatar';
-import { encodeAvatar, parseAvatar, randomAvatarSeed, STARTER_SEEDS, type AvatarStyleCode } from '@/lib/avatar-code';
+import { ANIMATED_AVATAR_STYLES, AVATAR_CREDITS, AVATAR_STYLES } from '@/lib/avatar';
+import { encodeAvatar, isAnimatedStyle, parseAvatar, randomAvatarSeed, STARTER_SEEDS, type AvatarStyleCode } from '@/lib/avatar-code';
 import { AVATAR_COLORS } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
 import { Monitor, Moon, Shuffle, Sun } from 'lucide-react-native';
@@ -99,7 +99,7 @@ export function AvatarPicker({
   return (
     <View style={{ gap: 14 }}>
       <View style={{ alignItems: 'center', gap: 10 }}>
-        <Avatar seed={seed} size={104} emoji={emoji} color={color} />
+        <Avatar seed={seed} size={104} emoji={emoji} color={color} animate />
         <Pressable
           accessibilityRole="button"
           onPress={() => pick(style, randomAvatarSeed())}
@@ -114,7 +114,15 @@ export function AvatarPicker({
         {AVATAR_STYLES.map((st) => (
           <Chip key={st.code} label={st.label} selected={style === st.code} onPress={() => pick(st.code, cur?.seed ?? seeds[0])} />
         ))}
+        {ANIMATED_AVATAR_STYLES.map((st) => (
+          <Chip key={st.code} label={`✦ ${st.label}`} selected={style === st.code} onPress={() => pick(st.code, cur?.seed ?? seeds[0])} />
+        ))}
       </ScrollView>
+      {isAnimatedStyle(style) ? (
+        <Text size={11} color="muted" style={{ textAlign: 'center', marginTop: -6 }}>
+          ✦ Moving style: it animates on your profile and stays still elsewhere.
+        </Text>
+      ) : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {seeds.map((sd) => {
           const selected = cur?.style === style && cur.seed === sd;

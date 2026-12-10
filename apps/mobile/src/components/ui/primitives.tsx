@@ -14,7 +14,8 @@ import {
 
 import { Text } from '@/components/ui/text';
 import { avatarSvg } from '@/lib/avatar';
-import { parseAvatar } from '@/lib/avatar-code';
+import { isAnimatedStyle, parseAvatar } from '@/lib/avatar-code';
+import { MovingAvatar } from '@/components/moving-avatar';
 import { SvgXml } from 'react-native-svg';
 import { useTheme } from '@/theme/theme-provider';
 import { radius, withAlpha } from '@/theme/tokens';
@@ -144,9 +145,13 @@ export function Button({
  * Animated avatar: an animated emoji on a soft colour. Members pick their own; everyone else gets a
  * deterministic one from their handle, so anonymous commenters are animated too without revealing anything.
  */
-export function Avatar({ seed, size = 30, emoji, color }: { seed: string; size?: number; emoji?: string | null; color?: string | null }) {
+export function Avatar({ seed, size = 30, emoji, color, animate }: { seed: string; size?: number; emoji?: string | null; color?: string | null; animate?: boolean }) {
   // Old emoji avatars are no longer shown: everyone gets a DiceBear avatar (seeded by handle until they pick one).
   const a = parseAvatar(emoji) ?? { style: 'lo' as const, seed };
+  // Animated styles move only where a screen opts in (a few large avatars); everywhere else they stay still.
+  if (animate && isAnimatedStyle(a.style)) {
+    return <MovingAvatar size={size} staticXml={avatarSvg(a.style, a.seed, color)} animatedXml={avatarSvg(a.style, a.seed, color, true)} />;
+  }
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
       <SvgXml xml={avatarSvg(a.style, a.seed, color)} width={size} height={size} />

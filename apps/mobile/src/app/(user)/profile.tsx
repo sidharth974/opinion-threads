@@ -127,7 +127,7 @@ export default function ProfileScreen() {
       <AppBar title="Profile" />
       <Body>
         <View style={{ alignItems: 'center', gap: 6, paddingVertical: 6 }}>
-          <Avatar seed={profile.anon_handle} size={84} emoji={profile.avatar_emoji} color={profile.avatar_color} />
+          <Avatar seed={profile.anon_handle} size={84} emoji={profile.avatar_emoji} color={profile.avatar_color} animate />
           <Text size={18} weight="semibold">
             {label}
           </Text>
