@@ -79,7 +79,7 @@ export default function ThreadScreen() {
   const archive = useArchivePrompt();
 
   const listRef = useRef<FlatList<FlatThread>>(null);
-  const [scrollToId, setScrollToId] = useState<string | null>(null);
+  const scrollToId = useRef<string | null>(null);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<ThreadNode | null>(null);
   const [menu, setMenu] = useState<ThreadNode | null>(null);
@@ -95,13 +95,14 @@ export default function ThreadScreen() {
   const flat = useMemo<FlatThread[]>(() => flattenTree(buildThreadTree(rows ?? [])), [rows]);
   // After sending, bring the new comment into view above the keyboard once it appears in the list.
   useEffect(() => {
-    if (!scrollToId) return;
-    const index = flat.findIndex((f) => f.node.id === scrollToId);
+    const target = scrollToId.current;
+    if (!target) return;
+    const index = flat.findIndex((f) => f.node.id === target);
     if (index < 0) return;
-    setScrollToId(null);
+    scrollToId.current = null;
     const t = setTimeout(() => listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }), 80);
     return () => clearTimeout(t);
-  }, [flat, scrollToId]);
+  }, [flat]);
   const authorIds = useMemo(() => (rows ?? []).map((r) => r.author_id).filter((x): x is string => !!x), [rows]);
   const names = useAuthorNames(promptId, authorIds, moderating).data;
 
@@ -132,7 +133,7 @@ export default function ThreadScreen() {
       { parentId: replyTo?.id ?? null, content, mediaIds: att.mediaIds },
       {
         onSuccess: (newId) => {
-          setScrollToId(newId);
+          scrollToId.current = newId;
           setText('');
           setReplyTo(null);
           att.reset();
