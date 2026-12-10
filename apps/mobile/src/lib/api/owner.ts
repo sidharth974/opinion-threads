@@ -42,7 +42,7 @@ function useOwnerPrompts(key: readonly unknown[], status: PromptStatus, order: '
 }
 
 export const useScheduledPrompts = () => useOwnerPrompts(keys.scheduled, 'scheduled', 'scheduled_at', true, 5);
-export const useDraftPrompts = () => useOwnerPrompts(keys.drafts, 'draft', 'created_at', false, 10);
+export const useDraftPrompts = () => useOwnerPrompts(keys.drafts, 'draft', 'created_at', false, 40);
 export const useLivePrompts = () => useOwnerPrompts(keys.live, 'published', 'published_at', false, 5);
 
 export function useOwnerPrompt(id: string | undefined) {

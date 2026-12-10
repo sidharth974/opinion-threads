@@ -193,6 +193,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
           category: category.trim(),
           options: locked ? undefined : options,
           scheduledAt: loaded.status === 'scheduled' ? start : undefined,
+          mediaIds: att.mediaIds.length > 0 ? att.mediaIds : undefined,
         },
         {
           onSuccess: () => {
@@ -263,9 +264,9 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
           <Input label="Category" value={category} onChangeText={setCategory} placeholder="Tech, Society, Work…" maxLength={30} />
         </Field>
 
-        {!editing ? (
-          <>
+        <>
             <Tag style={{ marginTop: 2 }}>Media (optional)</Tag>
+            {editing ? <Note>Adding images here replaces the current ones. Leave it empty to keep them.</Note> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <AttachmentTray items={att.items} onRemove={att.remove} size={64} />
               {mediaSlots > 0 ? (
@@ -278,8 +279,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
                 </Pressable>
               ) : null}
             </View>
-          </>
-        ) : null}
+        </>
 
         <Tag style={{ marginTop: 2 }}>Poll options</Tag>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
