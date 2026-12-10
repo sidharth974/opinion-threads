@@ -1,0 +1,161 @@
+import { Image } from 'expo-image';
+import { ImageIcon, Send, Video as VideoIcon, X } from 'lucide-react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/ui/text';
+import type { Attachment } from '@/lib/media';
+import { fonts, radius } from '@/theme/tokens';
+import { useTheme } from '@/theme/theme-provider';
+
+export function AttachmentTray({ items, onRemove, size = 56 }: { items: Attachment[]; onRemove: (key: string) => void; size?: number }) {
+  const { colors } = useTheme();
+  if (items.length === 0) return null;
+  return (
+    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+      {items.map((a) => (
+        <View
+          key={a.key}
+          style={{
+            width: size,
+            height: size,
+            borderRadius: radius.thumb,
+            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: a.status === 'error' ? colors.danger : colors.border,
+            backgroundColor: colors.surface2,
+          }}>
+          {a.thumbUri ?? (a.kind === 'image' ? a.localUri : null) ? (
+            <Image source={{ uri: (a.thumbUri ?? a.localUri) as string }} style={{ flex: 1 }} contentFit="cover" />
+          ) : (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <VideoIcon size={18} color={colors.muted} />
+            </View>
+          )}
+          {a.kind === 'video' ? (
+            <View style={{ position: 'absolute', left: 4, bottom: 6 }}>
+              <VideoIcon size={12} color="#fff" />
+            </View>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Remove attachment"
+            onPress={() => onRemove(a.key)}
+            hitSlop={8}
+            style={{ position: 'absolute', right: 3, top: 3, width: 16, height: 16, borderRadius: 8, backgroundColor: 'rgba(11,12,16,0.75)', alignItems: 'center', justifyContent: 'center' }}>
+            <X size={10} color="#fff" strokeWidth={2.5} />
+          </Pressable>
+          {a.status === 'uploading' ? (
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 4, backgroundColor: 'rgba(0,0,0,0.5)' }}>
+              <View style={{ height: '100%', width: `${Math.max(4, Math.round(a.progress * 100))}%`, backgroundColor: colors.accent }} />
+            </View>
+          ) : null}
+          {a.status === 'error' ? (
+            <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' }}>
+              <Text size={10} style={{ color: '#fff' }}>
+                Failed
+              </Text>
+            </View>
+          ) : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function CommentInput({
+  value,
+  onChange,
+  onSend,
+  sending,
+  attachments,
+  onRemoveAttachment,
+  onPickImage,
+  onPickVideo,
+  mediaAllowed,
+  videoAllowed,
+  replyingTo,
+  onCancelReply,
+  canSend,
+  placeholder = 'Add to the discussion…',
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSend: () => void;
+  sending: boolean;
+  attachments: Attachment[];
+  onRemoveAttachment: (key: string) => void;
+  onPickImage: () => void;
+  onPickVideo: () => void;
+  mediaAllowed: boolean;
+  videoAllowed: boolean;
+  replyingTo?: string | null;
+  onCancelReply: () => void;
+  canSend: boolean;
+  placeholder?: string;
+}) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border }}>
+      {replyingTo ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 8, gap: 8 }}>
+          <Text size={11} color="muted" style={{ flex: 1 }} numberOfLines={1}>
+            Replying to <Text size={11} weight="semibold">{replyingTo}</Text>
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Cancel reply" hitSlop={10} onPress={onCancelReply}>
+            <X size={14} color={colors.muted} />
+          </Pressable>
+        </View>
+      ) : null}
+      {attachments.length > 0 ? (
+        <View style={{ paddingHorizontal: 12, paddingTop: 8 }}>
+          <AttachmentTray items={attachments} onRemove={onRemoveAttachment} />
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12) + 4 }}>
+        {mediaAllowed ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Attach image" hitSlop={8} onPress={onPickImage}>
+            <ImageIcon size={20} strokeWidth={1.8} color={colors.muted} />
+          </Pressable>
+        ) : null}
+        {mediaAllowed && videoAllowed ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Attach video" hitSlop={8} onPress={onPickVideo}>
+            <VideoIcon size={20} strokeWidth={1.8} color={colors.muted} />
+          </Pressable>
+        ) : null}
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          placeholderTextColor={colors.muted}
+          multiline
+          maxLength={2000}
+          accessibilityLabel="Comment"
+          style={{
+            flex: 1,
+            maxHeight: 110,
+            backgroundColor: colors.surface2,
+            borderWidth: 1,
+            borderColor: colors.border,
+            borderRadius: 20,
+            paddingHorizontal: 14,
+            paddingTop: 10,
+            paddingBottom: 10,
+            fontSize: 12.5,
+            fontFamily: fonts.regular,
+            color: colors.text,
+          }}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Send"
+          disabled={!canSend || sending}
+          onPress={onSend}
+          style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', opacity: canSend && !sending ? 1 : 0.4 }}>
+          <Send size={16} strokeWidth={1.8} color={colors.onAccent} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}

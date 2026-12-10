@@ -1,0 +1,32 @@
+import { QueryClient } from '@tanstack/react-query';
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false },
+    mutations: { retry: 0 },
+  },
+});
+
+export const keys = {
+  profile: (uid: string) => ['profile', uid] as const,
+  config: ['app-config'] as const,
+  feed: (category: string | null) => ['feed', category] as const,
+  feedAll: ['feed'] as const,
+  categories: ['categories'] as const,
+  prompt: (id: string) => ['prompt', id] as const,
+  results: (id: string) => ['results', id] as const,
+  threads: (promptId: string) => ['threads', promptId] as const,
+  authorNames: (promptId: string) => ['author-names', promptId] as const,
+  stats: ['owner', 'stats'] as const,
+  scheduled: ['owner', 'prompts', 'scheduled'] as const,
+  drafts: ['owner', 'prompts', 'drafts'] as const,
+  live: ['owner', 'prompts', 'live'] as const,
+  ownerPrompts: ['owner', 'prompts'] as const,
+  insightsPrompts: ['owner', 'insights-prompts'] as const,
+  insights: (id: string, incl: boolean) => ['owner', 'insights', id, incl] as const,
+  timeseries: (id: string, incl: boolean) => ['owner', 'timeseries', id, incl] as const,
+  topComments: (id: string) => ['owner', 'top-comments', id] as const,
+  users: (q: string) => ['owner', 'users', q] as const,
+  reports: ['owner', 'reports'] as const,
+  mediaUrl: (bucket: string, path: string) => ['media-url', bucket, path] as const,
+};

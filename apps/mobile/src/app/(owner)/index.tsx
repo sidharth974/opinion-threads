@@ -1,0 +1,180 @@
+import { useRouter } from 'expo-router';
+import { Clock, Eye, FileText, Pencil, Radio, Rocket, Trash2 } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, Pressable, View } from 'react-native';
+
+import { AppBar, Body, Screen } from '@/components/ui/layout';
+import { Badge, Card, ErrorState, Loading } from '@/components/ui/primitives';
+import { Sheet, SheetAction } from '@/components/ui/sheet';
+import { Text } from '@/components/ui/text';
+import { useToast } from '@/components/ui/toast';
+import {
+  useDashboardStats,
+  useDeletePrompt,
+  useDraftPrompts,
+  useLivePrompts,
+  usePromptTransition,
+  useScheduledPrompts,
+} from '@/lib/api/owner';
+import { compactNumber, dayTimeLabel } from '@/lib/format';
+import { errorMessage } from '@/lib/errors';
+import { useProfile } from '@/providers/profile-provider';
+import { useTheme } from '@/theme/theme-provider';
+import { withAlpha } from '@/theme/tokens';
+import type { OwnerPrompt } from '@/types/db';
+
+function Kpi({ value, label }: { value: number | undefined; label: string }) {
+  return (
+    <Card style={{ flexBasis: '47.5%', flexGrow: 1, padding: 12 }}>
+      <Text size={24} weight="semibold">
+        {value === undefined ? '–' : compactNumber(value)}
+      </Text>
+      <Text size={11} color="muted">
+        {label}
+      </Text>
+    </Card>
+  );
+}
+
+export default function DashboardScreen() {
+  const router = useRouter();
+  const toast = useToast();
+  const { colors } = useTheme();
+  const { setViewAsUser } = useProfile();
+  const stats = useDashboardStats();
+  const scheduled = useScheduledPrompts();
+  const drafts = useDraftPrompts();
+  const live = useLivePrompts();
+  const transition = usePromptTransition();
+  const del = useDeletePrompt();
+  const [selected, setSelected] = useState<OwnerPrompt | null>(null);
+
+  const refreshing = stats.isRefetching || scheduled.isRefetching || drafts.isRefetching || live.isRefetching;
+  const refresh = () => {
+    void stats.refetch();
+    void scheduled.refetch();
+    void drafts.refetch();
+    void live.refetch();
+  };
+
+  const publishNow = (p: OwnerPrompt) =>
+    Alert.alert('Publish now?', `"${p.title}" will go live immediately and notify members.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Publish', onPress: () => transition.mutate({ id: p.id, status: 'published' }, { onSuccess: () => toast.show('Prompt published'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
+    ]);
+  const remove = (p: OwnerPrompt) =>
+    Alert.alert(p.status === 'scheduled' ? 'Cancel this prompt?' : 'Delete this draft?', 'This cannot be undone.', [
+      { text: 'Keep', style: 'cancel' },
+      { text: p.status === 'scheduled' ? 'Cancel prompt' : 'Delete', style: 'destructive', onPress: () => del.mutate(p.id, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
+    ]);
+
+  const row = (p: OwnerPrompt, kind: 'scheduled' | 'draft') => (
+    <Pressable
+      key={p.id}
+      accessibilityRole="button"
+      onPress={() => setSelected(p)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+      {kind === 'scheduled' ? <Clock size={18} strokeWidth={1.8} color={colors.stance[1]} /> : <FileText size={18} strokeWidth={1.8} color={colors.muted} />}
+      <View style={{ flex: 1 }}>
+        <Text size={13} numberOfLines={1}>
+          {p.title}
+        </Text>
+        <Text size={11} color="muted">
+          {kind === 'scheduled' && p.scheduled_at ? dayTimeLabel(new Date(p.scheduled_at)) : 'Not scheduled'}
+        </Text>
+      </View>
+      <Badge label={kind === 'scheduled' ? 'Scheduled' : 'Draft'} tone={kind === 'scheduled' ? 'sch' : 'warn'} />
+    </Pressable>
+  );
+
+  const s = stats.data;
+  return (
+    <Screen>
+      <AppBar
+        title="Dashboard"
+        subtitle="Owner"
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="View as User"
+            onPress={() => setViewAsUser(true)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingLeft: 8, paddingRight: 10, borderRadius: 999, backgroundColor: withAlpha('#D1FE17', 0.12) }}>
+            <Eye size={14} strokeWidth={1.8} color={colors.accentInk} />
+            <Text size={11} color="accentInk">
+              View as User
+            </Text>
+          </Pressable>
+        }
+      />
+      <Body refreshing={refreshing} onRefresh={refresh}>
+        {stats.error && !s ? <ErrorState message={errorMessage(stats.error)} onRetry={() => void stats.refetch()} /> : null}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <Kpi value={s?.votes_today} label="Votes today" />
+          <Kpi value={s?.active_users_today} label="Active users" />
+          <Kpi value={s?.comments_today} label="Comments" />
+          <Kpi value={s?.scheduled_count} label="Scheduled" />
+        </View>
+
+        <Card>
+          <Text size={13} weight="semibold" style={{ marginBottom: 4 }}>
+            Up next
+          </Text>
+          {scheduled.isLoading ? (
+            <Loading />
+          ) : (scheduled.data?.length ?? 0) === 0 ? (
+            <Text size={12} color="muted" style={{ paddingVertical: 10 }}>
+              Nothing scheduled. Use Compose to schedule prompts.
+            </Text>
+          ) : (
+            scheduled.data!.map((p) => row(p, 'scheduled'))
+          )}
+        </Card>
+
+        {(live.data?.length ?? 0) > 0 ? (
+          <Card>
+            <Text size={13} weight="semibold" style={{ marginBottom: 4 }}>
+              Live now
+            </Text>
+            {live.data!.map((p) => (
+              <Pressable
+                key={p.id}
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/prompt/[id]', params: { id: p.id } })}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                <Radio size={18} strokeWidth={1.8} color={colors.ok} />
+                <View style={{ flex: 1 }}>
+                  <Text size={13} numberOfLines={1}>
+                    {p.title}
+                  </Text>
+                  <Text size={11} color="muted">
+                    {p.published_at ? dayTimeLabel(new Date(p.published_at)) : ''}
+                  </Text>
+                </View>
+                <Badge label="Live" tone="pub" />
+              </Pressable>
+            ))}
+          </Card>
+        ) : null}
+
+        {(drafts.data?.length ?? 0) > 0 ? (
+          <Card>
+            <Text size={13} weight="semibold" style={{ marginBottom: 4 }}>
+              Drafts
+            </Text>
+            {drafts.data!.map((p) => row(p, 'draft'))}
+          </Card>
+        ) : null}
+      </Body>
+
+      <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title}>
+        {selected ? (
+          <>
+            <SheetAction label="Edit" icon={Pencil} onPress={() => { const id = selected.id; setSelected(null); router.push({ pathname: '/compose', params: { id } }); }} />
+            <SheetAction label="Publish now" icon={Rocket} onPress={() => { const p = selected; setSelected(null); publishNow(p); }} />
+            <SheetAction label={selected.status === 'scheduled' ? 'Cancel prompt' : 'Delete draft'} icon={Trash2} danger onPress={() => { const p = selected; setSelected(null); remove(p); }} />
+          </>
+        ) : null}
+      </Sheet>
+    </Screen>
+  );
+}

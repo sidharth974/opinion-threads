@@ -1,0 +1,111 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { Stack, useRouter } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ToastProvider } from '@/components/ui/toast';
+import { queryClient } from '@/lib/query';
+import { registerForPush } from '@/lib/push';
+import { AuthProvider, useAuth } from '@/providers/auth-provider';
+import { ProfileProvider, useProfile } from '@/providers/profile-provider';
+import { ThemeProvider, useTheme } from '@/theme/theme-provider';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function RootStack() {
+  const router = useRouter();
+  const { colors, name } = useTheme();
+  const { session, loading: authLoading } = useAuth();
+  const { profile, loading: profileLoading, error, isOwner, viewAsUser } = useProfile();
+
+  const ready = !authLoading && !(session && profileLoading);
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync().catch(() => {});
+  }, [ready]);
+
+  // Keep this device's push token fresh for signed-in members who have notifications on.
+  const pushOn = profile?.push_enabled && !profile.is_banned;
+  useEffect(() => {
+    if (pushOn) registerForPush().catch(() => {});
+  }, [pushOn]);
+
+  // Tapping a "new prompt" notification opens its thread.
+  useEffect(() => {
+    const open = (data: Record<string, unknown> | undefined) => {
+      const id = data?.prompt_id;
+      if (typeof id === 'string') router.push({ pathname: '/prompt/[id]', params: { id } });
+    };
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));
+    Notifications.getLastNotificationResponseAsync().then((r) => r && open(r.notification.request.content.data));
+    return () => sub.remove();
+  }, [router]);
+
+  if (!ready) return null;
+
+  const signedIn = !!session;
+  const profileFailed = signedIn && !profile;
+  const banned = signedIn && !!profile?.is_banned;
+  const ownerMode = signedIn && !!profile && !banned && isOwner && !viewAsUser;
+  const userMode = signedIn && !!profile && !banned && !ownerMode;
+
+  return (
+    <>
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade_from_bottom' }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+        <Stack.Protected guard={profileFailed && !!error}>
+          <Stack.Screen name="profile-error" />
+        </Stack.Protected>
+        <Stack.Protected guard={banned}>
+          <Stack.Screen name="banned" />
+        </Stack.Protected>
+        <Stack.Protected guard={userMode}>
+          <Stack.Screen name="(user)" />
+        </Stack.Protected>
+        <Stack.Protected guard={ownerMode}>
+          <Stack.Screen name="(owner)" />
+        </Stack.Protected>
+        <Stack.Protected guard={userMode || ownerMode}>
+          <Stack.Screen name="prompt/[id]" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  if (!fontsLoaded) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
+              <ProfileProvider>
+                <ToastProvider>
+                  <RootStack />
+                </ToastProvider>
+              </ProfileProvider>
+            </AuthProvider>
+          </QueryClientProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

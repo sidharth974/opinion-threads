@@ -1,0 +1,22 @@
+# Minimal Supabase CLI config. Run `supabase init` once if you want the full generated template.
+project_id = "opinion-threads"
+
+[auth]
+site_url = "opinionthreads://"
+additional_redirect_urls = ["opinionthreads://auth-callback", "exp://127.0.0.1:8081/--/auth-callback"]
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
+[auth.external.apple]
+enabled = true
+client_id = "env(APPLE_CLIENT_ID)"
+secret = "env(APPLE_CLIENT_SECRET)"
+
+# Called by pg_cron with a shared secret instead of a user JWT.
+[functions.send-push]
+verify_jwt = false
+[functions.media-cleanup]
+verify_jwt = false

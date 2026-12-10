@@ -1,0 +1,372 @@
+import { useLocalSearchParams } from 'expo-router';
+import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+
+import { Comment } from '@/components/comment';
+import { CommentInput } from '@/components/comment-input';
+import { PollBars } from '@/components/poll-bars';
+import { Button, EmptyState, ErrorState, Loading, Note } from '@/components/ui/primitives';
+import { AppBar, Screen } from '@/components/ui/layout';
+import { Sheet, SheetAction } from '@/components/ui/sheet';
+import { Text } from '@/components/ui/text';
+import { useToast } from '@/components/ui/toast';
+import { useCastVote, usePrompt, usePromptResults } from '@/lib/api/feed';
+import { useAppConfig } from '@/lib/api/profile';
+import { useSetThreadHidden, useSetUserBan } from '@/lib/api/owner';
+import {
+  useArchivePrompt,
+  useAuthorNames,
+  useDeleteThread,
+  useEditThread,
+  usePostThread,
+  useReportThread,
+  useThreadRealtime,
+  useThreads,
+  useToggleUpvote,
+} from '@/lib/api/threads';
+import { errorMessage } from '@/lib/errors';
+import { useAttachments } from '@/lib/media';
+import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
+import { useProfile } from '@/providers/profile-provider';
+import { useTheme } from '@/theme/theme-provider';
+import { fonts } from '@/theme/tokens';
+import { REPORT_REASONS, type ReportReason } from '@/types/db';
+
+const REASON_LABEL: Record<ReportReason, string> = {
+  spam: 'Spam',
+  harassment: 'Harassment or hate',
+  nsfw: 'Sexual or explicit content',
+  violence: 'Violence or threats',
+  other: 'Something else',
+};
+
+export default function ThreadScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const promptId = String(id);
+  const { colors } = useTheme();
+  const toast = useToast();
+  const { isOwner, viewAsUser } = useProfile();
+  const moderating = isOwner && !viewAsUser;
+
+  const promptQ = usePrompt(promptId);
+  const threadsQ = useThreads(promptId);
+  const configQ = useAppConfig();
+  const config = configQ.data!;
+  useThreadRealtime(promptId);
+
+  const prompt = promptQ.data;
+  const open = !!prompt?.is_open;
+  const archived = prompt?.status === 'archived';
+  const resultsQ = usePromptResults(promptId, !!prompt && (!!prompt.my_vote || archived || moderating), open);
+
+  const vote = useCastVote();
+  const post = usePostThread(promptId);
+  const upvote = useToggleUpvote(promptId);
+  const edit = useEditThread(promptId);
+  const del = useDeleteThread(promptId);
+  const report = useReportThread();
+  const hide = useSetThreadHidden();
+  const ban = useSetUserBan();
+  const archive = useArchivePrompt();
+
+  const [text, setText] = useState('');
+  const [replyTo, setReplyTo] = useState<ThreadNode | null>(null);
+  const [menu, setMenu] = useState<ThreadNode | null>(null);
+  const [reporting, setReporting] = useState<ThreadNode | null>(null);
+  const [editing, setEditing] = useState<ThreadNode | null>(null);
+  const [editText, setEditText] = useState('');
+  const [promptMenu, setPromptMenu] = useState(false);
+
+  const att = useAttachments('thread', config);
+
+  const rows = threadsQ.data;
+  const flat = useMemo<FlatThread[]>(() => flattenTree(buildThreadTree(rows ?? [])), [rows]);
+  const authorIds = useMemo(() => (rows ?? []).map((r) => r.author_id).filter((x): x is string => !!x), [rows]);
+  const names = useAuthorNames(promptId, authorIds, moderating).data;
+
+  const options = prompt?.poll_options ?? [];
+  const results = resultsQ.data;
+  const barOptions = options.map((o) => ({
+    id: o.id,
+    label: o.label,
+    votes: results?.find((r) => r.option_id === o.id)?.votes ?? 0,
+  }));
+
+  const needsVote = config.require_vote_to_comment && !prompt?.my_vote;
+  const commentsOn = config.comments_enabled || isOwner;
+  const canComment = !!prompt && prompt.status === 'published' && commentsOn && !needsVote;
+
+  const onVote = useCallback(
+    (option: string) => {
+      if (!prompt || !open || option === prompt.my_vote) return;
+      vote.mutate({ promptId, option }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+    },
+    [prompt, open, vote, promptId, toast],
+  );
+
+  const send = () => {
+    const content = text.trim();
+    if (!content || att.uploading) return;
+    post.mutate(
+      { parentId: replyTo?.id ?? null, content, mediaIds: att.mediaIds },
+      {
+        onSuccess: () => {
+          setText('');
+          setReplyTo(null);
+          att.reset();
+        },
+        onError: (e) => toast.show(errorMessage(e), 'error'),
+      },
+    );
+  };
+
+  const pick = async (mode: 'image' | 'video') => {
+    const remaining = mode === 'image' ? config.max_images_per_comment - att.imageCount : config.max_videos_per_comment - att.videoCount;
+    if (remaining <= 0) {
+      toast.show(mode === 'image' ? `You can attach up to ${config.max_images_per_comment} images.` : `You can attach ${config.max_videos_per_comment} video per comment.`, 'error');
+      return;
+    }
+    try {
+      const err = await att.add(mode, remaining);
+      if (err) toast.show(err, 'error');
+    } catch (e) {
+      toast.show(errorMessage(e), 'error');
+    }
+  };
+
+  const confirmDelete = (n: ThreadNode) =>
+    Alert.alert('Delete comment?', 'This cannot be undone.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => del.mutate(n.id, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
+    ]);
+
+  const confirmBan = (n: ThreadNode) => {
+    if (!n.author_id) return;
+    Alert.alert('Ban this user?', `${names?.[n.author_id] ?? 'This user'} will no longer be able to vote or comment.`, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Ban user',
+        style: 'destructive',
+        onPress: () => ban.mutate({ userId: n.author_id!, banned: true, reason: 'Banned from thread' }, { onSuccess: () => toast.show('User banned'), onError: (e) => toast.show(errorMessage(e), 'error') }),
+      },
+    ]);
+  };
+
+  const renderItem = useCallback(
+    ({ item }: { item: FlatThread }) => (
+      <Comment
+        node={item.node}
+        level={item.level}
+        options={options}
+        realName={moderating && item.node.author_id ? names?.[item.node.author_id] : undefined}
+        canReply={canComment}
+        onUpvote={(tid) => upvote.mutate(tid, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+        onReply={setReplyTo}
+        onMore={setMenu}
+      />
+    ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [options, moderating, names, canComment],
+  );
+
+  if (promptQ.isLoading) {
+    return (
+      <Screen>
+        <AppBar title="Thread" back titleSize={15} />
+        <Loading />
+      </Screen>
+    );
+  }
+  if (promptQ.error || !prompt) {
+    return (
+      <Screen>
+        <AppBar title="Thread" back titleSize={15} />
+        {promptQ.error ? <ErrorState message={errorMessage(promptQ.error)} onRetry={() => void promptQ.refetch()} /> : <EmptyState title="Prompt not found" message="It may have been removed or is not published yet." />}
+      </Screen>
+    );
+  }
+
+  const header = (
+    <View style={{ gap: 10, paddingBottom: 12 }}>
+      <Text size={15} weight="semibold" lineHeight={20}>
+        {prompt.title}
+      </Text>
+      {prompt.body ? (
+        <Text size={12.5} color="muted" lineHeight={18}>
+          {prompt.body}
+        </Text>
+      ) : null}
+      <PollBars
+        options={barOptions}
+        myVote={prompt.my_vote}
+        showResults={!!results}
+        onSelect={open ? onVote : undefined}
+        disabled={vote.isPending}
+      />
+      <Note align="right">
+        {!open ? 'Voting is closed' : prompt.my_vote ? 'Tap an option to change your vote' : 'Vote to see results and join the discussion'}
+      </Note>
+    </View>
+  );
+
+  return (
+    <Screen>
+      <AppBar
+        title="Thread"
+        back
+        titleSize={15}
+        right={
+          moderating ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Prompt options" hitSlop={10} onPress={() => setPromptMenu(true)}>
+              <Text size={18} color="muted">⋯</Text>
+            </Pressable>
+          ) : undefined
+        }
+      />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <FlatList
+          data={flat}
+          keyExtractor={(i) => i.node.id}
+          renderItem={renderItem}
+          ListHeaderComponent={header}
+          ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4, paddingBottom: 20 }}
+          keyboardShouldPersistTaps="handled"
+          refreshing={threadsQ.isRefetching}
+          onRefresh={() => {
+            void threadsQ.refetch();
+            void promptQ.refetch();
+          }}
+          ListEmptyComponent={
+            threadsQ.isLoading ? (
+              <Loading />
+            ) : threadsQ.error ? (
+              <ErrorState message={errorMessage(threadsQ.error)} onRetry={() => void threadsQ.refetch()} />
+            ) : (
+              <EmptyState title="No comments yet" message={canComment ? 'Be the first to share your take.' : 'Nothing here yet.'} />
+            )
+          }
+        />
+
+        {canComment ? (
+          <CommentInput
+            value={text}
+            onChange={setText}
+            onSend={send}
+            sending={post.isPending}
+            attachments={att.items}
+            onRemoveAttachment={att.remove}
+            onPickImage={() => void pick('image')}
+            onPickVideo={() => void pick('video')}
+            mediaAllowed={config.allow_user_media || isOwner}
+            videoAllowed={config.allow_user_video || isOwner}
+            replyingTo={replyTo ? replyTo.author_label : null}
+            onCancelReply={() => setReplyTo(null)}
+            canSend={text.trim().length > 0 && !att.uploading}
+          />
+        ) : (
+          <View style={{ backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, padding: 16, paddingBottom: 28 }}>
+            <Text size={12.5} color="muted" style={{ textAlign: 'center' }}>
+              {!commentsOn
+                ? 'Comments are turned off right now.'
+                : archived
+                  ? 'This prompt is archived. The discussion is read-only.'
+                  : 'Vote to join the discussion.'}
+            </Text>
+          </View>
+        )}
+      </KeyboardAvoidingView>
+
+      {/* Comment actions */}
+      <Sheet visible={!!menu} onClose={() => setMenu(null)}>
+        {menu ? (
+          <>
+            {menu.is_mine && menu.state === 'visible' ? (
+              <>
+                <SheetAction label="Edit" icon={Pencil} onPress={() => { setEditText(menu.content ?? ''); setEditing(menu); setMenu(null); }} />
+                <SheetAction label="Delete" icon={Trash2} danger onPress={() => { const n = menu; setMenu(null); confirmDelete(n); }} />
+              </>
+            ) : null}
+            {!menu.is_mine && menu.state === 'visible' ? (
+              <SheetAction label="Report" icon={Flag} onPress={() => { setReporting(menu); setMenu(null); }} />
+            ) : null}
+            {moderating ? (
+              <>
+                <SheetAction
+                  label={menu.is_hidden ? 'Unhide comment' : 'Hide comment'}
+                  icon={menu.is_hidden ? Eye : EyeOff}
+                  onPress={() => {
+                    const n = menu;
+                    setMenu(null);
+                    hide.mutate({ threadId: n.id, hidden: !n.is_hidden }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+                  }}
+                />
+                {!menu.is_mine && menu.author_id ? (
+                  <SheetAction label="Ban user" icon={Ban} danger onPress={() => { const n = menu; setMenu(null); confirmBan(n); }} />
+                ) : null}
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </Sheet>
+
+      <Sheet visible={!!reporting} onClose={() => setReporting(null)} title="Report comment">
+        {REPORT_REASONS.map((r) => (
+          <SheetAction
+            key={r}
+            label={REASON_LABEL[r]}
+            onPress={() => {
+              const n = reporting!;
+              setReporting(null);
+              report.mutate({ id: n.id, reason: r }, { onSuccess: () => toast.show('Thanks — the owner will review this.'), onError: (e) => toast.show(errorMessage(e), 'error') });
+            }}
+          />
+        ))}
+      </Sheet>
+
+      <Sheet visible={!!editing} onClose={() => setEditing(null)} title="Edit comment">
+        <View style={{ padding: 10, gap: 12 }}>
+          <TextInput
+            value={editText}
+            onChangeText={setEditText}
+            multiline
+            maxLength={2000}
+            autoFocus
+            style={{ minHeight: 90, backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12, color: colors.text, fontFamily: fonts.regular, fontSize: 14, textAlignVertical: 'top' }}
+          />
+          <Button
+            label="Save"
+            loading={edit.isPending}
+            disabled={!editText.trim()}
+            onPress={() =>
+              edit.mutate(
+                { id: editing!.id, content: editText.trim() },
+                { onSuccess: () => setEditing(null), onError: (e) => toast.show(errorMessage(e), 'error') },
+              )
+            }
+          />
+        </View>
+      </Sheet>
+
+      <Sheet visible={promptMenu} onClose={() => setPromptMenu(false)}>
+        {prompt.status === 'published' ? (
+          <SheetAction
+            label="Archive prompt"
+            subtitle="Closes voting and comments. Results stay visible."
+            icon={Archive}
+            onPress={() => {
+              setPromptMenu(false);
+              Alert.alert('Archive this prompt?', 'Voting and new comments will stop.', [
+                { text: 'Cancel', style: 'cancel' },
+                { text: 'Archive', onPress: () => archive.mutate(promptId, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
+              ]);
+            }}
+          />
+        ) : (
+          <Note style={{ padding: 12 }}>This prompt is archived.</Note>
+        )}
+      </Sheet>
+    </Screen>
+  );
+}

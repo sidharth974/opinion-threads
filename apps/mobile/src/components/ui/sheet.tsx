@@ -1,0 +1,83 @@
+import type { LucideIcon } from 'lucide-react-native';
+import { type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Text } from '@/components/ui/text';
+import { useTheme } from '@/theme/theme-provider';
+
+export function Sheet({ visible, onClose, title, children }: {
+  visible: boolean;
+  onClose: () => void;
+  title?: string;
+  children: ReactNode;
+}) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
+      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' }}>
+        <Pressable
+          onPress={() => {}}
+          style={{
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
+            borderWidth: 1,
+            borderColor: colors.border,
+            paddingBottom: insets.bottom + 12,
+            maxHeight: '80%',
+          }}>
+          <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.border, marginTop: 8 }} />
+          {title ? (
+            <Text size={14} weight="semibold" style={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 4 }}>
+              {title}
+            </Text>
+          ) : null}
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 8 }}>
+            {children}
+          </ScrollView>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
+export function SheetAction({ label, icon: Icon, onPress, danger, selected, subtitle }: {
+  label: string;
+  icon?: LucideIcon;
+  onPress: () => void;
+  danger?: boolean;
+  selected?: boolean;
+  subtitle?: string;
+}) {
+  const { colors } = useTheme();
+  const fg = danger ? colors.danger : colors.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 13,
+        paddingHorizontal: 12,
+        borderRadius: 14,
+        backgroundColor: pressed || selected ? colors.surface2 : 'transparent',
+      })}>
+      {Icon ? <Icon size={18} color={fg} strokeWidth={1.8} /> : null}
+      <View style={{ flex: 1 }}>
+        <Text size={14} style={{ color: fg }}>
+          {label}
+        </Text>
+        {subtitle ? (
+          <Text size={11} color="muted">
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {selected ? <Text size={14} color="accentInk">✓</Text> : null}
+    </Pressable>
+  );
+}
