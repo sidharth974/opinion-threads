@@ -11,7 +11,8 @@ export function useMyStreak() {
   return useQuery({
     queryKey: keys.streak,
     enabled: !!session,
-    staleTime: 30_000,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
     queryFn: async (): Promise<MyStreak> => {
       const { data, error } = await supabase.rpc('get_my_streak');
       if (error) throw error;

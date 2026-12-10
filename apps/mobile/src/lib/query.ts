@@ -1,10 +1,19 @@
-import { QueryClient } from '@tanstack/react-query';
+import { focusManager, QueryClient } from '@tanstack/react-query';
+import { AppState, Platform } from 'react-native';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: false },
+    queries: { retry: 1, staleTime: 15_000, refetchOnWindowFocus: true },
     mutations: { retry: 0 },
   },
+});
+
+// React Native has no window focus: treat the app coming to the foreground as focus so stale data (streak,
+// notifications, feed) refreshes when you return to the app.
+focusManager.setEventListener((handle) => {
+  if (Platform.OS === 'web') return () => {};
+  const sub = AppState.addEventListener('change', (state) => handle(state === 'active'));
+  return () => sub.remove();
 });
 
 export const keys = {
