@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ArrowUp, Bell, Flame, Megaphone, MessageCircle, Smile, Sparkles, type LucideIcon } from 'lucide-react-native';
+import { ArrowUp, Bell, Flame, Lightbulb, Megaphone, MessageCircle, Smile, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 
@@ -22,6 +22,7 @@ const ICONS: Record<NotificationKind, { icon: LucideIcon; tone: 'accent' | 'a' |
   spotlight_reminder: { icon: Sparkles, tone: 'accent' },
   spotlight_post: { icon: Sparkles, tone: 'a' },
   streak: { icon: Flame, tone: 'b' },
+  suggestion: { icon: Lightbulb, tone: 'accent' },
   system: { icon: Bell, tone: 'a' },
 };
 

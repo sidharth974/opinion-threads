@@ -75,3 +75,14 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Avatars (DiceBear):** `lib/avatar.ts` (styles Portrait/Sketch/Critter/Shapes — all CC0) renders via `SvgXml`; stored in `profiles.avatar_emoji` as `db:<style>:<seed>` (≤16 chars, parse/encode in `lib/avatar-code.ts`); `avatar_color` is the background. Legacy emoji values still render as animated emoji. No handle-based default is emoji any more: unset avatars use a Portrait seeded by the handle. JS-only (react-native-svg already in the build).
 - **Site avatars:** `node scripts/make-site-avatars.mjs` regenerates `docs/avatars/*.svg` (same DiceBear styles as the app); the site has avatar-picker and app-tour phone mock-ups, then rebuild with `node scripts/build-site.mjs`.
 - **Motion:** `components/ui/motion.tsx` (`APressable` + `useSquish` press anticipation/overshoot, `useBump` squash-and-stretch, `FadeRise` staggered entry). Used by `Button`, `Chip`, poll bars (animated fill + vote bump), feed cards, and `Sheet` (spring slide-up). Site: "Motion pass" block at the end of `docs/style.css`.
+
+## Member features (`0020`, apply the migration BEFORE shipping the OTA)
+- **Suggest a prompt:** `prompt_suggestions` + `suggestion_votes`, RPCs `suggest_prompt` (3/day, 5 pending), `toggle_suggestion_vote`, `withdraw_suggestion`, owner `owner_review_suggestion` (approve → creates a DRAFT prompt, notifies the author, kind `suggestion`). View `suggestions_view` (author only visible to owner). UI: `app/suggest.tsx`, Explore → Ideas, owner dashboard "Prompt ideas".
+- **Changed my mind:** just a new reaction id `mind` (🧠) in `thread_reactions`/`REACTIONS`; counts feed stats/badges.
+- **Predictions:** `predictions`, `submit_prediction` (before voting only), view `my_predictions`; scored in `get_my_stats()` once the prompt is closed (winner = top option, ties count).
+- **Bookmarks:** `prompt_bookmarks`, `toggle_bookmark`, view `my_bookmarks`; bookmark + share buttons in the thread app bar; `app/activity.tsx` (Saved / My votes / Comments).
+- **Stats, level, badges:** `get_my_stats()` RPC; XP/levels/badges computed in `lib/progress.ts` (tested); `components/stats-card.tsx` on Profile.
+- **Leaderboard:** `weekly_leaderboard()`; opt-in via `profiles.show_on_leaderboard` (default off); you always see your own row.
+- **Explore tab** (`app/(user)/explore.tsx`): Ideas / Results (closed prompts; thread shows "Best arguments") / Leaders. Hooks in `lib/api/community.ts`.
+- Not built (needs deeper RLS/trigger work): private rooms, steelman mode.
+- SQL was verified on a throwaway local Postgres (all migrations 0001–0020 + a smoke test of the new RPCs); not yet applied to the live project.

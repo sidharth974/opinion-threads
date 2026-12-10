@@ -103,6 +103,8 @@ function RootStack() {
           <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="spotlight" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="suggest" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="activity" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
         </Stack.Protected>
       </Stack>

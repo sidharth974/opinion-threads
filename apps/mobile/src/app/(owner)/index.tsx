@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
 import { AppBar, Body, Screen } from '@/components/ui/layout';
-import { Badge, Card, ErrorState, Loading } from '@/components/ui/primitives';
+import { Badge, Button, Card, ErrorState, Loading } from '@/components/ui/primitives';
 import { Sheet, SheetAction } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
@@ -19,6 +19,7 @@ import {
   useScheduledPrompts,
 } from '@/lib/api/owner';
 import { compactNumber, dayTimeLabel } from '@/lib/format';
+import { useReviewSuggestion, useSuggestions } from '@/lib/api/community';
 import { NotificationBell } from '@/components/notification-bell';
 import { errorMessage } from '@/lib/errors';
 import { useProfile } from '@/providers/profile-provider';
@@ -49,6 +50,9 @@ export default function DashboardScreen() {
   const drafts = useDraftPrompts();
   const live = useLivePrompts();
   const { offer } = useTour();
+  const ideas = useSuggestions();
+  const review = useReviewSuggestion();
+  const pendingIdeas = (ideas.data ?? []).filter((s) => s.status === 'pending');
   const ready = !live.isLoading;
   useEffect(() => {
     if (ready) offer(null);
@@ -148,6 +152,29 @@ export default function DashboardScreen() {
             scheduled.data!.map((p) => row(p, 'scheduled'))
           )}
         </Card>
+
+        {pendingIdeas.length > 0 ? (
+          <Card>
+            <Text size={13} weight="semibold" style={{ marginBottom: 4 }}>
+              Prompt ideas · {pendingIdeas.length}
+            </Text>
+            {pendingIdeas.slice(0, 5).map((s) => (
+              <View key={s.id} style={{ gap: 6, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                <Text size={13} weight="semibold" lineHeight={18}>
+                  {s.title}
+                </Text>
+                <Text size={11} color="muted">
+                  {s.votes_count} vote{s.votes_count === 1 ? '' : 's'} · {s.poll_options.map((o) => o.label).join(' · ')}
+                  {s.author_name ? ` · by ${s.author_name}` : ''}
+                </Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Button label="Approve as draft" compact onPress={() => review.mutate({ id: s.id, approve: true }, { onSuccess: () => toast.show('Added to your drafts', 'info'), onError: (e) => toast.show(errorMessage(e), 'error') })} />
+                  <Button label="Skip" variant="outline" compact onPress={() => review.mutate({ id: s.id, approve: false }, { onError: (e) => toast.show(errorMessage(e), 'error') })} />
+                </View>
+              </View>
+            ))}
+          </Card>
+        ) : null}
 
         {(live.data?.length ?? 0) > 0 ? (
           <Card>

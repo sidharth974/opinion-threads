@@ -32,6 +32,7 @@ export const REACTIONS = [
   { id: 'party', emoji: '🎉', label: 'Celebrate' },
   { id: 'idea', emoji: '💡', label: 'Insightful' },
   { id: 'think', emoji: '🤔', label: 'Thinking' },
+  { id: 'mind', emoji: '🧠', label: 'Changed my mind' },
   { id: 'clap', emoji: '👏', label: 'Applause' },
   { id: 'dislike', emoji: '👎', label: 'Dislike' },
 ] as const;

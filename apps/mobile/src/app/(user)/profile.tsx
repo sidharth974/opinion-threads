@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Bell, Dices, Pencil } from 'lucide-react-native';
+import { Bell, Dices, History, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
+import { StatsCard } from '@/components/stats-card';
 import { StreakCard } from '@/components/streak';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Avatar, Button, Card, Note, Switch } from '@/components/ui/primitives';
@@ -154,6 +155,20 @@ export default function ProfileScreen() {
         <TourTarget id="streak-card"><Card>
           <StreakCard />
         </Card></TourTarget>
+
+        <Card>
+          <StatsCard />
+        </Card>
+
+        <Card onPress={() => router.push('/activity')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <History size={18} strokeWidth={1.8} color={colors.text} />
+          <Text size={14} style={{ flex: 1 }}>
+            My activity
+          </Text>
+          <Text size={12} color="muted">
+            Saved, votes, comments
+          </Text>
+        </Card>
 
         <TourTarget id="theme"><Card>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>

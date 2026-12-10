@@ -33,6 +33,7 @@ export type Profile = {
   onboarded: boolean;
   theme_pref: ThemePref;
   push_enabled: boolean;
+  show_on_leaderboard?: boolean;
   gender: 'female' | 'male' | 'non_binary' | 'self_describe' | 'prefer_not' | null;
   age_range: '13_17' | '18_24' | '25_34' | '35_44' | '45_54' | '55_plus' | null;
   bio: string | null;
@@ -186,6 +187,7 @@ export type NotificationKind =
   | 'spotlight_reminder'
   | 'spotlight_post'
   | 'streak'
+  | 'suggestion'
   | 'system';
 
 export type MyStreak = {
@@ -208,3 +210,41 @@ export type AppNotification = {
 };
 
 export type Spotlight = { id: string; status: 'active'; expires_at: string; score: number; streak: number };
+
+export type Suggestion = {
+  id: string;
+  title: string;
+  body: string | null;
+  category: string | null;
+  poll_options: PollOption[];
+  status: 'pending' | 'approved' | 'rejected';
+  votes_count: number;
+  created_at: string;
+  prompt_id: string | null;
+  is_mine: boolean;
+  my_vote: boolean;
+  /** Owner only. */
+  author_id: string | null;
+  author_name: string | null;
+};
+
+export type MyStats = {
+  votes: number;
+  comments: number;
+  minds_changed: number;
+  likes_received: number;
+  popular_comments: number;
+  predictions: number;
+  predictions_correct: number;
+  streak: number;
+};
+
+export type LeaderRow = {
+  rank: number;
+  name: string;
+  score: number;
+  is_me: boolean;
+  avatar_emoji: string | null;
+  avatar_color: string | null;
+  anon_handle: string;
+};

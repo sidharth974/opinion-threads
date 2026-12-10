@@ -41,5 +41,12 @@ export const keys = {
   unread: ['notifications', 'unread'] as const,
   spotlight: ['spotlight'] as const,
   streak: ['streak'] as const,
+  suggestions: ['suggestions'] as const,
+  bookmarks: ['bookmarks'] as const,
+  prediction: (id: string) => ['prediction', id] as const,
+  myStats: ['my-stats'] as const,
+  leaderboard: ['leaderboard'] as const,
+  archive: ['archive'] as const,
+  activity: (kind: string) => ['activity', kind] as const,
   mediaUrl: (bucket: string, path: string) => ['media-url', bucket, path] as const,
 };

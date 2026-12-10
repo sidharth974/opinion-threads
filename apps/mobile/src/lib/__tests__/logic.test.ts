@@ -116,7 +116,7 @@ describe('emoji + avatars', () => {
     expect(emojiForSeed('Quiet Falcon 4821')).toBe(emojiForSeed('Quiet Falcon 4821'));
   });
   it('maps reaction ids to emoji', () => {
-    expect(REACTIONS).toHaveLength(10);
+    expect(REACTIONS).toHaveLength(11);
     expect(reactionEmoji('dislike')).toBe('👎');
   });
 });

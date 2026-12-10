@@ -20,6 +20,7 @@ export type ProfilePatch = Partial<
     | 'avatar_emoji'
     | 'avatar_color'
     | 'accent_theme'
+    | 'show_on_leaderboard'
   >
 >;
 

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
+import { Ban, Bookmark, EyeOff, Flag, Pencil, Share2, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
 import { type ElementRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, Share, TextInput, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
 
 import { AnimatedEmoji } from '@/components/animated-emoji';
@@ -9,14 +9,16 @@ import { Comment } from '@/components/comment';
 import { MediaView } from '@/components/media-view';
 import { CommentInput } from '@/components/comment-input';
 import { PollBars } from '@/components/poll-bars';
+import { PredictRow } from '@/components/predict-row';
 import { Button, EmptyState, ErrorState, Loading, Note } from '@/components/ui/primitives';
 import { AppBar, Screen } from '@/components/ui/layout';
 import { Sheet, SheetAction } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
+import { useBookmarkIds, usePrediction, useSubmitPrediction, useToggleBookmark } from '@/lib/api/community';
 import { useCastVote, usePrompt, usePromptResults } from '@/lib/api/feed';
 import { useAppConfig } from '@/lib/api/profile';
-import { useSetThreadHidden, useSetUserBan } from '@/lib/api/owner';
+import { useSetThreadHidden, useSetUserBan, useTopComments } from '@/lib/api/owner';
 import {
   useArchivePrompt,
   useAuthorNames,
@@ -36,6 +38,7 @@ import { dayTimeLabel, formatBytes } from '@/lib/format';
 import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
 import { useProfile } from '@/providers/profile-provider';
 import { TourTarget } from '@/providers/tour-provider';
+import { percentages } from '@/lib/polls';
 import { useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/tokens';
 import { REPORT_REASONS, type ReportReason } from '@/types/db';
@@ -47,6 +50,10 @@ const REASON_LABEL: Record<ReportReason, string> = {
   violence: 'Violence or threats',
   other: 'Something else',
 };
+
+function winnerId(results: { option_id: string; votes: number | string }[]) {
+  return [...results].sort((a, b) => Number(b.votes) - Number(a.votes))[0]?.option_id;
+}
 
 export default function ThreadScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -68,6 +75,11 @@ export default function ThreadScreen() {
   const resultsQ = usePromptResults(promptId, !!prompt && (!!prompt.my_vote || archived || moderating), open);
 
   const vote = useCastVote();
+  const bookmarks = useBookmarkIds();
+  const toggleBm = useToggleBookmark();
+  const prediction = usePrediction(promptId);
+  const predict = useSubmitPrediction(promptId);
+  const topQ = useTopComments(archived ? promptId : null, 2);
   const post = usePostThread(promptId);
   const upvote = useToggleUpvote(promptId);
   const react = useReact(promptId);
@@ -234,6 +246,17 @@ export default function ThreadScreen() {
     );
   }
 
+  const saved = (bookmarks.data ?? []).includes(promptId);
+  const sharePrompt = async () => {
+    const pcts = results ? percentages(results.map((r) => Number(r.votes))) : null;
+    const lines = prompt.poll_options.map((o, i) => `${o.label}${pcts ? `: ${pcts[i]}%` : ''}`);
+    try {
+      await Share.share({ message: `${prompt.title}\n${lines.join('\n')}\n\nJoin the debate on Opinion Threads: https://sidharth974.github.io/opinion-threads/` });
+    } catch {
+      /* dismissed */
+    }
+  };
+
   const header = (
     <View style={{ gap: 10, paddingBottom: 12 }}>
       {prompt.media.map((m) => (
@@ -252,6 +275,14 @@ export default function ThreadScreen() {
           {prompt.body}
         </Text>
       ) : null}
+      {open && !prompt.my_vote ? (
+        <PredictRow
+          options={prompt.poll_options}
+          picked={prediction.data ?? null}
+          busy={predict.isPending}
+          onPick={(id) => predict.mutate(id, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+        />
+      ) : null}
       <TourTarget id="poll">
       <PollBars
         options={barOptions}
@@ -261,6 +292,32 @@ export default function ThreadScreen() {
         disabled={vote.isPending}
       />
       </TourTarget>
+      {prompt.my_vote && prediction.data ? (
+        <Text size={11.5} color="muted">
+          You predicted {prompt.poll_options.find((o) => o.id === prediction.data)?.label ?? '–'}
+          {archived && results ? (winnerId(results) === prediction.data ? '. You called it! 🎯' : '. Not this time.') : '. We’ll tell you how you did when it closes.'}
+        </Text>
+      ) : null}
+      {archived && (topQ.data?.length ?? 0) > 0 ? (
+        <View style={{ gap: 8, padding: 12, borderRadius: 16, backgroundColor: colors.surface2 }}>
+          <Text size={12.5} weight="semibold">
+            Best arguments
+          </Text>
+          {topQ.data!.map((c) => {
+            const o = prompt.poll_options.find((x) => x.id === c.stance);
+            return (
+              <View key={c.id} style={{ gap: 2 }}>
+                <Text size={10.5} color="muted">
+                  {o?.label ?? 'Comment'} · {c.upvotes} like{c.upvotes === 1 ? '' : 's'}
+                </Text>
+                <Text size={12.5} lineHeight={17}>
+                  {c.content}
+                </Text>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
       <Note align="right">
         {!open ? 'Voting is closed' : prompt.my_vote ? 'Tap an option to change your vote' : 'Vote to see results and join the discussion'}
       </Note>
@@ -274,11 +331,27 @@ export default function ThreadScreen() {
         back
         titleSize={15}
         right={
-          moderating ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Prompt options" hitSlop={10} onPress={() => setPromptMenu(true)}>
-              <Text size={18} color="muted">⋯</Text>
-            </Pressable>
-          ) : undefined
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+            <TourTarget id="save">
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={saved ? 'Remove bookmark' : 'Save prompt'}
+                  hitSlop={10}
+                  onPress={() => toggleBm.mutate(promptId, { onError: (e) => toast.show(errorMessage(e), 'error') })}>
+                  <Bookmark size={19} strokeWidth={1.8} color={saved ? colors.accentInk : colors.muted} fill={saved ? colors.accentInk : 'transparent'} />
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel="Share result" hitSlop={10} onPress={() => void sharePrompt()}>
+                  <Share2 size={18} strokeWidth={1.8} color={colors.muted} />
+                </Pressable>
+              </View>
+            </TourTarget>
+            {moderating ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Prompt options" hitSlop={10} onPress={() => setPromptMenu(true)}>
+                <Text size={18} color="muted">⋯</Text>
+              </Pressable>
+            ) : null}
+          </View>
         }
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
