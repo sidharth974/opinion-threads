@@ -171,7 +171,7 @@ export function InterestChips({ value, onChange }: { value: string[]; onChange: 
 
 /** Colour theme picker: each tile previews its own palette in the current light/dark mode. */
 export function ThemePicker({ value, onChange }: { value: AccentId; onChange: (v: AccentId) => void }) {
-  const { colors, name } = useTheme();
+  const { name } = useTheme();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {ACCENT_IDS.map((id) => {
