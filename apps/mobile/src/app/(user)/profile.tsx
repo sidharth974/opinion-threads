@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bell, ChevronRight, Dices, EyeOff, Flame, History, Palette, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
+import { Bell, ChevronRight, Dices, EyeOff, Flame, History, LifeBuoy, LogOut, Palette, PlayCircle, RotateCcw, Trash2, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
@@ -7,7 +7,7 @@ import { showAlert } from '@/components/ui/dialog';
 import { StatsCard } from '@/components/stats-card';
 import { StreakCard } from '@/components/streak';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
-import { Sheet } from '@/components/ui/sheet';
+import { Sheet, SheetAction } from '@/components/ui/sheet';
 import { Avatar, Button, Card, Note, Switch } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
@@ -55,7 +55,7 @@ export default function ProfileScreen() {
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
   const [deleting, setDeleting] = useState(false);
-  const [sheet, setSheet] = useState<null | 'progress' | 'appearance' | 'privacy'>(null);
+  const [sheet, setSheet] = useState<null | 'progress' | 'appearance' | 'privacy' | 'account'>(null);
   const stats = useMyStats().data;
   const streak = useMyStreak().data;
 
@@ -173,6 +173,7 @@ export default function ProfileScreen() {
           <Row icon={History} title="My activity" value="Saved, votes, comments" onPress={() => router.push('/activity')} />
           <Row icon={EyeOff} title="Privacy" value={showName ? 'Name shown' : 'Anonymous'} onPress={() => setSheet('privacy')} />
           <Row icon={Palette} title="Appearance" value={`${pref === 'system' ? 'Auto' : pref === 'dark' ? 'Dark' : 'Light'} · ${accentThemes[accent].label}`} onPress={() => setSheet('appearance')} />
+          <Row icon={LifeBuoy} title="Account and help" onPress={() => setSheet('account')} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
             <Bell size={19} strokeWidth={1.8} color={colors.text} />
             <Text size={14.5} style={{ flex: 1 }}>
@@ -181,25 +182,6 @@ export default function ProfileScreen() {
             <Switch value={profile.push_enabled} onValueChange={(v) => void onPush(v)} accessibilityLabel="New prompt notifications" />
           </View>
         </Card>
-
-        <Pressable accessibilityRole="button" onPress={start} style={{ alignItems: 'center', padding: 6 }}>
-          <Text size={12} color="accentInk">
-            Take the app tour
-          </Text>
-        </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => update.mutate({ onboarded: false })} style={{ alignItems: 'center', padding: 6 }}>
-          <Text size={12} color="muted">
-            Replay profile setup
-          </Text>
-        </Pressable>
-        <Button label="Sign out" variant="outline" danger onPress={() => void onSignOut()} />
-        {!isOwner ? (
-          <Pressable accessibilityRole="button" disabled={deleting} onPress={onDelete} style={{ alignItems: 'center', padding: 8 }}>
-            <Text size={12} color="muted">
-              {deleting ? 'Deleting…' : 'Delete account'}
-            </Text>
-          </Pressable>
-        ) : null}
       </Body>
 
       <Sheet visible={sheet === 'progress'} onClose={() => setSheet(null)} title="Your progress">
@@ -207,6 +189,15 @@ export default function ProfileScreen() {
           <StreakCard />
           <StatsCard />
         </View>
+      </Sheet>
+
+      <Sheet visible={sheet === 'account'} onClose={() => setSheet(null)} title="Account and help">
+        <SheetAction label="Take the app tour" icon={PlayCircle} onPress={() => { setSheet(null); setTimeout(start, 250); }} />
+        <SheetAction label="Replay profile setup" icon={RotateCcw} onPress={() => { setSheet(null); update.mutate({ onboarded: false }); }} />
+        <SheetAction label="Sign out" icon={LogOut} onPress={() => { setSheet(null); void onSignOut(); }} />
+        {!isOwner ? (
+          <SheetAction label={deleting ? 'Deleting…' : 'Delete account'} icon={Trash2} danger onPress={() => { setSheet(null); setTimeout(onDelete, 250); }} />
+        ) : null}
       </Sheet>
 
       <Sheet visible={sheet === 'appearance'} onClose={() => setSheet(null)} title="Appearance">
