@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "56819880580",
+    "project_id": "opinion-threads-3e866",
+    "storage_bucket": "opinion-threads-3e866.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56819880580:android:eee705fe5f000ebcd4e8d1",
+        "android_client_info": {
+          "package_name": "com.opinionthreads.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD3c3MhnCqL1UnMLOF8E692lUDWowVeTcc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
