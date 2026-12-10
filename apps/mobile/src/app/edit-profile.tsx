@@ -1,8 +1,11 @@
 import { useRouter } from 'expo-router';
+import { Palette } from 'lucide-react-native';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { AppBar, Body, Screen } from '@/components/ui/layout';
-import { Button } from '@/components/ui/primitives';
+import { Avatar, Button } from '@/components/ui/primitives';
+import { Sheet } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 import { useUpdateProfile } from '@/lib/api/profile';
 import { errorMessage } from '@/lib/errors';
@@ -21,6 +24,8 @@ export default function EditProfile() {
   const [gender, setGender] = useState<Profile['gender']>(profile?.gender ?? null);
   const [age, setAge] = useState<Profile['age_range']>(profile?.age_range ?? null);
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
+
+  const [pickAvatar, setPickAvatar] = useState(false);
 
   if (!profile) return null;
 
@@ -48,7 +53,10 @@ export default function EditProfile() {
     <Screen>
       <AppBar title="Edit profile" back />
       <Body gap={18}>
-        <AvatarPicker seed={profile.anon_handle} emoji={avatar.emoji} color={avatar.color} onChange={setAvatar} />
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <Avatar seed={profile.anon_handle} size={88} emoji={avatar.emoji} color={avatar.color} />
+          <Button label="Change avatar" icon={Palette} variant="outline" compact onPress={() => setPickAvatar(true)} />
+        </View>
         <TextField label="Display name" value={name} onChangeText={setName} maxLength={40} />
         <TextField label="Bio" value={bio} onChangeText={setBio} maxLength={160} multiline placeholder="One line about you" />
         <SectionLabel title="Gender" hint="Private: only you and the app owner can see this." />
@@ -59,6 +67,11 @@ export default function EditProfile() {
         <InterestChips value={interests} onChange={setInterests} />
         <Button label="Save" loading={update.isPending} disabled={name.trim().length === 0} onPress={save} />
       </Body>
+      <Sheet visible={pickAvatar} onClose={() => setPickAvatar(false)} title="Choose your avatar">
+        <View style={{ padding: 10 }}>
+          <AvatarPicker seed={profile.anon_handle} emoji={avatar.emoji} color={avatar.color} onChange={setAvatar} />
+        </View>
+      </Sheet>
     </Screen>
   );
 }
