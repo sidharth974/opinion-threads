@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePathname, useRouter } from 'expo-router';
 import Svg, { Defs, Mask, Rect as SvgRect } from 'react-native-svg';
 import { createContext, type ElementRef, useCallback, useEffect, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
@@ -246,13 +246,7 @@ function Overlay({ rect, step, index, total, onNext, onBack, onSkip }: { rect: R
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [cardH, setCardH] = useState(200);
-  const [pulse] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }));
-    loop.start();
-    return () => loop.stop();
-  }, [pulse]);
   useEffect(() => {
     pop.setValue(0);
     Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 7, tension: 90 }).start();
@@ -268,8 +262,6 @@ function Overlay({ rect, step, index, total, onNext, onBack, onSkip }: { rect: R
   const top = below ? hy + hh + 16 : Math.max(insets.top + 8, hy - 16 - cardH);
   const arrowX = Math.min(W - 52, Math.max(36, rect.x + rect.w / 2 - 8));
   const last = index === total - 1;
-  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.22] });
-  const ringOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] });
   const cardScale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
 
   return (
@@ -279,17 +271,13 @@ function Overlay({ rect, step, index, total, onNext, onBack, onSkip }: { rect: R
           <Defs>
             <Mask id="hole">
               <SvgRect x={0} y={0} width={W} height={H} fill="#fff" />
+              <SvgRect x={hx - 7} y={hy - 7} width={hw + 14} height={hh + 14} rx={r + 7} ry={r + 7} fill="#8a8a8a" />
               <SvgRect x={hx} y={hy} width={hw} height={hh} rx={r} ry={r} fill="#000" />
             </Mask>
           </Defs>
           <SvgRect x={0} y={0} width={W} height={H} fill="rgba(6,8,14,0.72)" mask="url(#hole)" />
-          <SvgRect x={hx} y={hy} width={hw} height={hh} rx={r} ry={r} fill="none" stroke={colors.accent} strokeWidth={2} />
         </Svg>
       </Pressable>
-      <Animated.View
-        pointerEvents="none"
-        style={{ position: 'absolute', left: hx, top: hy, width: hw, height: hh, borderRadius: r, borderWidth: 2, borderColor: colors.accent, opacity: ringOpacity, transform: [{ scale: ringScale }] }}
-      />
 
       <Animated.View
         onLayout={(e) => setCardH(e.nativeEvent.layout.height)}
