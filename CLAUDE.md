@@ -13,6 +13,7 @@ anonymous by default; the owner can always see real identity. Owner gets insight
 - App: `cd apps/mobile && cp .env.example .env.local && npm install && npx expo start` (needs a dev build for Apple/Google sign-in + push; Node >= 22.13).
 - Checks: `npm run typecheck`, `npx expo lint`, `npm test` (pure-logic jest tests in `src/lib/__tests__`).
 - Owner: `select private.set_owner_email('you@gmail.com');` (must sign in with Google).
+  Configurable any time: `SUPABASE_DB_URL=... scripts/set-owner.sh <email>` (stored in `private.config`, not hard-coded).
 
 ## Architecture
 - Clients never write tables directly. Only RPCs write (`cast_vote`, `post_thread`, `toggle_upvote`, `owner_create_prompts`, `owner_set_*`, …, in `0005_rpcs.sql`);

@@ -8,6 +8,7 @@
    so add the app bundle id (`com.opinionthreads.app`) to Apple's "Authorized Client IDs".
 4. Designate the owner (they must sign in with this Google address): SQL editor →
    `select private.set_owner_email('you@gmail.com');`
+   Or from a terminal: `SUPABASE_DB_URL=postgresql://... scripts/set-owner.sh you@gmail.com`. Safe to re-run to hand ownership to someone else.
 
 ## 2. Cron → edge functions
 ```sql
