@@ -1,28 +1,20 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
 /**
- * Opinion Threads mark: a speech bubble whose thread forks into two sides (vote, then discuss).
+ * Opinion Threads mark: a hollow speech bubble whose tail grows out of its bottom-left edge.
  * Geometry matches assets/brand/logo.svg and scripts/make-brand-assets.py.
  */
 export function Logo({ size = 58 }: { size?: number }) {
   const { colors } = useTheme();
   return (
-    <Svg width={size} height={size} viewBox="150 170 724 700" accessibilityRole="image" accessibilityLabel="Opinion Threads">
+    <Svg width={size} height={size * (636 / 704)} viewBox="160 194 704 636" accessibilityRole="image" accessibilityLabel="Opinion Threads">
       <Path
-        d="M320 200 H704 A140 140 0 0 1 844 340 V560 A140 140 0 0 1 704 700 H430 L200 830 L180 700 V340 A140 140 0 0 1 320 200 Z"
         fill={colors.accent}
+        fillRule="evenodd"
+        d="M260 204 H764 A90 90 0 0 1 854 294 V600 A90 90 0 0 1 764 690 H340 L170 820 V294 A90 90 0 0 1 260 204 Z M270 260 H754 A44 44 0 0 1 798 304 V590 A44 44 0 0 1 754 634 H270 A44 44 0 0 1 226 590 V304 A44 44 0 0 1 270 260 Z"
       />
-      <Path
-        d="M512 610 V500 M512 500 L390 392 M512 500 L634 392"
-        stroke={colors.onAccent}
-        strokeWidth={58}
-        strokeLinecap="round"
-        fill="none"
-      />
-      <Circle cx={390} cy={392} r={52} fill={colors.onAccent} />
-      <Circle cx={634} cy={392} r={52} fill={colors.onAccent} />
     </Svg>
   );
 }
