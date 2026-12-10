@@ -61,10 +61,11 @@
     <h2 id="collect"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>What I collect</h2>
     <ul>
       <li><strong>Account details.</strong> When you sign in with Google or Apple I receive your email address, display name and profile picture URL from that provider. I never see your password.</li>
-      <li><strong>Your activity.</strong> Your votes, comments, replies, upvotes, reactions and reports, plus the days you were active (used for streaks and the weekly Spotlight).</li>
+      <li><strong>Your activity.</strong> Your votes, comments, replies, upvotes, reactions and reports, plus the days you were active (used for streaks and the weekly Spotlight). Also the prompt ideas you suggest and vote on, the prompts you bookmark, your winner predictions, and GIFs you attach to comments (only a link to the GIF is stored).</li>
       <li><strong>Profile details you add.</strong> Optional gender, age range, bio, interests and avatar. These are private, except your avatar, which others can see only if you show your name.</li>
       <li><strong>Media you upload.</strong> Images, videos and files you attach to comments. Images are re-encoded on your device, which removes embedded location and camera metadata.</li>
-      <li><strong>Preferences.</strong> Your theme, anonymity setting and notification setting.</li>
+      <li><strong>Preferences.</strong> Your theme, anonymity setting, notification setting and whether you appear on the weekly leaderboard (off by default; if you turn it on, your handle, or your name if you show it, and your weekly score are visible to other members).</li>
+      <li><strong>Levels and badges.</strong> Your level, XP and badges are worked out from your activity and are shown only to you.</li>
       <li><strong>Push notification token.</strong> If you allow notifications, a device token is stored so the app can notify you.</li>
     </ul>
 
@@ -79,6 +80,7 @@
       <li><strong>Supabase</strong> hosts the database, authentication and file storage.</li>
       <li><strong>Google</strong> and <strong>Apple</strong> provide sign-in.</li>
       <li><strong>Expo</strong> and <strong>Google Firebase Cloud Messaging</strong> deliver push notifications.</li>
+      <li><strong>GIPHY</strong> provides GIF search. When you search for a GIF, your search words and your device&rsquo;s IP address are sent to GIPHY, and the GIFs are loaded from GIPHY&rsquo;s servers, under <a href="https://giphy.com/privacy">GIPHY&rsquo;s privacy policy</a>. Your account details are not sent.</li>
     </ul>
     <p>These providers process data on my behalf under their own privacy terms.</p>
 

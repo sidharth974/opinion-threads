@@ -52,7 +52,7 @@
 <section id="screens"><div class="wrap showcase">
   <div class="eyebrow reveal">Inside the app</div>
   <h2 class="reveal">A closer look</h2>
-  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more, including the avatar picker and the in-app tour.</p>
+  <p class="sub reveal">The app's main screens, redrawn for the web. Try a colour theme and watch every screen change. Swipe sideways for more, including the avatar picker, explore, GIF replies and the in-app tour.</p>
   <div class="themebar reveal" role="group" aria-label="Try a colour theme">
     <span>Try a theme</span>
     <button style="--c:#D1FE17" data-acc="#D1FE17" data-on="#0b0c10" aria-pressed="true" aria-label="Neon"></button>
@@ -121,7 +121,36 @@
       <div class="dim"></div>
       <div class="tip"><div class="th"><span class="n">1</span><b>Your streak</b></div><p>Vote or comment every day to keep the flame going.</p><div class="pg"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="bt"><span class="sk">Skip tour</span><span class="go">Next</span></div></div>
     </div></div><h3>A guided tour</h3><p>Points at the real buttons, step by step.</p></div>
+
+    <div class="item reveal" style="--d:.4s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Explore</b></div>
+      <div class="seg"><span class="on">Ideas</span><span>Results</span><span>Leaders</span></div>
+      <div class="idea"><div class="vt on">{{icon:arrow-big-up}}<b>24</b></div><div><b>Should schools ban phones?</b><small>Yes &middot; No &middot; Only in class</small></div></div>
+      <div class="idea"><div class="vt">{{icon:arrow-big-up}}<b>17</b></div><div><b>Is IPL good for Indian cricket?</b><small>Yes &middot; No</small></div></div>
+      <div class="idea"><div class="vt">{{icon:arrow-big-up}}<b>9</b></div><div><b>Work from home or office?</b><small>Home &middot; Office &middot; Hybrid</small></div></div>
+      <div class="tb"><div>{{icon:house}}Feed</div><div class="on">{{icon:compass}}Explore</div><div>{{icon:user}}Profile</div></div>
+    </div></div><h3>Suggest a prompt</h3><p>Members vote the best ideas up.</p></div>
+
     <div class="item reveal" style="--d:.48s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b style="font-size:13px">Thread</b><span class="ic">{{icon:bookmark}}{{icon:share-2}}</span></div>
+      <div style="font-size:12px;font-weight:600;line-height:1.3">Which side wins the great chai vs coffee debate?</div>
+      <div class="pred"><b>{{icon:target}}Predict the winner</b><div class="opts"><span class="o on">Chai</span><span class="o">Coffee</span></div></div>
+      <div><div class="mini-bar me"><i style="--w:68%;background:var(--acc)"></i><span>Chai</span><span>68%</span></div><div class="mini-bar"><i style="--w:32%;background:#7C8CFF"></i><span>Coffee</span><span>32%</span></div></div>
+      <div class="cm"><img class="av" src="avatars/otter.svg" alt="" width="20" height="20" loading="lazy"><div><b>Brave Otter 1093 <span class="stance fill-acc">Chai</span></b><div class="gif"><span>GIF</span></div><span class="rx on">🧠 8</span><span class="rx">😂 5</span></div></div>
+      <div class="inp"><div class="s" style="background:#191C26;color:var(--acc)">{{icon:plus}}</div><div class="s gifb">GIF</div><div class="f">Add to the discussion…</div><div class="s">{{icon:send}}</div></div>
+    </div></div><h3>Predict, react, GIF</h3><p>Guess the winner, change minds, reply with a meme.</p></div>
+
+    <div class="item reveal" style="--d:.56s"><div class="ph" aria-hidden="true"><div class="scr">
+      <div class="t"><b>Profile</b></div>
+      <div class="sc"><div class="lvl"><div class="n">4</div><div><b>Contender</b><div class="xp"><i style="width:62%"></i></div><small>221 / 360 XP</small></div></div>
+        <div class="row"><div class="st"><b>48</b><span>Votes</span></div><div class="st"><b>21</b><span>Comments</span></div><div class="st"><b>6</b><span>Minds</span></div></div>
+        <div class="bdg"><span>🗳️</span><span>💬</span><span>⭐</span><span>🧠</span><span>🔥</span><span class="lk">🔒</span><span class="lk">🔒</span><span class="lk">🔒</span></div></div>
+      <div class="sc"><div class="t" style="font-size:11px"><span style="display:flex;gap:5px;align-items:center;font-weight:600">{{icon:trophy}} Weekly board</span><span style="color:#8A8FA3;font-size:9.5px">opt-in</span></div>
+        <div class="lb"><span>1</span><img src="avatars/p-critter.svg" alt="" width="18" height="18"><b>Calm Owl 2207</b><em>86</em></div>
+        <div class="lb me"><span>2</span><img src="avatars/falcon.svg" alt="" width="18" height="18"><b>You</b><em>74</em></div></div>
+      <div class="tb"><div>{{icon:house}}Feed</div><div>{{icon:compass}}Explore</div><div class="on">{{icon:user}}Profile</div></div>
+    </div></div><h3>Levels and badges</h3><p>XP, badges and an opt-in leaderboard.</p></div>
+    <div class="item reveal" style="--d:.64s"><div class="ph" aria-hidden="true"><div class="scr">
       <div class="t"><b>Notifications</b></div>
       <div class="nt new"><div class="b acc">{{icon:flame}}</div><div><b>Keep your 6-day streak alive</b><small>Vote or comment today before it resets.</small></div></div>
       <div class="nt new"><div class="b acc">{{icon:message-circle}}</div><div><b>New reply</b><small>Brave Otter replied to your comment.</small></div></div>
@@ -138,7 +167,7 @@
   <p class="sub">Everything you need to take a side, defend it, and see what everyone else thinks.</p>
   <div class="grid">
     <div class="card reveal"><div class="ico a">{{icon:check-check}}</div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
-    <div class="card reveal" style="--d:0.08s"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like and react with ten animated emoji. Your comment is tagged with the side you voted for.</p></div>
+    <div class="card reveal" style="--d:0.08s"><div class="ico b">{{icon:message-circle}}</div><h3>Threaded chat</h3><p>Reply, like, react with eleven animated emoji or answer with a meme GIF. Your comment is tagged with the side you voted for.</p></div>
     <div class="card reveal" style="--d:0.16s"><div class="ico f">{{icon:eye-off}}</div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
     <div class="card reveal" style="--d:0.24s"><div class="ico c">{{icon:flame}}</div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
     <div class="card reveal" style="--d:0.00s"><div class="ico a">{{icon:sparkles}}</div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
@@ -147,6 +176,7 @@
     <div class="card reveal" style="--d:0.00s"><div class="ico c">{{icon:smile}}</div><h3>Sixteen avatar styles</h3><p>Portraits, sketches, robots, pixel art and more, powered by DiceBear. Shuffle for a fresh one or pick a background colour.</p></div>
     <div class="card reveal" style="--d:0.08s"><div class="ico d">{{icon:compass}}</div><h3>Guided app tour</h3><p>A friendly walkthrough points at each button as you go, with Next, Back and Skip. Replay it any time from Profile.</p></div>
     <div class="card reveal" style="--d:0.24s"><div class="ico b">{{icon:bell}}</div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
+    <div class="card reveal" style="--d:0.24s"><div class="ico e">{{icon:image-play}}</div><h3>Meme GIF replies</h3><p>Search Indian reaction GIFs, Bollywood moments and desi memes and drop one into the thread. Safe-search is on.</p></div>
     <div class="card reveal" style="--d:0.16s"><div class="ico a">{{icon:lightbulb}}</div><h3>Suggest a prompt</h3><p>Got a question worth debating? Post it, let members vote it up, and the best ideas become real prompts.</p></div>
     <div class="card reveal" style="--d:0.24s"><div class="ico b">{{icon:brain}}</div><h3>Changed my mind</h3><p>Tap the brain on a comment that swayed you. Persuasive writers earn badges, not just likes.</p></div>
     <div class="card reveal" style="--d:0.00s"><div class="ico c">{{icon:target}}</div><h3>Predict the winner</h3><p>Guess which side will win before you vote, then see how good your instincts are.</p></div>

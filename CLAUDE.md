@@ -91,3 +91,4 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - Tenor's API was shut down on 2026-06-30, so GIFs use **GIPHY** (`lib/api/gifs.ts`, `components/gif-picker.tsx`, starts on Indian-reaction searches; "Powered by GIPHY" is required).
 - The picker only appears when `app_config.gif_api_key` is set: `update public.app_config set value = to_jsonb('KEY'::text) where key = 'gif_api_key';` (client keys are public by design; get one at developers.giphy.com and apply for production access).
 - `threads.gif_url/gif_width/gif_height` (URL must match `media*.giphy.com`, enforced by CHECK + `post_thread_gif`); a comment can be GIF-only. We store the 200px-wide rendition to keep mobile data low.
+- **Site (member features + GIF):** Explore, predict+GIF thread and level/badges phone mock-ups in `docs/src/index.html`, new feature cards, and privacy updates (suggestions, bookmarks, predictions, leaderboard opt-in, GIPHY as a processor).
