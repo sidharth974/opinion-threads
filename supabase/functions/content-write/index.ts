@@ -13,18 +13,27 @@ async function ask(userText: string): Promise<string> {
   const signal = AbortSignal.timeout(30_000);
 
   if (provider === 'gemini') {
-    const model = Deno.env.get('AI_MODEL') ?? 'gemini-2.5-flash';
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      signal,
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts: [{ text: userText }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 500, responseMimeType: 'application/json' },
-      }),
-    });
-    if (!res.ok) throw new Error(`ai_http_${res.status}`);
+    const primary = Deno.env.get('AI_MODEL') ?? 'gemini-flash-latest';
+    const fallback = Deno.env.get('AI_FALLBACK_MODEL') ?? 'gemini-flash-lite-latest';
+    // Google returns 429/503 under load: retry once, then fall back to a lighter model.
+    let res!: Response;
+    let model = primary;
+    for (const [m, wait] of [[primary, 0], [primary, 2500], [fallback, 0]] as const) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      model = m;
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(30_000),
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: [{ role: 'user', parts: [{ text: userText }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 500, responseMimeType: 'application/json' },
+        }),
+      });
+      if (res.ok || (res.status !== 429 && res.status !== 503)) break;
+    }
+    if (!res.ok) throw new Error(`ai_http_${res.status} ${model} ${(await res.text()).slice(0, 160).replace(/\s+/g, ' ')}`);
     const j = await res.json();
     return String(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '');
   }
