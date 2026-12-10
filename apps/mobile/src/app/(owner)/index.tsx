@@ -27,9 +27,10 @@ import { useTheme } from '@/theme/theme-provider';
 import { withAlpha } from '@/theme/tokens';
 import type { OwnerPrompt } from '@/types/db';
 
-function Kpi({ value, label }: { value: number | undefined; label: string }) {
+function Kpi({ value, label, kind }: { value: number | undefined; label: string; kind: string }) {
+  const router = useRouter();
   return (
-    <Card style={{ flexBasis: '47.5%', flexGrow: 1, padding: 12 }}>
+    <Card onPress={() => router.push({ pathname: '/stat-list', params: { kind } })} style={{ flexBasis: '47.5%', flexGrow: 1, padding: 12 }}>
       <Text size={24} weight="semibold">
         {value === undefined ? '–' : compactNumber(value)}
       </Text>
@@ -132,10 +133,10 @@ export default function DashboardScreen() {
       <Body refreshing={refreshing} onRefresh={refresh}>
         {stats.error && !s ? <ErrorState message={errorMessage(stats.error)} onRetry={() => void stats.refetch()} /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          <Kpi value={s?.votes_today} label="Votes today" />
-          <Kpi value={s?.active_users_today} label="Active users" />
-          <Kpi value={s?.comments_today} label="Comments" />
-          <Kpi value={s?.scheduled_count} label="Scheduled" />
+          <Kpi value={s?.votes_today} label="Votes today" kind="votes_today" />
+          <Kpi value={s?.active_users_today} label="Active users" kind="active_today" />
+          <Kpi value={s?.comments_today} label="Comments" kind="comments_today" />
+          <Kpi value={s?.scheduled_count} label="Scheduled" kind="scheduled" />
         </View>
 
         <Card>

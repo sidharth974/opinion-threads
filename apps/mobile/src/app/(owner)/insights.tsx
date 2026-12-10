@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Sparkles } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -46,6 +47,7 @@ function ShiftChart({ series, count, height = 70 }: { series: { shares: number[]
 }
 
 export default function InsightsScreen() {
+  const router = useRouter();
   const { colors } = useTheme();
   const prompts = useInsightsPrompts();
   const [picked, setPromptId] = useState<string | null>(null);
@@ -83,11 +85,11 @@ export default function InsightsScreen() {
         <Body gap={10} refreshing={refreshing} onRefresh={refresh}>
           {insights.error ? <ErrorState message={errorMessage(insights.error)} onRetry={() => void insights.refetch()} /> : null}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Card style={{ flex: 1, padding: 12 }}>
+            <Card onPress={() => router.push({ pathname: '/stat-list', params: { kind: 'votes_prompt', promptId: promptId ?? '' } })} style={{ flex: 1, padding: 12 }}>
               <Text size={24} weight="semibold">{data ? compactNumber(data.total_votes) : '–'}</Text>
               <Text size={11} color="muted">Votes</Text>
             </Card>
-            <Card style={{ flex: 1, padding: 12 }}>
+            <Card onPress={() => router.push({ pathname: '/stat-list', params: { kind: 'active_prompt', promptId: promptId ?? '' } })} style={{ flex: 1, padding: 12 }}>
               <Text size={24} weight="semibold">{data ? compactNumber(data.active_users) : '–'}</Text>
               <Text size={11} color="muted">Active users</Text>
             </Card>

@@ -310,3 +310,36 @@ export function useResolveReport() {
     onSuccess: () => invalidateModeration(qc),
   });
 }
+
+export type StatKind = 'votes_today' | 'comments_today' | 'active_today' | 'votes_prompt' | 'active_prompt';
+export type StatRow = {
+  row_id: string;
+  user_id: string | null;
+  display_name: string;
+  anon_handle: string;
+  email: string;
+  avatar_emoji: string | null;
+  avatar_color: string | null;
+  is_anonymous: boolean;
+  prompt_id: string | null;
+  prompt_title: string | null;
+  label: string | null;
+  detail: string | null;
+  at: string | null;
+  cnt: number | null;
+};
+
+/** Owner-only drill-down list behind a stat tile (real identities). */
+export function useOwnerStatList(kind: StatKind | undefined, promptId?: string) {
+  return useQuery({
+    queryKey: ['owner', 'stat-list', kind, promptId ?? null],
+    enabled: !!kind,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_stat_list', { p_kind: kind, p_prompt_id: promptId ?? null, p_limit: 200, p_offset: 0 });
+      if (error) throw error;
+      return (data ?? []) as StatRow[];
+    },
+  });
+}
+
+export const useAllScheduledPrompts = () => useOwnerPrompts(['owner', 'scheduled-all'], 'scheduled', 'scheduled_at', true, 100);
