@@ -55,7 +55,9 @@ export default function ProfileScreen() {
       }
       update.mutate({ push_enabled: on });
     } catch (e) {
-      toast.show(errorMessage(e), 'error');
+      // Usually missing Android push credentials in this build; in-app notifications keep working.
+      if (__DEV__) console.warn('push registration failed', e);
+      toast.show("Push alerts aren't available in this build yet. You'll still see updates in the bell.", 'info');
     }
   };
 

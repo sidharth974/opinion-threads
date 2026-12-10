@@ -19,15 +19,19 @@ export function mediaRatio(item: Pick<MediaItem, 'width' | 'height'>): number {
 }
 
 export function MediaView({ item, cover }: { item: MediaItem; cover?: boolean }) {
-  const aspectRatio = mediaRatio(item);
+  const [measured, setMeasured] = useState<number | null>(null);
+  const aspectRatio = item.width && item.height ? mediaRatio(item) : measured ?? mediaRatio(item);
+  const onLoad = (e: { source: { width: number; height: number } }) => {
+    if (!item.width || !item.height) setMeasured(mediaRatio({ width: e.source.width, height: e.source.height }));
+  };
   const { colors } = useTheme();
   const url = useMediaUrl(item.bucket, item.path);
   const thumb = useMediaUrl(item.bucket, item.thumb_path);
   const [playing, setPlaying] = useState(false);
 
   const frame: ViewStyle = cover
-    ? { aspectRatio, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: colors.surface2 }
-    : { aspectRatio, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2 };
+    ? { aspectRatio, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: url ? 'transparent' : colors.surface2 }
+    : { aspectRatio, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', backgroundColor: url ? 'transparent' : colors.surface2 };
 
   if (item.kind === 'file') {
     const ext = (item.name?.split('.').pop() ?? 'file').toUpperCase().slice(0, 5);
@@ -72,7 +76,7 @@ export function MediaView({ item, cover }: { item: MediaItem; cover?: boolean })
     return (
       <View style={frame}>
         {url ? (
-          <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="contain" transition={150} accessibilityLabel="Attached image" />
+          <Image source={{ uri: url }} style={{ flex: 1 }} contentFit="contain" transition={150} onLoad={onLoad} accessibilityLabel="Attached image" />
         ) : null}
       </View>
     );
