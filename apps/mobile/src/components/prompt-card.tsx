@@ -52,9 +52,15 @@ function PromptCardBase({
     <Card onPress={() => onOpen(prompt.id)} accessibilityLabel={prompt.title}>
       {prompt.is_open && cover ? <MediaView item={cover} height={150} cover /> : null}
       {prompt.is_open ? (
-        <Tag live>● Live · {timeLabel(published)}</Tag>
+        <Tag live>
+          ● Live · {timeLabel(published)}
+          {prompt.is_guest ? ' · Guest host' : ''}
+        </Tag>
       ) : (
-        <Tag>{prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}</Tag>
+        <Tag>
+          {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
+          {prompt.is_guest ? ' · Guest host' : ''}
+        </Tag>
       )}
       <Text size={16} weight="semibold" lineHeight={21} style={{ marginTop: 6, marginBottom: 4 }}>
         {prompt.title}

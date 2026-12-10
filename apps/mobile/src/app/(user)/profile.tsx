@@ -1,4 +1,5 @@
-import { Bell, Dices } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { Bell, Dices, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Avatar, Button, Card, Note, Segmented, Switch } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
+import { ThemePicker } from '@/features/profile-form';
 import { useRegenerateHandle, useUpdateProfile } from '@/lib/api/profile';
 import { signOut, deleteAccount } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
@@ -13,11 +15,12 @@ import { shortHandle } from '@/lib/format';
 import { registerForPush, unregisterPush } from '@/lib/push';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme, type ThemePref } from '@/theme/theme-provider';
-import { withAlpha } from '@/theme/tokens';
+import { isAccentId, withAlpha, type AccentId } from '@/theme/tokens';
 
 export default function ProfileScreen() {
   const toast = useToast();
-  const { colors, setPref } = useTheme();
+  const router = useRouter();
+  const { colors, setPref, accent, setAccent } = useTheme();
   const { profile, isOwner } = useProfile();
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
@@ -33,6 +36,11 @@ export default function ProfileScreen() {
   const onTheme = (p: ThemePref) => {
     setPref(p);
     update.mutate({ theme_pref: p }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+  };
+
+  const onAccent = (a: AccentId) => {
+    setAccent(a);
+    update.mutate({ accent_theme: a }, { onError: (e) => toast.show(errorMessage(e), 'error') });
   };
 
   const onPush = async (on: boolean) => {
@@ -82,10 +90,16 @@ export default function ProfileScreen() {
       <AppBar title="Profile" />
       <Body>
         <View style={{ alignItems: 'center', gap: 8, paddingVertical: 6 }}>
-          <Avatar seed={profile.anon_handle} size={84} />
+          <Avatar seed={profile.anon_handle} size={84} emoji={profile.avatar_emoji} color={profile.avatar_color} />
           <Text size={18} weight="semibold">
             {label}
           </Text>
+          {profile.bio ? (
+            <Text size={12.5} color="muted" style={{ textAlign: 'center' }}>
+              {profile.bio}
+            </Text>
+          ) : null}
+          <Button label="Edit profile" icon={Pencil} compact style={{ paddingHorizontal: 18 }} onPress={() => router.push('/edit-profile')} />
           <Button
             label="New anonymous handle"
             icon={Dices}
@@ -112,7 +126,7 @@ export default function ProfileScreen() {
         <Card style={{ padding: 12 }}>
           <Tag style={{ marginBottom: 8 }}>Preview</Tag>
           <View style={{ flexDirection: 'row', gap: 9 }}>
-            <Avatar seed={profile.anon_handle} size={26} />
+            <Avatar seed={profile.anon_handle} size={26} emoji={showName ? profile.avatar_emoji : null} color={showName ? profile.avatar_color : null} />
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text size={12} weight="semibold">
@@ -144,6 +158,10 @@ export default function ProfileScreen() {
               { value: 'light', label: 'Light' },
             ]}
           />
+          <Text size={14} weight="semibold" style={{ marginTop: 16, marginBottom: 10 }}>
+            Colour theme
+          </Text>
+          <ThemePicker value={isAccentId(accent) ? (accent as AccentId) : 'neon'} onChange={onAccent} />
         </Card>
 
         <Card>

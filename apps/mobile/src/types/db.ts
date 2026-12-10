@@ -174,3 +174,25 @@ export type AppConfig = {
 
 export const REPORT_REASONS = ['spam', 'harassment', 'nsfw', 'violence', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export type NotificationKind =
+  | 'new_prompt'
+  | 'reply'
+  | 'reaction'
+  | 'upvote'
+  | 'spotlight_won'
+  | 'spotlight_reminder'
+  | 'spotlight_post'
+  | 'system';
+
+export type AppNotification = {
+  id: string;
+  kind: NotificationKind;
+  title: string;
+  body: string | null;
+  data: { prompt_id?: string; thread_id?: string; route?: string };
+  read_at: string | null;
+  created_at: string;
+};
+
+export type Spotlight = { id: string; status: 'active'; expires_at: string; score: number; streak: number };

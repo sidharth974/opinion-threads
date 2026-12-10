@@ -15,7 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ui/toast';
-import { queryClient } from '@/lib/query';
+import { keys, queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
 import { useAutoUpdate } from '@/lib/updates';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
@@ -47,10 +47,16 @@ function RootStack() {
     const open = (data: Record<string, unknown> | undefined) => {
       const id = data?.prompt_id;
       if (typeof id === 'string') router.push({ pathname: '/prompt/[id]', params: { id } });
+      else if (data?.route === 'spotlight') router.push('/spotlight');
     };
     const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));
+    // A push that arrives while the app is open refreshes the inbox and the bell badge.
+    const recv = Notifications.addNotificationReceivedListener(() => void queryClient.invalidateQueries({ queryKey: keys.notifications }));
     Notifications.getLastNotificationResponseAsync().then((r) => r && open(r.notification.request.content.data));
-    return () => sub.remove();
+    return () => {
+      sub.remove();
+      recv.remove();
+    };
   }, [router]);
 
   if (!ready) return null;
@@ -59,7 +65,8 @@ function RootStack() {
   const profileFailed = signedIn && !profile;
   const banned = signedIn && !!profile?.is_banned;
   const ownerMode = signedIn && !!profile && !banned && isOwner && !viewAsUser;
-  const userMode = signedIn && !!profile && !banned && !ownerMode;
+  const needsOnboarding = signedIn && !!profile && !banned && !isOwner && !profile.onboarded;
+  const userMode = signedIn && !!profile && !banned && !ownerMode && !needsOnboarding;
 
   return (
     <>
@@ -70,6 +77,9 @@ function RootStack() {
         </Stack.Protected>
         <Stack.Protected guard={profileFailed && !!error}>
           <Stack.Screen name="profile-error" />
+        </Stack.Protected>
+        <Stack.Protected guard={needsOnboarding}>
+          <Stack.Screen name="onboarding" />
         </Stack.Protected>
         <Stack.Protected guard={banned}>
           <Stack.Screen name="banned" />
@@ -83,6 +93,9 @@ function RootStack() {
         <Stack.Protected guard={userMode || ownerMode}>
           <Stack.Screen name="prompt/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="spotlight" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
         </Stack.Protected>
       </Stack>
     </>

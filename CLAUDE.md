@@ -41,7 +41,7 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 
 ## Key decisions
 - Anonymous handles by default (`Quiet Falcon 4821`); `thread_feed` hides author for non-owners; owner always gets `author_id`.
-- Exactly one owner (unique index); owner identity set by email + Google provider.
+- Exactly one owner (unique index); owner identity set by email + Google provider. Weekly **Spotlight** guests (`0014`, rules in `docs/PRODUCT.md`) can publish one prompt each but never get owner powers.
 - Scheduling modes: **Draft / Once / Repeat** — Repeat = `owner_create_prompts` with `p_times[]` (≤ 60), sharing a `series_id`.
 - Theme: `system` | `dark` | `light` (default `system`), stored in `profiles.theme_pref`.
 - Votes changeable (cooldown + cap); comment stance mirrors current vote; vote required to comment (configurable in `app_config`).
@@ -50,3 +50,13 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - Create Supabase project, configure providers, deploy functions (docs/DEPLOY.md); `eas init` for the push projectId.
 - First on-device pass (iOS + Android) and fix visual diffs vs the mockup; replace generated app icon/splash.
 - Deploy-time: no pgTAP/SQL tests exist (`supabase/tests` empty); no E2E tests.
+
+## Added after the MVP screens (all `0009`–`0014`, untested on device)
+- **Attachments:** `+` menu (photo/video/file); files are allow-listed + content-checked in `media-finalize`; limits in `app_config` (10 MB image, 50 MB video, 25 MB file) with a size popup (`lib/media.ts`, `lib/file-types.ts`).
+- **Profile & onboarding:** gender/age/bio/interests/avatar columns (private except avatar for non-anonymous authors), first-run `app/onboarding.tsx`, `app/edit-profile.tsx`, animated Noto-emoji avatars (`components/animated-emoji.tsx`, `lib/emoji.ts`).
+- **Reactions:** upvote = like, `thread_reactions` + `react_thread` (10 reactions incl. dislike), optimistic `useReact`.
+- **Notifications:** `notifications` table, `my_notifications` view, bell + `app/notifications.tsx`, personal pushes via `send-push`.
+- **Spotlight (guest owners):** `spotlights`, hourly `private.spotlight_tick()`, `spotlight_create_prompt`, `app/spotlight.tsx`, feed banner, "Guest host" tag.
+- **Themes:** Slack-style accent themes (`theme/tokens.ts` `accentThemes`), stored in `profiles.accent_theme`.
+- **Delivery:** `.github/workflows/mobile-update.yml` publishes OTA updates on push; native changes need a new build + `version` bump.
+- Not built: live streaming (needs a video provider), SQL/E2E tests.

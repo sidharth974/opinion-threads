@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { errorMessage } from '@/lib/errors';
+import { FILE_TYPES, fileMime } from '@/lib/file-types';
 import { formatBytes } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { AppConfig, MediaKind } from '@/types/db';
@@ -25,28 +26,6 @@ export type Attachment = {
 };
 
 type Limits = Pick<AppConfig, 'max_image_bytes' | 'max_video_bytes' | 'max_video_seconds' | 'max_file_bytes'>;
-
-/** Documents, archives and audio we accept (the server checks the real file contents too). */
-export const FILE_TYPES: Record<string, string> = {
-  pdf: 'application/pdf',
-  zip: 'application/zip',
-  doc: 'application/msword',
-  xls: 'application/vnd.ms-excel',
-  ppt: 'application/vnd.ms-powerpoint',
-  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  txt: 'text/plain',
-  csv: 'text/csv',
-  mp3: 'audio/mpeg',
-  m4a: 'audio/mp4',
-  wav: 'audio/wav',
-};
-
-export function fileMime(name: string): string | null {
-  const ext = name.split('.').pop()?.toLowerCase() ?? '';
-  return FILE_TYPES[ext] ?? null;
-}
 
 /** Popup shown when something is over the size limit. */
 export function showSizeLimit(what: string, name: string | undefined, size: number | undefined, max: number) {

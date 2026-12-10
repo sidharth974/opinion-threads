@@ -1,10 +1,13 @@
-import { avatarGradient, dayLabel, formatDuration, shortHandle } from '@/lib/format';
+import { avatarGradient, dayLabel, formatBytes, formatDuration, shortHandle, timeLeft } from '@/lib/format';
 import { buildShareSeries } from '@/lib/insights';
 import { buildPollOptions, percentages, slugify } from '@/lib/polls';
 import { seriesTimes } from '@/lib/schedule';
 import { buildThreadTree, flattenTree } from '@/lib/threads';
 import { errorMessage } from '@/lib/errors';
 import type { ThreadRow } from '@/types/db';
+import { emojiCodepoints, emojiForSeed, notoAnimatedUrl, reactionEmoji, REACTIONS } from '@/lib/emoji';
+import { fileMime } from '@/lib/file-types';
+import { withAccent, palettes } from '@/theme/tokens';
 
 const row = (id: string, parent: string | null, ts: string, up = 0, depth = 0): ThreadRow => ({
   id, prompt_id: 'p', parent_id: parent, depth, state: 'visible', is_hidden: false, content: id,
@@ -97,5 +100,50 @@ describe('format + errors', () => {
     expect(errorMessage({ message: 'invalid_transition: draft -> archived' })).toMatch(/not allowed/);
     expect(errorMessage(new Error('Network request failed'))).toMatch(/connection/i);
     expect(errorMessage(null)).toMatch(/something went wrong/i);
+  });
+});
+
+
+describe('emoji + avatars', () => {
+  it('builds Noto animated URLs from code points', () => {
+    expect(emojiCodepoints('🔥')).toBe('1f525');
+    expect(emojiCodepoints('❤️')).toBe('2764_fe0f');
+    expect(notoAnimatedUrl('👍')).toBe('https://fonts.gstatic.com/s/e/notoemoji/latest/1f44d/512.webp');
+  });
+  it('gives every handle a stable avatar', () => {
+    expect(emojiForSeed('Quiet Falcon 4821')).toBe(emojiForSeed('Quiet Falcon 4821'));
+  });
+  it('maps reaction ids to emoji', () => {
+    expect(REACTIONS).toHaveLength(10);
+    expect(reactionEmoji('dislike')).toBe('👎');
+  });
+});
+
+describe('attachments + formatting', () => {
+  it('accepts only allow-listed file types', () => {
+    expect(fileMime('Report.PDF')).toBe('application/pdf');
+    expect(fileMime('data.csv')).toBe('text/csv');
+    expect(fileMime('malware.exe')).toBeNull();
+    expect(fileMime('page.html')).toBeNull();
+  });
+  it('formats sizes', () => {
+    expect(formatBytes(512)).toBe('512 B');
+    expect(formatBytes(25 * 1024 * 1024)).toBe('25.0 MB');
+  });
+  it('formats Spotlight time left', () => {
+    const now = Date.parse('2026-01-01T00:00:00Z');
+    expect(timeLeft('2026-01-01T03:30:00Z', now)).toBe('3h 30m left');
+    expect(timeLeft('2026-01-03T05:00:00Z', now)).toBe('2d 5h left');
+    expect(timeLeft('2025-12-31T00:00:00Z', now)).toBe('expired');
+  });
+});
+
+describe('accent themes', () => {
+  it('keeps the default palette untouched and recolours others', () => {
+    expect(withAccent(palettes.dark, 'dark', 'neon')).toBe(palettes.dark);
+    const ocean = withAccent(palettes.dark, 'dark', 'ocean');
+    expect(ocean.accent).toBe('#4CC9F0');
+    expect(ocean.stance[0]).toBe('#4CC9F0');
+    expect(ocean.bg).toBe(palettes.dark.bg);
   });
 });

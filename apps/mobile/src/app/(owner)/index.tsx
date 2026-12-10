@@ -17,6 +17,7 @@ import {
   useScheduledPrompts,
 } from '@/lib/api/owner';
 import { compactNumber, dayTimeLabel } from '@/lib/format';
+import { NotificationBell } from '@/components/notification-bell';
 import { errorMessage } from '@/lib/errors';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
@@ -94,6 +95,8 @@ export default function DashboardScreen() {
         title="Dashboard"
         subtitle="Owner"
         right={
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <NotificationBell />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="View as User"
@@ -104,6 +107,7 @@ export default function DashboardScreen() {
               View as User
             </Text>
           </Pressable>
+          </View>
         }
       />
       <Body refreshing={refreshing} onRefresh={refresh}>

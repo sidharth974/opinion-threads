@@ -28,5 +28,8 @@ export const keys = {
   topComments: (id: string) => ['owner', 'top-comments', id] as const,
   users: (q: string) => ['owner', 'users', q] as const,
   reports: ['owner', 'reports'] as const,
+  notifications: ['notifications'] as const,
+  unread: ['notifications', 'unread'] as const,
+  spotlight: ['spotlight'] as const,
   mediaUrl: (bucket: string, path: string) => ['media-url', bucket, path] as const,
 };
