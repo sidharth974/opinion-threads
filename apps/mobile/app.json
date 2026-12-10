@@ -79,6 +79,14 @@
         "projectId": "57880cfb-b5e6-4bfb-a4ec-999aaf068f40"
       }
     },
-    "owner": "sidddddddddddddd"
+    "owner": "sidddddddddddddd",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/57880cfb-b5e6-4bfb-a4ec-999aaf068f40",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 3000
+    }
   }
 }

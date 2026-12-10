@@ -36,3 +36,10 @@ supabase functions deploy media-finalize media-cleanup send-push delete-account
 ## 4. Smoke test
 Sign in as owner → Compose a prompt with "Publish immediately" → sign in on a second account → vote, comment with an image,
 upvote, report → as owner open Users to hide/ban → Insights (Discussion brief shows the top comments per side).
+
+## 4. Automatic updates (commit → phone)
+- Pushing to `main` with changes under `apps/mobile/` runs `.github/workflows/mobile-update.yml`: typecheck, lint, tests, then `eas update --channel preview`. Installed builds download the update and reload into it the next time the app is brought to the foreground (`src/lib/updates.ts`).
+- One-time setup: create an Expo access token (expo.dev → Account settings → Access tokens) and add it to the repo as the `EXPO_TOKEN` secret (`gh secret set EXPO_TOKEN`).
+- Only the **`preview`** (and `production`) builds receive updates; the `development` build uses Metro instead. Build once with `npx eas-cli build --profile preview --platform android` and install that APK.
+- OTA updates carry JavaScript and assets only. Anything native (new native packages, `app.json` plugins/permissions, Expo SDK upgrade) needs a new build. Bump `version` in `app.json` when you do, since updates only apply to builds with the same `version` (`runtimeVersion` policy `appVersion`).
+- Public client values (`EXPO_PUBLIC_*`) are set in `eas.json` (builds) and the workflow (updates); `.env.local` is only for local dev.

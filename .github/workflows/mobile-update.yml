@@ -1,0 +1,41 @@
+name: Mobile OTA update
+
+# Every push to main that touches the mobile app is checked and published as an over-the-air
+# update. Installed builds (the `preview`/`production` profiles) pick it up when the app is next
+# opened. Changes to native code, plugins or the SDK need a new build instead: see docs/DEPLOY.md.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', '.github/workflows/mobile-update.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://hwkpcpuuousphqzsxjdg.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_juSRATurjLbP3VHwSo1CKA_g34D5bh1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: apps/mobile/.nvmrc
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx expo lint
+      - run: npm test
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Publish update
+        run: npx eas-cli update --channel preview --message "${{ github.sha }}" --non-interactive

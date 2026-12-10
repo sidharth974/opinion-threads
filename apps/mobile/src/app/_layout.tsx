@@ -17,6 +17,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/ui/toast';
 import { queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
+import { useAutoUpdate } from '@/lib/updates';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { ProfileProvider, useProfile } from '@/providers/profile-provider';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
@@ -89,6 +90,7 @@ function RootStack() {
 }
 
 export default function RootLayout() {
+  useAutoUpdate();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!fontsLoaded) return null;
   return (
