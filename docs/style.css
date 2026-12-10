@@ -296,6 +296,7 @@ html:not(.js) .mini-bar i{animation-play-state:running}
 
 /* Carousel auto-scroll: snapping is switched off while it drifts, and back on when you take over */
 .track.auto{scroll-snap-type:none}
-.autobtn{display:inline-flex;margin:0 0 6px auto;font:inherit;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 12px;cursor:pointer;transition:transform .3s var(--spring),color .2s}
-.autobtn:hover{color:var(--text);transform:scale(1.05)}.autobtn:active{transform:scale(.94)}
-.showcase{display:flex;flex-direction:column}.showcase .autobtn{align-self:flex-end}
+/* Full-bleed showcase: the track spans the whole viewport; the first phone lines up with the page content */
+.showcase .track{--edge:max(20px,calc((100vw - 1080px) / 2 + 20px));width:100vw;margin-left:calc(50% - 50vw);margin-right:0;padding:10px var(--edge) 30px;scroll-padding-inline:var(--edge);scrollbar-width:none}
+.showcase .track::-webkit-scrollbar{display:none}
+html,body{overflow-x:clip}
