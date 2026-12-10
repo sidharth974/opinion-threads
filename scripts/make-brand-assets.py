@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render the app icon, Android adaptive icon layers and splash from the Opinion Threads mark:
-a flat, hollow speech bubble with a tail leaning out from its bottom-left edge.
+a flat chat frame cut by a diagonal slash, with a tail at its bottom-left.
 Usage: python3 scripts/make-brand-assets.py   (needs Pillow). Keep the geometry in sync with
 apps/mobile/assets/brand/logo.svg and apps/mobile/src/components/logo.tsx."""
 from pathlib import Path
@@ -11,12 +11,13 @@ OUT = Path(__file__).resolve().parent.parent / "apps/mobile/assets/images"
 BG, LIME = (11, 12, 16, 255), (209, 254, 23)
 N, S = 1024, 4
 
-# Outer silhouette (bubble + tail) and the hollow inside; stroke = 56.
-OUTER = (170, 204, 854, 690)
-OUTER_R = 90
-TAIL = [(170, 630), (112, 822), (340, 690), (170, 690)]  # leans outward to the left
-INNER = (226, 260, 798, 634)
-INNER_R = 44
+# Mark (1024 grid, centred): rounded frame, a diagonal slash from the bottom-left of the frame up to its
+# top-right corner, and a tail hanging off the bottom-left. Holes are the two windows beside the slash.
+OUTER = (215, 216, 810, 678)
+OUTER_R = 72
+TAIL = [(215, 678), (345, 678), (215, 808)]
+HOLE_LEFT = [(288, 289), (585, 289), (413, 461), (413, 605), (288, 605)]
+HOLE_RIGHT = [(737, 289), (737, 605), (421, 605)]
 
 
 def mark_mask() -> Image.Image:
@@ -25,7 +26,8 @@ def mark_mask() -> Image.Image:
     k = lambda v: v * S
     d.rounded_rectangle([k(c) for c in OUTER], radius=k(OUTER_R), fill=255, corners=(True, True, True, False))
     d.polygon([(k(x), k(y)) for x, y in TAIL], fill=255)
-    d.rounded_rectangle([k(c) for c in INNER], radius=k(INNER_R), fill=0)
+    for hole in (HOLE_LEFT, HOLE_RIGHT):
+        d.polygon([(k(x), k(y)) for x, y in hole], fill=0)
     return big.resize((N, N), Image.LANCZOS)
 
 
@@ -47,9 +49,9 @@ def render(scale: float, bg, glow: bool, colour) -> Image.Image:
     return Image.alpha_composite(img, line)
 
 
-render(0.84, BG, False, LIME).convert("RGB").save(OUT / "icon.png")
-render(0.78, (0, 0, 0, 0), False, LIME).save(OUT / "android-icon-foreground.png")
-render(0.78, (0, 0, 0, 0), False, (255, 255, 255)).save(OUT / "android-icon-monochrome.png")
+render(1.0, BG, False, LIME).convert("RGB").save(OUT / "icon.png")
+render(1.05, (0, 0, 0, 0), False, LIME).save(OUT / "android-icon-foreground.png")
+render(1.05, (0, 0, 0, 0), False, (255, 255, 255)).save(OUT / "android-icon-monochrome.png")
 Image.new("RGB", (N, N), BG[:3]).save(OUT / "android-icon-background.png")
 render(1.0, (0, 0, 0, 0), False, LIME).save(OUT / "splash-icon.png")
 print("wrote", sorted(p.name for p in OUT.iterdir()))
