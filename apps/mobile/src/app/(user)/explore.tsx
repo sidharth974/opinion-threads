@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
-import { ArrowBigUp, Crown, Lightbulb, Plus, Trophy } from 'lucide-react-native';
+import { ArrowBigUp, Crown, Plus, Trophy } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { FadeRise } from '@/components/ui/motion';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
-import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Loading, Note, Segmented, Switch } from '@/components/ui/primitives';
+import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Loading, Segmented, Switch } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { useArchive, useLeaderboard, useSuggestions, useToggleSuggestionVote } from '@/lib/api/community';
@@ -15,7 +15,6 @@ import { relativeTime } from '@/lib/format';
 import { useProfile } from '@/providers/profile-provider';
 import { TourTarget } from '@/providers/tour-provider';
 import { useTheme } from '@/theme/theme-provider';
-import { withAlpha } from '@/theme/tokens';
 import type { FeedPrompt } from '@/types/db';
 
 type Tab = 'ideas' | 'results' | 'leaders';
@@ -24,7 +23,7 @@ export default function ExploreScreen() {
   const [tab, setTab] = useState<Tab>('ideas');
   return (
     <Screen>
-      <AppBar title="Explore" subtitle="Ideas, results and the weekly board" />
+      <AppBar title="Explore" subtitle="Ideas, results and leaders" />
       <View style={{ paddingHorizontal: 14, paddingBottom: 8 }}>
         <TourTarget id="explore-tabs">
         <Segmented
@@ -51,28 +50,28 @@ function Ideas() {
   const { colors } = useTheme();
   const q = useSuggestions();
   const vote = useToggleSuggestionVote();
-  const rows = q.data ?? [];
+  const all = q.data ?? [];
+  const open = all.filter((x) => x.status === 'pending');
+  const decided = all.filter((x) => x.status !== 'pending');
+  const rows = [...open, ...decided];
+  const firstDecided = open.length;
   return (
     <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: withAlpha(colors.accent, 0.25), alignItems: 'center', justifyContent: 'center' }}>
-          <Lightbulb size={20} strokeWidth={1.8} color={colors.accentInk} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text size={14} weight="semibold">
-            Got a question worth debating?
-          </Text>
-          <Note>Suggest a prompt. The community votes and the owner picks the best ones.</Note>
-        </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 2 }}>
+        <Text size={13} color="muted" style={{ flex: 1 }} lineHeight={18}>
+          Vote on what we debate next, or suggest your own.
+        </Text>
         <TourTarget id="suggest">
           <Button label="Suggest" icon={Plus} compact onPress={() => router.push('/suggest')} />
         </TourTarget>
-      </Card>
+      </View>
       {q.isLoading ? <Loading /> : null}
       {q.error ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
       {!q.isLoading && !q.error && rows.length === 0 ? <EmptyState title="No ideas yet" message="Be the first to suggest a prompt." /> : null}
       {rows.map((s, i) => (
-        <FadeRise key={s.id} index={i}>
+        <FadeRise key={s.id} index={Math.min(i, 8)}>
+          {i === 0 && open.length > 0 ? <Text size={11} weight="semibold" color="muted" style={{ marginBottom: 6, letterSpacing: 0.6 }}>OPEN FOR VOTES</Text> : null}
+          {i === firstDecided && decided.length > 0 ? <Text size={11} weight="semibold" color="muted" style={{ marginBottom: 6, marginTop: open.length ? 8 : 0, letterSpacing: 0.6 }}>DECIDED</Text> : null}
           <Card style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <Pressable
@@ -91,11 +90,11 @@ function Ideas() {
                   {s.title}
                 </Text>
                 {s.body ? (
-                  <Text size={12.5} color="muted" lineHeight={17}>
+                  <Text size={12.5} color="muted" lineHeight={17} numberOfLines={2}>
                     {s.body}
                   </Text>
                 ) : null}
-                <Text size={11.5} color="muted">
+                <Text size={11.5} color="muted" numberOfLines={1}>
                   {s.poll_options.map((o) => o.label).join('  ·  ')}
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
@@ -127,7 +126,6 @@ function Results() {
   };
   return (
     <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <Note>Closed prompts. Open one to see the final result and the best comment from each side.</Note>
       {q.isLoading ? <Loading /> : null}
       {q.error ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
       {!q.isLoading && !q.error && rows.length === 0 ? <EmptyState title="Nothing closed yet" message="Finished prompts will appear here with their results." /> : null}
@@ -164,21 +162,22 @@ function Leaders() {
   const on = !!profile?.show_on_leaderboard;
   return (
     <Body refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Trophy size={20} strokeWidth={1.8} color={colors.accentInk} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 }}>
+        <Trophy size={18} strokeWidth={1.8} color={colors.accentInk} />
         <View style={{ flex: 1 }}>
-          <Text size={14} weight="semibold">
+          <Text size={13.5} weight="semibold">
             Show me on the weekly board
           </Text>
-          <Note>Off by default. You appear with your handle (or your name if you show it), never your email.</Note>
+          <Text size={11} color="muted">
+            Off by default. Handle only, never your email.
+          </Text>
         </View>
         <Switch
           value={on}
           accessibilityLabel="Show me on the weekly leaderboard"
           onValueChange={(v) => update.mutate({ show_on_leaderboard: v }, { onSuccess: () => void q.refetch(), onError: (e) => toast.show(errorMessage(e), 'error') })}
         />
-      </Card>
-      <Note>Points over the last 7 days: votes 1, comments 3, replies 2, likes received 1 each.</Note>
+      </View>
       {q.isLoading ? <Loading /> : null}
       {q.error ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
       {rows.map((r, i) => (
@@ -206,6 +205,11 @@ function Leaders() {
         </FadeRise>
       ))}
       {!q.isLoading && !q.error && rows.length === 0 ? <EmptyState title="No one on the board yet" message="Vote and comment this week, then switch the toggle on." /> : null}
+      {rows.length > 0 ? (
+        <Text size={10.5} color="muted" style={{ textAlign: 'center', marginTop: 2 }}>
+          Last 7 days: vote 1 · comment 3 · reply 2 · like received 1
+        </Text>
+      ) : null}
     </Body>
   );
 }
