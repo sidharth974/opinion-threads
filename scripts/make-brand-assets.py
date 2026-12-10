@@ -50,8 +50,8 @@ def render(scale: float, bg, glow: bool, colour) -> Image.Image:
 
 
 render(1.0, BG, False, LIME).convert("RGB").save(OUT / "icon.png")
-render(1.05, (0, 0, 0, 0), False, LIME).save(OUT / "android-icon-foreground.png")
-render(1.05, (0, 0, 0, 0), False, (255, 255, 255)).save(OUT / "android-icon-monochrome.png")
+render(0.72, (0, 0, 0, 0), False, LIME).save(OUT / "android-icon-foreground.png")
+render(0.72, (0, 0, 0, 0), False, (255, 255, 255)).save(OUT / "android-icon-monochrome.png")
 Image.new("RGB", (N, N), BG[:3]).save(OUT / "android-icon-background.png")
 render(1.0, (0, 0, 0, 0), False, LIME).save(OUT / "splash-icon.png")
 print("wrote", sorted(p.name for p in OUT.iterdir()))

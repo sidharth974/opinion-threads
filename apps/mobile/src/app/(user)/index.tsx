@@ -89,7 +89,10 @@ export default function FeedScreen() {
           </View>
         }
         refreshing={feed.isRefetching && !feed.isFetchingNextPage}
-        onRefresh={() => void feed.refetch()}
+        onRefresh={() => {
+          void feed.refetch();
+          void categories.refetch();
+        }}
         onEndReachedThreshold={0.6}
         onEndReached={() => {
           if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();

@@ -35,7 +35,7 @@ export function useFeed(category: string | null) {
 export function useCategories() {
   return useQuery({
     queryKey: keys.categories,
-    staleTime: 60_000,
+    staleTime: 10_000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('feed_prompts')

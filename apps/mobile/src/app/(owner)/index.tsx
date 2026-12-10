@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Clock, Eye, FileText, MessageSquare, Pencil, Radio, Rocket, Trash2, Lock } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { showAlert } from '@/components/ui/dialog';
 
 import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Badge, Card, ErrorState, Loading } from '@/components/ui/primitives';
@@ -60,17 +61,17 @@ export default function DashboardScreen() {
   };
 
   const publishNow = (p: OwnerPrompt) =>
-    Alert.alert('Publish now?', `"${p.title}" will go live immediately and notify members.`, [
+    showAlert('Publish now?', `"${p.title}" will go live immediately and notify members.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Publish', onPress: () => transition.mutate({ id: p.id, status: 'published' }, { onSuccess: () => toast.show('Prompt published'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
     ]);
   const closeVoting = (p: OwnerPrompt) =>
-    Alert.alert('Close this prompt?', 'Voting stops and it moves to the archive. Members can still read the discussion.', [
+    showAlert('Close this prompt?', 'Voting stops and it moves to the archive. Members can still read the discussion.', [
       { text: 'Keep open', style: 'cancel' },
       { text: 'Close prompt', style: 'destructive', onPress: () => transition.mutate({ id: p.id, status: 'archived' }, { onSuccess: () => toast.show('Prompt closed'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
     ]);
   const remove = (p: OwnerPrompt) =>
-    Alert.alert(p.status === 'scheduled' ? 'Cancel this prompt?' : 'Delete this draft?', 'This cannot be undone.', [
+    showAlert(p.status === 'scheduled' ? 'Cancel this prompt?' : 'Delete this draft?', 'This cannot be undone.', [
       { text: 'Keep', style: 'cancel' },
       { text: p.status === 'scheduled' ? 'Cancel prompt' : 'Delete', style: 'destructive', onPress: () => del.mutate(p.id, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
     ]);

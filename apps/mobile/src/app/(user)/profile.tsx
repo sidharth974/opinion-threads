@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Bell, Dices, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { showAlert } from '@/components/ui/dialog';
 
 import { StreakCard } from '@/components/streak';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
@@ -67,7 +68,7 @@ export default function ProfileScreen() {
   };
 
   const onDelete = () =>
-    Alert.alert(
+    showAlert(
       'Delete your account?',
       'Your votes are removed and your comments are deleted. This cannot be undone.',
       [

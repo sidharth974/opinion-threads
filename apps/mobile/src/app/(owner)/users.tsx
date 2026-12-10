@@ -1,6 +1,7 @@
 import { Ban, Search } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import { showAlert } from '@/components/ui/dialog';
 
 import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Avatar, Badge, Button, Card, EmptyState, ErrorState, Loading } from '@/components/ui/primitives';
@@ -52,7 +53,7 @@ export default function UsersScreen() {
       ban.mutate({ userId: u.id, banned: false }, { onSuccess: () => toast.show(`${u.name} unbanned`), onError: fail });
       return;
     }
-    Alert.alert(`Ban ${u.name}?`, 'They will no longer be able to vote or comment.', [
+    showAlert(`Ban ${u.name}?`, 'They will no longer be able to vote or comment.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Ban user', style: 'destructive', onPress: () => ban.mutate({ userId: u.id, banned: true }, { onSuccess: () => toast.show(`${u.name} banned`), onError: fail }) },
     ]);

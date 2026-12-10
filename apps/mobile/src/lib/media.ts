@@ -1,9 +1,10 @@
+import { showAlert } from '@/components/ui/dialog';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+
 
 import { errorMessage } from '@/lib/errors';
 import { FILE_TYPES, fileMime } from '@/lib/file-types';
@@ -29,7 +30,7 @@ type Limits = Pick<AppConfig, 'max_image_bytes' | 'max_video_bytes' | 'max_video
 
 /** Popup shown when something is over the size limit. */
 export function showSizeLimit(what: string, name: string | undefined, size: number | undefined, max: number) {
-  Alert.alert(
+  showAlert(
     `${what} is too large`,
     `${name ? `“${name}”` : 'This file'}${size ? ` is ${formatBytes(size)}` : ''}. The limit is ${formatBytes(max)}. Choose a smaller file or compress it first.`,
     [{ text: 'OK' }],
@@ -203,7 +204,7 @@ export function useAttachments(context: 'thread' | 'prompt', limits: Limits) {
         if (doc.canceled || !doc.assets[0]) return null;
         const f = doc.assets[0];
         if (!fileMime(f.name)) {
-          Alert.alert(
+          showAlert(
             'File type not supported',
             `“${f.name}” can’t be attached. Supported: PDF, Word, Excel, PowerPoint, text, CSV, ZIP and audio (MP3, M4A, WAV).`,
             [{ text: 'OK' }],

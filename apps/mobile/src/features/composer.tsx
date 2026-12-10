@@ -11,7 +11,7 @@ import { Sheet, SheetAction } from '@/components/ui/sheet';
 import { Tag, Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { useAppConfig } from '@/lib/api/profile';
-import { useCreatePrompts, useOwnerPrompt, useUpdatePrompt } from '@/lib/api/owner';
+import { useCreatePrompts, useOwnerPrompt, usePromptTransition, useUpdatePrompt } from '@/lib/api/owner';
 import { errorMessage } from '@/lib/errors';
 import { startsLabel } from '@/lib/format';
 import { useAttachments } from '@/lib/media';
@@ -130,6 +130,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
 
   const create = useCreatePrompts();
   const update = useUpdatePrompt();
+  const transition = usePromptTransition();
   const att = useAttachments('prompt', config);
 
   const [title, setTitle] = useState(loaded?.title ?? '');
@@ -169,18 +170,18 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
     }
   };
 
-  const validate = (): string | null => {
+  const validate = (publishing = false): string | null => {
     if (!title.trim()) return 'Add a title.';
     if (labels.length < 2) return 'Add at least two poll options.';
     if (att.uploading) return 'Wait for uploads to finish.';
     if (att.hasError) return 'Remove the attachments that failed.';
-    const futureNeeded = !editing ? mode !== 'draft' && !(mode === 'once' && publishNow) : loaded?.status === 'scheduled';
+    const futureNeeded = publishing ? false : !editing ? mode !== 'draft' && !(mode === 'once' && publishNow) : loaded?.status === 'scheduled';
     if (futureNeeded && start.getTime() < Date.now() + 30_000) return 'Pick a start time in the future.';
     return null;
   };
 
-  const submit = () => {
-    const problem = validate();
+  const submit = (publish = false) => {
+    const problem = validate(publish);
     if (problem) return toast.show(problem, 'error');
     const options = buildPollOptions(labels);
 
@@ -197,6 +198,19 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
         },
         {
           onSuccess: () => {
+            if (publish) {
+              transition.mutate(
+                { id: loaded.id, status: 'published' },
+                {
+                  onSuccess: () => {
+                    toast.show('Prompt published');
+                    router.back();
+                  },
+                  onError: (e) => toast.show(errorMessage(e), 'error'),
+                },
+              );
+              return;
+            }
             toast.show('Changes saved');
             router.back();
           },
@@ -206,7 +220,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
       return;
     }
 
-    const status = mode === 'draft' ? 'draft' : mode === 'once' && publishNow ? 'published' : 'scheduled';
+    const status = publish ? 'published' : mode === 'draft' ? 'draft' : mode === 'once' && publishNow ? 'published' : 'scheduled';
     create.mutate(
       {
         title: title.trim(),
@@ -215,7 +229,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
         options,
         status,
         times: status === 'scheduled' ? times : null,
-        closesAfterHours: mode === 'draft' ? null : closeHours,
+        closesAfterHours: mode === 'draft' && !publish ? null : closeHours,
         mediaIds: att.mediaIds,
       },
       {
@@ -239,7 +253,8 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
     );
   };
 
-  const busy = create.isPending || update.isPending;
+  const busy = create.isPending || update.isPending || transition.isPending;
+  const canPublish = !locked && (editing || mode !== 'repeat');
   const cta = editing
     ? 'Save changes'
     : mode === 'draft'
@@ -375,7 +390,10 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
           </Note>
         ) : null}
 
-        <Button label={cta} loading={busy} onPress={submit} />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Button label={cta} loading={busy} onPress={() => submit(false)} variant={canPublish ? 'outline' : 'primary'} style={{ flex: 1 }} />
+          {canPublish ? <Button label="Publish now" loading={busy} onPress={() => submit(true)} style={{ flex: 1 }} /> : null}
+        </View>
       </Body>
 
       <Sheet visible={sheet === 'media'} onClose={() => setSheet(null)} title="Add media">

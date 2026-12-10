@@ -166,6 +166,7 @@ function invalidatePrompts(qc: ReturnType<typeof useQueryClient>) {
   void qc.invalidateQueries({ queryKey: keys.ownerPrompts });
   void qc.invalidateQueries({ queryKey: keys.stats });
   void qc.invalidateQueries({ queryKey: keys.feedAll });
+  void qc.invalidateQueries({ queryKey: keys.categories });
   void qc.invalidateQueries({ queryKey: keys.insightsPrompts });
 }
 

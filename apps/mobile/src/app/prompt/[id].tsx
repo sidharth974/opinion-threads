@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
+import { showAlert } from '@/components/ui/dialog';
 
 import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Comment } from '@/components/comment';
@@ -138,7 +139,7 @@ export default function ThreadScreen() {
           ? config.max_videos_per_comment - att.videoCount
           : config.max_files_per_comment - att.fileCount;
     if (remaining <= 0) {
-      Alert.alert(
+      showAlert(
         'Attachment limit reached',
         mode === 'image'
           ? `A comment can have up to ${config.max_images_per_comment} images.`
@@ -158,14 +159,14 @@ export default function ThreadScreen() {
   };
 
   const confirmDelete = (n: ThreadNode) =>
-    Alert.alert('Delete comment?', 'This cannot be undone.', [
+    showAlert('Delete comment?', 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => del.mutate(n.id, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
     ]);
 
   const confirmBan = (n: ThreadNode) => {
     if (!n.author_id) return;
-    Alert.alert('Ban this user?', `${names?.[n.author_id] ?? 'This user'} will no longer be able to vote or comment.`, [
+    showAlert('Ban this user?', `${names?.[n.author_id] ?? 'This user'} will no longer be able to vote or comment.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Ban user',
@@ -430,7 +431,7 @@ export default function ThreadScreen() {
             icon={Archive}
             onPress={() => {
               setPromptMenu(false);
-              Alert.alert('Archive this prompt?', 'Voting and new comments will stop.', [
+              showAlert('Archive this prompt?', 'Voting and new comments will stop.', [
                 { text: 'Cancel', style: 'cancel' },
                 { text: 'Archive', onPress: () => archive.mutate(promptId, { onError: (e) => toast.show(errorMessage(e), 'error') }) },
               ]);

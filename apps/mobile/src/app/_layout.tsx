@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppDialogHost } from '@/components/ui/dialog';
 import { ToastProvider } from '@/components/ui/toast';
 import { keys, queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
@@ -120,6 +121,7 @@ export default function RootLayout() {
               <ProfileProvider>
                 <ToastProvider>
                   <RootStack />
+                  <AppDialogHost />
                 </ToastProvider>
               </ProfileProvider>
             </AuthProvider>
