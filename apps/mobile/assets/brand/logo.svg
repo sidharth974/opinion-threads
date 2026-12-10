@@ -3,12 +3,10 @@
   <rect width="1024" height="1024" fill="#0B0C10"/>
   <defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="38"/></filter></defs>
   <g fill="#D1FE17" opacity=".38" filter="url(#glow)">
-    <rect x="180" y="200" width="664" height="500" rx="140"/>
-    <path d="M250 640 L196 826 L420 690 Z"/>
+    <path d="M320 200 H704 A140 140 0 0 1 844 340 V560 A140 140 0 0 1 704 700 H430 L200 830 L180 700 V340 A140 140 0 0 1 320 200 Z"/>
   </g>
   <g fill="#D1FE17">
-    <rect x="180" y="200" width="664" height="500" rx="140"/>
-    <path d="M250 640 L196 826 L420 690 Z"/>
+    <path d="M320 200 H704 A140 140 0 0 1 844 340 V560 A140 140 0 0 1 704 700 H430 L200 830 L180 700 V340 A140 140 0 0 1 320 200 Z"/>
   </g>
   <g stroke="#0B0C10" stroke-width="58" stroke-linecap="round" fill="none">
     <path d="M512 610 V500 M512 500 L390 392 M512 500 L634 392"/>

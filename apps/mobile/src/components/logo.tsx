@@ -1,4 +1,4 @@
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
@@ -10,8 +10,10 @@ export function Logo({ size = 58 }: { size?: number }) {
   const { colors } = useTheme();
   return (
     <Svg width={size} height={size} viewBox="150 170 724 700" accessibilityRole="image" accessibilityLabel="Opinion Threads">
-      <Rect x={180} y={200} width={664} height={500} rx={140} fill={colors.accent} />
-      <Path d="M250 640 L196 826 L420 690 Z" fill={colors.accent} />
+      <Path
+        d="M320 200 H704 A140 140 0 0 1 844 340 V560 A140 140 0 0 1 704 700 H430 L200 830 L180 700 V340 A140 140 0 0 1 320 200 Z"
+        fill={colors.accent}
+      />
       <Path
         d="M512 610 V500 M512 500 L390 392 M512 500 L634 392"
         stroke={colors.onAccent}

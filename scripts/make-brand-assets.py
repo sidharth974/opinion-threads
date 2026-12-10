@@ -17,8 +17,9 @@ def mark_mask(scale: float) -> Image.Image:
     solid = Image.new("L", (size, size), 0)
     d = ImageDraw.Draw(solid)
     k = lambda v: v * S
-    d.rounded_rectangle([k(180), k(200), k(844), k(700)], radius=k(140), fill=255)
-    d.polygon([(k(250), k(640)), (k(196), k(826)), (k(420), k(690))], fill=255)
+    # Square bottom-left corner + a tail that starts on the left edge: one continuous silhouette, no notch.
+    d.rounded_rectangle([k(180), k(200), k(844), k(700)], radius=k(140), fill=255, corners=(True, True, True, False))
+    d.polygon([(k(180), k(560)), (k(180), k(700)), (k(200), k(830)), (k(430), k(700))], fill=255)
     cut = Image.new("L", (size, size), 0)
     c = ImageDraw.Draw(cut)
     w = k(58)
