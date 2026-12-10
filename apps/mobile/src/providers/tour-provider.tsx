@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
-import { createContext, type ElementRef, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { usePathname, useRouter } from 'expo-router';
+import Svg, { Defs, Mask, Rect as SvgRect } from 'react-native-svg';
+import { createContext, type ElementRef, useCallback, useEffect, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
@@ -9,6 +10,7 @@ import { getTourScroller } from '@/lib/tour-scroll';
 import { useAuth } from '@/providers/auth-provider';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
+import { withAlpha } from '@/theme/tokens';
 
 export type TourNode = ElementRef<typeof View>;
 type Screen = 'feed' | 'profile' | 'thread' | 'owner';
@@ -70,6 +72,11 @@ const measure = (n: TourNode) => new Promise<Rect>((res) => n.measureInWindow((x
 
 export function TourProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const path = useRef(pathname);
+  useEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
   const { session } = useAuth();
   const { isOwner, viewAsUser } = useProfile();
   const uid = session?.user.id ?? null;
@@ -89,6 +96,13 @@ export function TourProvider({ children }: { children: ReactNode }) {
     if (node) targets.current.set(id, node);
     else targets.current.delete(id);
   }, []);
+
+  const detect = useCallback((): Screen => {
+    const p = path.current;
+    if (p.startsWith('/prompt')) return 'thread';
+    if (isOwner && !viewAsUser) return 'owner';
+    return p.includes('profile') ? 'profile' : 'feed';
+  }, [isOwner, viewAsUser]);
 
   const goScreen = useCallback(
     async (to: Screen) => {
@@ -192,10 +206,10 @@ export function TourProvider({ children }: { children: ReactNode }) {
   );
 
   const start = useCallback(() => {
-    screen.current = steps[0].screen === 'owner' ? 'owner' : screen.current;
+    screen.current = detect();
     setActive(true);
     void show(0, 1);
-  }, [show, steps]);
+  }, [show, detect]);
 
   const offer = useCallback(
     (firstPromptId?: string | null) => {
@@ -205,12 +219,12 @@ export function TourProvider({ children }: { children: ReactNode }) {
       void AsyncStorage.getItem(`ot.tour_done.${uid}`).then(async (done) => {
         if (done) return;
         await sleep(1400);
-        screen.current = isOwner && !viewAsUser ? 'owner' : 'feed';
+        screen.current = detect();
         setActive(true);
         void show(0, 1);
       });
     },
-    [uid, active, show, isOwner, viewAsUser],
+    [uid, active, show, detect],
   );
 
   const value = useMemo<Ctx>(() => ({ active, register, offer, start }), [active, register, offer, start]);
@@ -238,65 +252,98 @@ function Overlay({ rect, step, index, total, onNext, onBack, onSkip }: { rect: R
   const { colors } = useTheme();
   const { width: W, height: H } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [cardH, setCardH] = useState(190);
-  const pad = 6;
-  const hx = Math.max(0, rect.x - pad);
+  const [cardH, setCardH] = useState(200);
+  const [pulse] = useState(() => new Animated.Value(0));
+  const [pop] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1400, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  useEffect(() => {
+    pop.setValue(0);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: true, friction: 7, tension: 90 }).start();
+  }, [index, pop]);
+
+  const pad = 8;
+  const hx = Math.max(4, rect.x - pad);
   const hy = Math.max(0, rect.y - pad);
-  const hw = Math.min(W - hx, rect.w + pad * 2);
+  const hw = Math.min(W - hx - 4, rect.w + pad * 2);
   const hh = rect.h + pad * 2;
-  const below = hy + hh + 14 + cardH < H - insets.bottom - 12;
-  const top = below ? hy + hh + 14 : Math.max(insets.top + 8, hy - 14 - cardH);
-  const arrowX = Math.min(W - 44, Math.max(28, rect.x + rect.w / 2 - 8));
-  const dim = colors.scrim;
+  const r = Math.min(22, hh / 2, hw / 2);
+  const below = hy + hh + 16 + cardH < H - insets.bottom - 12;
+  const top = below ? hy + hh + 16 : Math.max(insets.top + 8, hy - 16 - cardH);
+  const arrowX = Math.min(W - 52, Math.max(36, rect.x + rect.w / 2 - 8));
   const last = index === total - 1;
-  const block = <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Tour" />;
+  const ringScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.22] });
+  const ringOpacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.7, 0] });
+  const cardScale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] });
 
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]} pointerEvents="box-none">
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: hy, backgroundColor: dim }}>{block}</View>
-      <View style={{ position: 'absolute', left: 0, right: 0, top: hy + hh, bottom: 0, backgroundColor: dim }}>{block}</View>
-      <View style={{ position: 'absolute', left: 0, width: hx, top: hy, height: hh, backgroundColor: dim }}>{block}</View>
-      <View style={{ position: 'absolute', left: hx + hw, right: 0, top: hy, height: hh, backgroundColor: dim }}>{block}</View>
-      <View pointerEvents="none" style={{ position: 'absolute', left: hx, top: hy, width: hw, height: hh, borderRadius: 16, borderWidth: 2, borderColor: colors.accent }} />
-      <Pressable style={{ position: 'absolute', left: hx, top: hy, width: hw, height: hh }} accessibilityLabel="Tour highlight" />
+    <View style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]}>
+      <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Tour backdrop">
+        <Svg width={W} height={H}>
+          <Defs>
+            <Mask id="hole">
+              <SvgRect x={0} y={0} width={W} height={H} fill="#fff" />
+              <SvgRect x={hx} y={hy} width={hw} height={hh} rx={r} ry={r} fill="#000" />
+            </Mask>
+          </Defs>
+          <SvgRect x={0} y={0} width={W} height={H} fill="rgba(6,8,14,0.72)" mask="url(#hole)" />
+          <SvgRect x={hx} y={hy} width={hw} height={hh} rx={r} ry={r} fill="none" stroke={colors.accent} strokeWidth={2} />
+        </Svg>
+      </Pressable>
+      <Animated.View
+        pointerEvents="none"
+        style={{ position: 'absolute', left: hx, top: hy, width: hw, height: hh, borderRadius: r, borderWidth: 2, borderColor: colors.accent, opacity: ringOpacity, transform: [{ scale: ringScale }] }}
+      />
 
-      <View
+      <Animated.View
         onLayout={(e) => setCardH(e.nativeEvent.layout.height)}
         accessibilityViewIsModal
-        style={{ position: 'absolute', left: 16, right: 16, top, backgroundColor: colors.surface, borderRadius: 22, padding: 16, gap: 6, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}>
-        <View style={{ position: 'absolute', left: arrowX - 16, [below ? 'top' : 'bottom']: -7, width: 16, height: 16, backgroundColor: colors.surface, transform: [{ rotate: '45deg' }] }} />
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text size={16} weight="semibold" style={{ flex: 1 }}>
-            {step.title}
-          </Text>
-          <Text size={11.5} color="muted">
-            {index + 1} / {total}
-          </Text>
-        </View>
-        <Text size={13.5} color="muted" lineHeight={19}>
-          {step.body}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10, gap: 8 }}>
-          <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={{ paddingVertical: 8, paddingRight: 10 }}>
-            <Text size={13} color="muted" weight="semibold">
-              Skip
+        style={{ position: 'absolute', left: 16, right: 16, top, transform: [{ scale: cardScale }], opacity: pop }}>
+        <View style={{ backgroundColor: colors.surface, borderRadius: 26, padding: 18, gap: 8, borderWidth: 1, borderColor: withAlpha(colors.accent, 0.35), shadowColor: colors.accent, shadowOpacity: 0.35, shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 14 }}>
+          <View style={{ position: 'absolute', left: arrowX - 16, [below ? 'top' : 'bottom']: -8, width: 16, height: 16, backgroundColor: colors.surface, transform: [{ rotate: '45deg' }], borderColor: withAlpha(colors.accent, 0.35), [below ? 'borderLeftWidth' : 'borderRightWidth']: 1, [below ? 'borderTopWidth' : 'borderBottomWidth']: 1 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Text size={13} weight="bold" style={{ color: colors.onAccent }}>
+                {index + 1}
+              </Text>
+            </View>
+            <Text size={17} weight="semibold" style={{ flex: 1 }}>
+              {step.title}
             </Text>
-          </Pressable>
-          <View style={{ flex: 1 }} />
-          {index > 0 ? (
-            <Pressable accessibilityRole="button" onPress={onBack} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surface2 }}>
-              <Text size={13.5} weight="semibold">
-                Back
+          </View>
+          <Text size={14} color="text2" lineHeight={20}>
+            {step.body}
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 4, marginTop: 6 }}>
+            {Array.from({ length: total }).map((_, i) => (
+              <View key={i} style={{ flex: i === index ? 3 : 1, height: 4, borderRadius: 2, backgroundColor: i <= index ? colors.accent : withAlpha(colors.muted, 0.3) }} />
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8, gap: 8 }}>
+            <Pressable accessibilityRole="button" onPress={onSkip} hitSlop={8} style={{ paddingVertical: 8, paddingRight: 10 }}>
+              <Text size={13} color="muted" weight="semibold">
+                Skip tour
               </Text>
             </Pressable>
-          ) : null}
-          <Pressable accessibilityRole="button" onPress={onNext} style={{ paddingVertical: 10, paddingHorizontal: 20, borderRadius: 999, backgroundColor: colors.accent }}>
-            <Text size={13.5} weight="semibold" style={{ color: colors.onAccent }}>
-              {last ? 'Done' : 'Next'}
-            </Text>
-          </Pressable>
+            <View style={{ flex: 1 }} />
+            {index > 0 ? (
+              <Pressable accessibilityRole="button" onPress={onBack} style={{ paddingVertical: 10, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.surface2 }}>
+                <Text size={13.5} weight="semibold">
+                  Back
+                </Text>
+              </Pressable>
+            ) : null}
+            <Pressable accessibilityRole="button" onPress={onNext} style={{ paddingVertical: 10, paddingHorizontal: 22, borderRadius: 999, backgroundColor: colors.accent }}>
+              <Text size={13.5} weight="semibold" style={{ color: colors.onAccent }}>
+                {last ? 'Done' : 'Next'}
+              </Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
