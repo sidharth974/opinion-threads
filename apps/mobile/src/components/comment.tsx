@@ -55,7 +55,7 @@ function ReactionChip({ emoji, count, mine, onPress }: { emoji: string; count: n
           paddingRight: 8,
           borderRadius: 999,
           borderWidth: 1,
-          borderColor: mine ? colors.accentInk : colors.border,
+          borderColor: mine ? colors.accentInk : 'transparent',
           backgroundColor: mine ? withAlpha(colors.accent, 0.14) : colors.surface2,
         }}>
         <AnimatedEmoji emoji={emoji} size={18} />

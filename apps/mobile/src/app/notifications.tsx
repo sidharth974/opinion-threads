@@ -119,7 +119,7 @@ export default function NotificationsScreen() {
                 marginBottom: 8,
                 borderRadius: 16,
                 borderWidth: 1,
-                borderColor: isNew ? withAlpha(colors.accent, 0.35) : colors.border,
+                borderColor: isNew ? withAlpha(colors.accent, 0.35) : 'transparent',
                 backgroundColor: isNew ? withAlpha(colors.accent, 0.07) : colors.surface,
                 opacity: pressed ? 0.85 : 1,
               })}>

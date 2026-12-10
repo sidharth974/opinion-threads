@@ -21,7 +21,7 @@ import { avatarGradient } from '@/lib/format';
 
 export function Card({ style, children, ...rest }: { style?: StyleProp<ViewStyle>; children: ReactNode } & Omit<PressableProps, 'style' | 'children'>) {
   const { colors } = useTheme();
-  const s = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style];
+  const s = [styles.card, { backgroundColor: colors.surface, borderColor: 'transparent' }, style];
   if (rest.onPress) {
     return (
       <Pressable accessibilityRole="button" {...rest} style={s}>
@@ -62,7 +62,7 @@ export function Chip({
     styles.chip,
     {
       backgroundColor: selected ? colors.accent : colors.surface2,
-      borderColor: selected ? colors.accentInk : colors.border,
+      borderColor: 'transparent',
       opacity: disabled ? 0.5 : 1,
     },
     style,
@@ -116,7 +116,7 @@ export function Button({
         compact && { padding: 9 },
         primary
           ? { backgroundColor: colors.accent }
-          : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+          : { backgroundColor: colors.surface2, borderColor: 'transparent', borderWidth: 1 },
         { opacity: dim ? 0.5 : pressed ? 0.85 : 1 },
         style,
       ]}>

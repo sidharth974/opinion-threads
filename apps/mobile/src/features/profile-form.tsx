@@ -184,7 +184,7 @@ export function ThemePicker({ value, onChange }: { value: AccentId; onChange: (v
             accessibilityLabel={`${accentThemes[id].label} theme`}
             accessibilityState={{ selected: on }}
             onPress={() => onChange(id)}
-            style={{ width: '31%', flexGrow: 1, borderRadius: 16, padding: 8, backgroundColor: p.bg, borderWidth: 2, borderColor: on ? p.accent : colors.border }}>
+            style={{ width: '31%', flexGrow: 1, borderRadius: 16, padding: 8, backgroundColor: p.bg, borderWidth: 2, borderColor: on ? p.accent : 'transparent' }}>
             <View style={{ borderRadius: 10, padding: 7, gap: 5, backgroundColor: p.surface }}>
               <View style={{ height: 5, width: '70%', borderRadius: 3, backgroundColor: p.text }} />
               <View style={{ height: 5, width: '45%', borderRadius: 3, backgroundColor: p.muted }} />
