@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import type { LucideIcon } from 'lucide-react-native';
 import { type ReactNode } from 'react';
@@ -12,14 +11,12 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Text } from '@/components/ui/text';
 import { avatarSvg } from '@/lib/avatar';
-import { isLegacyEmoji, parseAvatar } from '@/lib/avatar-code';
+import { parseAvatar } from '@/lib/avatar-code';
 import { SvgXml } from 'react-native-svg';
 import { useTheme } from '@/theme/theme-provider';
 import { radius, withAlpha } from '@/theme/tokens';
-import { avatarGradient } from '@/lib/format';
 
 export function Card({ style, children, ...rest }: { style?: StyleProp<ViewStyle>; children: ReactNode } & Omit<PressableProps, 'style' | 'children'>) {
   const { colors } = useTheme();
@@ -141,19 +138,7 @@ export function Button({
  * deterministic one from their handle, so anonymous commenters are animated too without revealing anything.
  */
 export function Avatar({ seed, size = 30, emoji, color }: { seed: string; size?: number; emoji?: string | null; color?: string | null }) {
-  if (isLegacyEmoji(emoji)) {
-    const [c1, c2] = avatarGradient(seed);
-    const bg = color ? [withAlpha(color, 0.35), withAlpha(color, 0.18)] : [withAlpha(c1, 0.45), withAlpha(c2, 0.25)];
-    return (
-      <LinearGradient
-        colors={[bg[0], bg[1]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
-        <AnimatedEmoji emoji={emoji!} size={Math.round(size * 0.66)} />
-      </LinearGradient>
-    );
-  }
+  // Old emoji avatars are no longer shown: everyone gets a DiceBear avatar (seeded by handle until they pick one).
   const a = parseAvatar(emoji) ?? { style: 'lo' as const, seed };
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }}>
