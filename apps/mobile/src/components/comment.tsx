@@ -130,7 +130,8 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
           </View>
         ) : null}
 
-        {visible && (node.content || !node.gif_url) ? (
+        {visible ? (
+          node.content || !node.gif_url ? (
           <Text size={12.5} color="text2" lineHeight={17.5} style={{ marginVertical: 3 }} selectable>
             {node.content}
             {node.edited_at ? (
@@ -139,6 +140,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
               </Text>
             ) : null}
           </Text>
+          ) : null
         ) : (
           <Text size={12.5} color="muted" style={{ fontStyle: 'italic', marginVertical: 3 }}>
             {node.state === 'deleted' ? 'This comment was deleted.' : 'Removed by a moderator.'}
