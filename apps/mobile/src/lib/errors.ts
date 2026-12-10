@@ -21,6 +21,7 @@ const MESSAGES: Record<string, string> = {
   invalid_media: 'One of the attachments is not ready. Remove it and try again.',
   too_many_attachments: 'Too many attachments.',
   invalid_mime: 'That file type is not supported.',
+  unsupported_file: 'That file type is not supported.',
   file_too_large: 'That file is too large.',
   video_too_long: 'That video is too long.',
   too_many_pending: 'Too many uploads in progress. Try again shortly.',

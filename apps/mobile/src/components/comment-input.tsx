@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { ImageIcon, Send, Video as VideoIcon, X } from 'lucide-react-native';
+import { FileText, Music, Plus, Send, Video as VideoIcon, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Keyboard, Pressable, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
+import { formatBytes } from '@/lib/format';
 import type { Attachment } from '@/lib/media';
 import { fonts, radius } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme-provider';
@@ -40,7 +41,19 @@ export function AttachmentTray({ items, onRemove, size = 56 }: { items: Attachme
             borderColor: a.status === 'error' ? colors.danger : colors.border,
             backgroundColor: colors.surface2,
           }}>
-          {a.thumbUri ?? (a.kind === 'image' ? a.localUri : null) ? (
+          {a.kind === 'file' ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 3, gap: 2 }}>
+              {/\.(mp3|m4a|wav)$/i.test(a.name ?? '') ? <Music size={18} color={colors.muted} /> : <FileText size={18} color={colors.muted} />}
+              <Text size={8.5} color="muted" numberOfLines={1}>
+                {(a.name?.split('.').pop() ?? 'file').toUpperCase().slice(0, 5)}
+              </Text>
+              {a.size ? (
+                <Text size={8} color="muted" numberOfLines={1}>
+                  {formatBytes(a.size)}
+                </Text>
+              ) : null}
+            </View>
+          ) : a.thumbUri ?? (a.kind === 'image' ? a.localUri : null) ? (
             <Image source={{ uri: (a.thumbUri ?? a.localUri) as string }} style={{ flex: 1 }} contentFit="cover" />
           ) : (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -85,10 +98,8 @@ export function CommentInput({
   sending,
   attachments,
   onRemoveAttachment,
-  onPickImage,
-  onPickVideo,
+  onAdd,
   mediaAllowed,
-  videoAllowed,
   replyingTo,
   onCancelReply,
   canSend,
@@ -100,10 +111,9 @@ export function CommentInput({
   sending: boolean;
   attachments: Attachment[];
   onRemoveAttachment: (key: string) => void;
-  onPickImage: () => void;
-  onPickVideo: () => void;
+  /** Opens the "+" menu (photo, video, file). */
+  onAdd: () => void;
   mediaAllowed: boolean;
-  videoAllowed: boolean;
   replyingTo?: string | null;
   onCancelReply: () => void;
   canSend: boolean;
@@ -131,13 +141,13 @@ export function CommentInput({
       ) : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, paddingBottom: keyboardUp ? 10 : Math.max(insets.bottom, 12) + 4 }}>
         {mediaAllowed ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Attach image" hitSlop={8} onPress={onPickImage}>
-            <ImageIcon size={20} strokeWidth={1.8} color={colors.muted} />
-          </Pressable>
-        ) : null}
-        {mediaAllowed && videoAllowed ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Attach video" hitSlop={8} onPress={onPickVideo}>
-            <VideoIcon size={20} strokeWidth={1.8} color={colors.muted} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Add attachment"
+            hitSlop={8}
+            onPress={onAdd}
+            style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
+            <Plus size={19} strokeWidth={2} color={colors.text} />
           </Pressable>
         ) : null}
         <TextInput

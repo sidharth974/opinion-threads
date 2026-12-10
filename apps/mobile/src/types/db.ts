@@ -2,7 +2,7 @@
 
 export type PollOption = { id: string; label: string };
 export type PromptStatus = 'draft' | 'scheduled' | 'published' | 'archived';
-export type MediaKind = 'image' | 'video';
+export type MediaKind = 'image' | 'video' | 'file';
 export type ThemePref = 'system' | 'dark' | 'light';
 
 export type MediaItem = {
@@ -15,6 +15,10 @@ export type MediaItem = {
   height: number | null;
   duration_ms: number | null;
   blurhash: string | null;
+  /** Documents/audio only. */
+  name?: string | null;
+  mime?: string | null;
+  size?: number | null;
 };
 
 export type Profile = {
@@ -150,6 +154,8 @@ export type AppConfig = {
   max_image_bytes: number;
   max_video_bytes: number;
   max_video_seconds: number;
+  max_file_bytes: number;
+  max_files_per_comment: number;
 };
 
 export const REPORT_REASONS = ['spam', 'harassment', 'nsfw', 'violence', 'other'] as const;

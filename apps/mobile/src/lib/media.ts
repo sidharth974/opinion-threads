@@ -1,9 +1,12 @@
+import * as DocumentPicker from 'expo-document-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as VideoThumbnails from 'expo-video-thumbnails';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { errorMessage } from '@/lib/errors';
+import { formatBytes } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
 import type { AppConfig, MediaKind } from '@/types/db';
 
@@ -17,9 +20,42 @@ export type Attachment = {
   mediaId?: string;
   error?: string;
   durationMs?: number | null;
+  name?: string;
+  size?: number;
 };
 
-type Limits = Pick<AppConfig, 'max_image_bytes' | 'max_video_bytes' | 'max_video_seconds'>;
+type Limits = Pick<AppConfig, 'max_image_bytes' | 'max_video_bytes' | 'max_video_seconds' | 'max_file_bytes'>;
+
+/** Documents, archives and audio we accept (the server checks the real file contents too). */
+export const FILE_TYPES: Record<string, string> = {
+  pdf: 'application/pdf',
+  zip: 'application/zip',
+  doc: 'application/msword',
+  xls: 'application/vnd.ms-excel',
+  ppt: 'application/vnd.ms-powerpoint',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  txt: 'text/plain',
+  csv: 'text/csv',
+  mp3: 'audio/mpeg',
+  m4a: 'audio/mp4',
+  wav: 'audio/wav',
+};
+
+export function fileMime(name: string): string | null {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  return FILE_TYPES[ext] ?? null;
+}
+
+/** Popup shown when something is over the size limit. */
+export function showSizeLimit(what: string, name: string | undefined, size: number | undefined, max: number) {
+  Alert.alert(
+    `${what} is too large`,
+    `${name ? `“${name}”` : 'This file'}${size ? ` is ${formatBytes(size)}` : ''}. The limit is ${formatBytes(max)}. Choose a smaller file or compress it first.`,
+    [{ text: 'OK' }],
+  );
+}
 
 const MAX_IMAGE_EDGE = 1600;
 
@@ -134,7 +170,36 @@ async function uploadOne(
   return { mediaId: s.id, thumbUri: thumbUri ?? (isVideo ? null : uri), durationMs };
 }
 
-export type PickMode = 'image' | 'video';
+type PickedFile = { uri: string; name: string; size?: number };
+
+async function uploadFile(
+  context: 'thread' | 'prompt',
+  file: PickedFile,
+  limits: Limits,
+  onProgress: (f: number) => void,
+): Promise<{ mediaId: string; thumbUri: string | null; durationMs: number | null }> {
+  const mime = fileMime(file.name);
+  if (!mime) throw new Error('unsupported_file');
+  const blob = await readBlob(file.uri);
+  if (blob.size > limits.max_file_bytes) throw new Error('file_too_large');
+
+  const { data: slot, error } = await supabase
+    .rpc('create_media_slot', { p_context: context, p_kind: 'file', p_mime: mime, p_size: blob.size, p_file_name: file.name })
+    .single();
+  if (error) throw error;
+  const s = slot as { id: string; bucket: string; path: string };
+  await uploadObject(s.bucket, s.path, blob, mime, onProgress);
+
+  const { error: finErr } = await supabase.functions.invoke('media-finalize', { body: { media_id: s.id } });
+  if (finErr) {
+    const ctx = (finErr as { context?: Response }).context;
+    const body = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) : null;
+    throw new Error(body?.error ?? 'invalid_media');
+  }
+  return { mediaId: s.id, thumbUri: null, durationMs: null };
+}
+
+export type PickMode = 'image' | 'video' | 'file';
 
 /**
  * Attachment tray state: picks, uploads immediately (so progress can show in the tray) and exposes the
@@ -153,6 +218,35 @@ export function useAttachments(context: 'thread' | 'prompt', limits: Limits) {
   const add = useCallback(
     async (mode: PickMode, remaining: number): Promise<string | null> => {
       if (remaining <= 0) return 'too_many_attachments';
+
+      if (mode === 'file') {
+        const doc = await DocumentPicker.getDocumentAsync({ type: Object.values(FILE_TYPES), copyToCacheDirectory: true, multiple: false });
+        if (doc.canceled || !doc.assets[0]) return null;
+        const f = doc.assets[0];
+        if (!fileMime(f.name)) {
+          Alert.alert(
+            'File type not supported',
+            `“${f.name}” can’t be attached. Supported: PDF, Word, Excel, PowerPoint, text, CSV, ZIP and audio (MP3, M4A, WAV).`,
+            [{ text: 'OK' }],
+          );
+          return null;
+        }
+        if (f.size && f.size > limits.max_file_bytes) {
+          showSizeLimit('File', f.name, f.size, limits.max_file_bytes);
+          return null;
+        }
+        const key = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        setItems((cur) => [...cur, { key, kind: 'file', localUri: f.uri, thumbUri: null, status: 'uploading', progress: 0, name: f.name, size: f.size }]);
+        let err: string | null = null;
+        uploadFile(context, { uri: f.uri, name: f.name, size: f.size }, limits, (p) => patch(key, { progress: p }))
+          .then((r) => patch(key, { status: 'ready', progress: 1, mediaId: r.mediaId }))
+          .catch((e) => {
+            err = errorMessage(e);
+            patch(key, { status: 'error', error: err });
+          });
+        return err;
+      }
+
       const res = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: mode === 'image' ? ['images'] : ['videos'],
         allowsMultipleSelection: mode === 'image' && remaining > 1,
@@ -164,6 +258,10 @@ export function useAttachments(context: 'thread' | 'prompt', limits: Limits) {
       if (res.canceled) return null;
       let firstError: string | null = null;
       for (const asset of res.assets.slice(0, remaining)) {
+        if (asset.type === 'video' && asset.fileSize && asset.fileSize > limits.max_video_bytes) {
+          showSizeLimit('Video', asset.fileName ?? undefined, asset.fileSize, limits.max_video_bytes);
+          continue;
+        }
         const key = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         const local = asset.uri;
         setItems((cur) => [...cur, { key, kind: asset.type === 'video' ? 'video' : 'image', localUri: local, thumbUri: asset.type === 'video' ? null : local, status: 'uploading', progress: 0 }]);
@@ -192,5 +290,6 @@ export function useAttachments(context: 'thread' | 'prompt', limits: Limits) {
     mediaIds: items.filter((a) => a.status === 'ready' && a.mediaId).map((a) => a.mediaId as string),
     imageCount: items.filter((a) => a.kind === 'image' && a.status !== 'error').length,
     videoCount: items.filter((a) => a.kind === 'video' && a.status !== 'error').length,
+    fileCount: items.filter((a) => a.kind === 'file' && a.status !== 'error').length,
   };
 }

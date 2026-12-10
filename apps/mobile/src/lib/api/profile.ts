@@ -60,6 +60,8 @@ const CONFIG_DEFAULTS: AppConfig = {
   max_image_bytes: 10_485_760,
   max_video_bytes: 52_428_800,
   max_video_seconds: 60,
+  max_file_bytes: 26_214_400,
+  max_files_per_comment: 2,
 };
 
 export function useAppConfig() {

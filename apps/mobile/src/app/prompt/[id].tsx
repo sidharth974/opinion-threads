@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye } from 'lucide-react-native';
+import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, Video as VideoIcon } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 
@@ -26,7 +26,8 @@ import {
   useToggleUpvote,
 } from '@/lib/api/threads';
 import { errorMessage } from '@/lib/errors';
-import { useAttachments } from '@/lib/media';
+import { useAttachments, type PickMode } from '@/lib/media';
+import { formatBytes } from '@/lib/format';
 import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
@@ -79,6 +80,7 @@ export default function ThreadScreen() {
   const [promptMenu, setPromptMenu] = useState(false);
 
   const att = useAttachments('thread', config);
+  const [addOpen, setAddOpen] = useState(false);
 
   const rows = threadsQ.data;
   const flat = useMemo<FlatThread[]>(() => flattenTree(buildThreadTree(rows ?? [])), [rows]);
@@ -121,10 +123,24 @@ export default function ThreadScreen() {
     );
   };
 
-  const pick = async (mode: 'image' | 'video') => {
-    const remaining = mode === 'image' ? config.max_images_per_comment - att.imageCount : config.max_videos_per_comment - att.videoCount;
+  const pick = async (mode: PickMode) => {
+    setAddOpen(false);
+    const remaining =
+      mode === 'image'
+        ? config.max_images_per_comment - att.imageCount
+        : mode === 'video'
+          ? config.max_videos_per_comment - att.videoCount
+          : config.max_files_per_comment - att.fileCount;
     if (remaining <= 0) {
-      toast.show(mode === 'image' ? `You can attach up to ${config.max_images_per_comment} images.` : `You can attach ${config.max_videos_per_comment} video per comment.`, 'error');
+      Alert.alert(
+        'Attachment limit reached',
+        mode === 'image'
+          ? `A comment can have up to ${config.max_images_per_comment} images.`
+          : mode === 'video'
+            ? `A comment can have ${config.max_videos_per_comment} video.`
+            : `A comment can have up to ${config.max_files_per_comment} files.`,
+        [{ text: 'OK' }],
+      );
       return;
     }
     try {
@@ -257,10 +273,8 @@ export default function ThreadScreen() {
             sending={post.isPending}
             attachments={att.items}
             onRemoveAttachment={att.remove}
-            onPickImage={() => void pick('image')}
-            onPickVideo={() => void pick('video')}
+            onAdd={() => setAddOpen(true)}
             mediaAllowed={config.allow_user_media || isOwner}
-            videoAllowed={config.allow_user_video || isOwner}
             replyingTo={replyTo ? replyTo.author_label : null}
             onCancelReply={() => setReplyTo(null)}
             canSend={text.trim().length > 0 && !att.uploading}
@@ -277,6 +291,15 @@ export default function ThreadScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
+
+      {/* "+" menu: photo, video, file */}
+      <Sheet visible={addOpen} onClose={() => setAddOpen(false)} title="Add to your comment">
+        <SheetAction label="Photo" icon={ImageIcon} subtitle={`Up to ${config.max_images_per_comment}, ${formatBytes(config.max_image_bytes)} each`} onPress={() => void pick('image')} />
+        {config.allow_user_video || isOwner ? (
+          <SheetAction label="Video" icon={VideoIcon} subtitle={`Up to ${config.max_video_seconds}s, ${formatBytes(config.max_video_bytes)} max`} onPress={() => void pick('video')} />
+        ) : null}
+        <SheetAction label="File" icon={FileText} subtitle={`PDF, Word, Excel, text, ZIP, audio · ${formatBytes(config.max_file_bytes)} max`} onPress={() => void pick('file')} />
+      </Sheet>
 
       {/* Comment actions */}
       <Sheet visible={!!menu} onClose={() => setMenu(null)}>

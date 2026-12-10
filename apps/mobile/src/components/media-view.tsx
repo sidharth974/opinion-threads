@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { Play } from 'lucide-react-native';
+import { Download, FileText, Music, Play } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, View, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/ui/text';
 import { useMediaUrl } from '@/lib/api/media-url';
-import { formatDuration } from '@/lib/format';
+import { formatBytes, formatDuration } from '@/lib/format';
 import { useTheme } from '@/theme/theme-provider';
 import { radius } from '@/theme/tokens';
 import type { MediaItem } from '@/types/db';
@@ -21,6 +21,45 @@ export function MediaView({ item, height = 120, cover }: { item: MediaItem; heig
   const frame: ViewStyle = cover
     ? { height, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: colors.surface2 }
     : { height, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface2 };
+
+  if (item.kind === 'file') {
+    const ext = (item.name?.split('.').pop() ?? 'file').toUpperCase().slice(0, 5);
+    const audio = (item.mime ?? '').startsWith('audio/');
+    const Icon = audio ? Music : FileText;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Open ${item.name ?? 'file'}`}
+        disabled={!url}
+        onPress={() => url && void Linking.openURL(url)}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          marginVertical: 6,
+          padding: 10,
+          borderRadius: radius.media,
+          borderWidth: 1,
+          borderColor: colors.border,
+          backgroundColor: colors.surface2,
+          opacity: url ? 1 : 0.6,
+        }}>
+        <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon size={18} color={colors.accentInk} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text size={12.5} weight="semibold" numberOfLines={1}>
+            {item.name ?? 'Attachment'}
+          </Text>
+          <Text size={11} color="muted">
+            {ext}
+            {item.size ? ` · ${formatBytes(item.size)}` : ''}
+          </Text>
+        </View>
+        <Download size={16} color={colors.muted} />
+      </Pressable>
+    );
+  }
 
   if (item.kind === 'image') {
     return (

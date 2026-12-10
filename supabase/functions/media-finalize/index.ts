@@ -16,6 +16,29 @@ function matchesMime(head: Uint8Array, mime: string): boolean {
     case 'video/mp4':
     case 'video/quicktime':
       return ['ftyp', 'moov', 'mdat', 'wide', 'free', 'skip'].includes(ascii(head, 4, 8));
+    // Documents and archives. OOXML files (docx/xlsx/pptx) are zip containers.
+    case 'application/pdf':
+      return ascii(head, 0, 4) === '%PDF';
+    case 'application/zip':
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+    case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+      return startsWith(head, [0x50, 0x4b, 0x03, 0x04]) || startsWith(head, [0x50, 0x4b, 0x05, 0x06]);
+    // Legacy Office (OLE compound file).
+    case 'application/msword':
+    case 'application/vnd.ms-excel':
+    case 'application/vnd.ms-powerpoint':
+      return startsWith(head, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    // Plain text: no control bytes (rejects binaries renamed to .txt/.csv, and executables).
+    case 'text/plain':
+    case 'text/csv':
+      return head.length > 0 && head.every((v) => v === 9 || v === 10 || v === 13 || v >= 32);
+    case 'audio/mpeg':
+      return ascii(head, 0, 3) === 'ID3' || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0);
+    case 'audio/mp4':
+      return ascii(head, 4, 8) === 'ftyp';
+    case 'audio/wav':
+      return ascii(head, 0, 4) === 'RIFF' && ascii(head, 8, 12) === 'WAVE';
     default:
       return false;
   }
