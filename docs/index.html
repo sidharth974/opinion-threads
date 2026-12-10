@@ -1,28 +1,110 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Opinion Threads</title><meta name="description" content="Vote on a prompt, then discuss it in threaded chat."><link rel="stylesheet" href="style.css"></head>
+<title>Opinion Threads: pick a side, then talk it out</title>
+<meta name="description" content="Vote on a live prompt, then discuss it in threaded chat. Anonymous by default, with streaks, a weekly Spotlight and image, video and file attachments. Free Android app.">
+<meta name="theme-color" content="#F6F7FA">
+<link rel="stylesheet" href="style.css"></head>
 <body>
-<h1>Opinion Threads</h1>
-<p>Opinion Threads is a mobile app where the owner publishes a poll prompt, members vote on a side, and then discuss it in threaded chat with images and video.</p>
-<p><a class="download" href="https://github.com/sidharth974/opinion-threads/releases/latest/download/opinion-threads.apk">Download for Android (APK)</a></p>
-<p class="muted">Free &middot; about 110 MB &middot; Android 7.0 or newer. The app updates itself after you install it.</p>
-<h2 id="install">How to install</h2>
-<ol>
-<li>Open this page on your Android phone and tap <strong>Download for Android</strong>. If Chrome warns that this type of file can harm your device, tap <strong>Download anyway</strong>.</li>
-<li>When the download finishes, tap <strong>Open</strong> on the notification (or open the file from your Downloads folder).</li>
-<li>If Android says installs from this source are blocked, tap <strong>Settings</strong> and turn on <strong>Allow from this source</strong> for your browser. Then go back and tap <strong>Install</strong>.</li>
-<li>If Play Protect shows &ldquo;unrecognised app&rdquo;, tap <strong>More details</strong>, then <strong>Install anyway</strong>. The app is not on the Play Store, so this warning is expected.</li>
-<li>Tap <strong>Open</strong> and sign in with Google.</li>
-</ol>
-<p class="muted">You can switch the setting back off afterwards in Settings &rarr; Apps &rarr; Special app access &rarr; Install unknown apps. iPhone is not supported yet.</p>
-<h2>How it works</h2>
-<ul>
-<li><strong>Vote first.</strong> Pick a side on the live prompt, then join the discussion on that side.</li>
-<li><strong>Anonymous by default.</strong> Members appear under a generated handle such as “Quiet Falcon 4821”. The app owner can always see members’ real identities, for moderation.</li>
-<li><strong>Threaded chat.</strong> Reply, upvote, attach images and video, and report content that breaks the rules.</li>
-<li><strong>Four colour themes</strong>, daily streaks, and optional push notifications for new prompts.</li>
-</ul>
-<h2>Contact</h2>
-<p>Questions or requests: <a href="mailto:siddharthnavnath7@gmail.com">siddharthnavnath7@gmail.com</a></p>
-<footer class="muted">&copy; 2026 Siddharth Shinde &middot; <a href="privacy.html">Privacy Policy</a></footer>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="./"><span class="mark"><svg class="logo" viewBox="215 216 595 592" aria-hidden="true"><path fill="#D1FE17" fill-rule="evenodd" d="M287 216 H738 A72 72 0 0 1 810 288 V606 A72 72 0 0 1 738 678 H345 L215 808 V288 A72 72 0 0 1 287 216 Z M288 289 H585 L413 461 V605 H288 Z M737 289 V605 H421 Z"/></svg></span>Opinion Threads</a>
+  <nav>
+    <a class="link" href="#features">Features</a>
+    <a class="link" href="#how">How it works</a>
+    <a class="link" href="#install">Install</a>
+    <a class="link" href="privacy.html">Privacy</a>
+    <a class="btn primary small" href="https://github.com/sidharth974/opinion-threads/releases/latest/download/opinion-threads.apk"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <div>
+    <span class="pill"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Live polls &middot; threaded debate</span>
+    <h1>Pick a side. Then <em>talk it out.</em></h1>
+    <p class="lead">One fresh prompt at a time. Vote first, then join the discussion on your side or the other. Anonymous by default, so the best argument wins, not the loudest name.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/sidharth974/opinion-threads/releases/latest/download/opinion-threads.apk"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download for Android</a>
+      <a class="btn secondary" href="#install">How to install</a>
+    </div>
+    <div class="facts">
+      <span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>Android 7.0+</span>
+      <span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Free, no ads</span>
+      <span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>Updates itself</span>
+    </div>
+  </div>
+
+  <div class="phone" aria-hidden="true"><div class="screen">
+    <div class="top"><b>Today</b><span class="chip-streak"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg>6</span></div>
+    <div class="pcard">
+      <small>Tech &middot; 2h left</small>
+      <h4>Should remote work be the default for every office job?</h4>
+      <div class="bar mine"><i style="width:62%;background:#D1FE17"></i><span>Yes, by default</span><span>62%</span></div>
+      <div class="bar"><i style="width:38%;background:#7C8CFF"></i><span>No, office first</span><span>38%</span></div>
+      <div class="cmt"><div class="av">🦊</div><div><b>Quiet Falcon 4821</b>Commutes are the real cost. Give people the choice.</div></div>
+    </div>
+    <div class="tabs"><div class="on"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg>Feed</div><div><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div></div>
+  </div></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>Built for real conversations</h2>
+  <p class="sub">Everything you need to take a side, defend it, and see what everyone else thinks.</p>
+  <div class="grid">
+    <div class="card"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg></div><h3>Vote first</h3><p>Pick a side before you see the results. You can change your mind later, within a fair limit.</p></div>
+    <div class="card"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg></div><h3>Threaded chat</h3><p>Reply, like and react with animated emoji. Your comment is tagged with the side you voted for.</p></div>
+    <div class="card"><div class="ico f"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></div><h3>Anonymous by default</h3><p>You appear as a generated handle like &ldquo;Quiet Falcon 4821&rdquo;. Show your name only if you choose to.</p></div>
+    <div class="card"><div class="ico c"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></svg></div><h3>Daily streaks</h3><p>Vote or comment each day to build a streak. A small flame in the app bar keeps you honest.</p></div>
+    <div class="card"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></div><h3>Weekly Spotlight</h3><p>The most engaged member each week earns a turn as guest host and publishes one prompt of their own.</p></div>
+    <div class="card"><div class="ico d"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg></div><h3>Photos, video and files</h3><p>Back up your point with images, short video, PDFs and documents, checked and size-limited for safety.</p></div>
+    <div class="card"><div class="ico e"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></div><h3>Make it yours</h3><p>Seven colour themes, plus light, dark or follow-your-phone mode. Animated avatars and a profile you control.</p></div>
+    <div class="card"><div class="ico b"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div><h3>Stay in the loop</h3><p>Get notified about new prompts, replies, reactions and streaks, and switch any of it off.</p></div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h2>Three steps to a better debate</h2>
+  <p class="sub">No feeds to scroll forever. One question, two sides, one thread.</p>
+  <ol class="steps">
+    <li><h3>See the prompt</h3><p>New prompts go live on the feed. Each has a clear question and a few options.</p></li>
+    <li><h3>Cast your vote</h3><p>Choose a side to unlock the live results and the discussion.</p></li>
+    <li><h3>Join the thread</h3><p>Make your case, reply to others and upvote the best arguments.</p></li>
+  </ol>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <div class="install">
+    <div>
+      <div class="eyebrow">Get the app</div>
+      <h2>Install on Android in a minute</h2>
+      <p class="sub" style="margin-bottom:22px">Not on the Play Store yet, so you install the app file directly. It&rsquo;s free and safe to use.</p>
+      <a class="btn primary" href="https://github.com/sidharth974/opinion-threads/releases/latest/download/opinion-threads.apk"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Download for Android (APK)</a>
+      <p class="muted" style="font-size:13px;margin:12px 0 0">About 110 MB &middot; Android 7.0 or newer &middot; iPhone isn&rsquo;t supported yet.</p>
+    </div>
+    <div>
+      <ol>
+        <li><span>Open this page on your Android phone and tap <b>Download for Android</b>. If Chrome warns that this type of file can harm your device, tap <b>Download anyway</b>.</span></li>
+        <li><span>When it finishes, tap <b>Open</b> on the notification, or open the file from your Downloads folder.</span></li>
+        <li><span>If Android says installs from this source are blocked, tap <b>Settings</b> and turn on <b>Allow from this source</b> for your browser. Then go back and tap <b>Install</b>.</span></li>
+        <li><span>If Play Protect shows &ldquo;unrecognised app&rdquo;, tap <b>More details</b>, then <b>Install anyway</b>. This warning is expected for apps outside the Play Store.</span></li>
+        <li><span>Tap <b>Open</b> and sign in with Google.</span></li>
+      </ol>
+      <div class="note"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>You can turn the setting back off afterwards in Settings &rarr; Apps &rarr; Special app access &rarr; Install unknown apps. The app updates itself after install, so you only do this once.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+    <div style="display:flex;gap:14px;align-items:center"><div class="ico a"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div><div><h3 style="margin:0">Questions or feedback?</h3><p>I read every message.</p></div></div>
+    <a class="btn dark" href="mailto:siddharthnavnath7@gmail.com">siddharthnavnath7@gmail.com</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>&copy; 2026 Siddharth Shinde</span>
+  <span><a href="privacy.html">Privacy Policy</a></span>
+</div></footer>
 </body></html>
