@@ -21,7 +21,6 @@ anonymous by default; the owner can always see real identity. Owner gets insight
 - Media: `create_media_slot` → upload to returned path → `media-finalize` fn → attach via `post_thread` / `owner_create_prompts`.
 - Realtime: subscribe to identity-free `thread_events` + `prompts`; refetch rows from `thread_feed`.
 - Scheduling: `pg_cron` runs `private.tick()` each minute (publishes due prompts, triggers `send-push`).
-- `supabase/` is duplicated at `opinion-threads/supabase/` (identical copy, likely accidental). Root `supabase/` is canonical.
 
 ## Screen status (mockup: `./mvp-screens.html`)
 | Screen | Status | Files |
@@ -50,4 +49,3 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - Create Supabase project, configure providers, deploy functions (docs/DEPLOY.md); `eas init` for the push projectId.
 - First on-device pass (iOS + Android) and fix visual diffs vs the mockup; replace generated app icon/splash.
 - Deploy-time: no pgTAP/SQL tests exist (`supabase/tests` empty); no E2E tests.
-- `opinion-threads/` (repo subfolder) is an accidental duplicate of the root tree; safe to delete.
