@@ -1,8 +1,8 @@
-import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Avatar, Chip } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
-import { AVATAR_STYLES } from '@/lib/avatar';
+import { AVATAR_CREDITS, AVATAR_STYLES } from '@/lib/avatar';
 import { encodeAvatar, parseAvatar, randomAvatarSeed, STARTER_SEEDS, type AvatarStyleCode } from '@/lib/avatar-code';
 import { AVATAR_COLORS } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
@@ -94,7 +94,7 @@ export function AvatarPicker({
   const { colors } = useTheme();
   const cur = parseAvatar(emoji);
   const style: AvatarStyleCode = cur?.style ?? 'lo';
-  const seeds = cur && !(STARTER_SEEDS as readonly string[]).includes(cur.seed) ? [cur.seed, ...STARTER_SEEDS.slice(0, 7)] : STARTER_SEEDS;
+  const seeds = cur && !(STARTER_SEEDS as readonly string[]).includes(cur.seed) ? [cur.seed, ...STARTER_SEEDS.slice(0, 11)] : STARTER_SEEDS;
   const pick = (st: AvatarStyleCode, sd: string) => onChange({ emoji: encodeAvatar(st, sd), color });
   return (
     <View style={{ gap: 14 }}>
@@ -110,11 +110,11 @@ export function AvatarPicker({
           </Text>
         </Pressable>
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 2 }}>
         {AVATAR_STYLES.map((st) => (
           <Chip key={st.code} label={st.label} selected={style === st.code} onPress={() => pick(st.code, cur?.seed ?? seeds[0])} />
         ))}
-      </View>
+      </ScrollView>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
         {seeds.map((sd) => {
           const selected = cur?.style === style && cur.seed === sd;
@@ -143,6 +143,9 @@ export function AvatarPicker({
           />
         ))}
       </View>
+      <Text size={10} color="muted" style={{ textAlign: 'center' }}>
+        {AVATAR_CREDITS}
+      </Text>
     </View>
   );
 }
