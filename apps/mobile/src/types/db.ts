@@ -33,6 +33,13 @@ export type Profile = {
   onboarded: boolean;
   theme_pref: ThemePref;
   push_enabled: boolean;
+  gender: 'female' | 'male' | 'non_binary' | 'self_describe' | 'prefer_not' | null;
+  age_range: '13_17' | '18_24' | '25_34' | '35_44' | '45_54' | '55_plus' | null;
+  bio: string | null;
+  interests: string[];
+  avatar_emoji: string | null;
+  avatar_color: string | null;
+  accent_theme: string;
   created_at: string;
 };
 
@@ -50,6 +57,8 @@ export type FeedPrompt = {
   comment_count: number;
   my_vote: string | null;
   media: MediaItem[];
+  /** Published by a Spotlight guest, not the owner. */
+  is_guest?: boolean;
 };
 
 export type OwnerPrompt = {
@@ -85,6 +94,11 @@ export type ThreadRow = {
   author_is_owner: boolean;
   is_mine: boolean;
   my_upvote: boolean;
+  reactions: Record<string, number>;
+  my_reaction: string | null;
+  /** Only for non-anonymous authors. */
+  author_emoji: string | null;
+  author_avatar_color: string | null;
   /** Only present for the owner. */
   author_id: string | null;
   media: MediaItem[];

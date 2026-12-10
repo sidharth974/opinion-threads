@@ -5,6 +5,7 @@ import { keys } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import { isThemePref, useTheme } from '@/theme/theme-provider';
+import { isAccentId } from '@/theme/tokens';
 import type { Profile } from '@/types/db';
 
 type Ctx = {
@@ -31,7 +32,7 @@ const ProfileCtx = createContext<Ctx>({
 export function ProfileProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const uid = session?.user.id ?? null;
-  const { setPref } = useTheme();
+  const { setPref, setAccent } = useTheme();
   const [preview, setPreview] = useState<{ uid: string | null; on: boolean }>({ uid: null, on: false });
 
   const q = useQuery({
@@ -49,6 +50,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isThemePref(themePref)) setPref(themePref);
   }, [themePref, setPref]);
+
+  const accentPref = q.data?.accent_theme;
+  useEffect(() => {
+    if (isAccentId(accentPref)) setAccent(accentPref);
+  }, [accentPref, setAccent]);
 
   const value = useMemo<Ctx>(() => {
     const isOwner = q.data?.role === 'owner';

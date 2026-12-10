@@ -5,7 +5,23 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
 import type { AppConfig, Profile } from '@/types/db';
 
-export type ProfilePatch = Partial<Pick<Profile, 'display_name' | 'is_anonymous' | 'theme_pref' | 'push_enabled' | 'onboarded'>>;
+export type ProfilePatch = Partial<
+  Pick<
+    Profile,
+    | 'display_name'
+    | 'is_anonymous'
+    | 'theme_pref'
+    | 'push_enabled'
+    | 'onboarded'
+    | 'gender'
+    | 'age_range'
+    | 'bio'
+    | 'interests'
+    | 'avatar_emoji'
+    | 'avatar_color'
+    | 'accent_theme'
+  >
+>;
 
 export function useUpdateProfile() {
   const qc = useQueryClient();

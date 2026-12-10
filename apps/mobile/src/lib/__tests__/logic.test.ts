@@ -10,6 +10,7 @@ const row = (id: string, parent: string | null, ts: string, up = 0, depth = 0): 
   id, prompt_id: 'p', parent_id: parent, depth, state: 'visible', is_hidden: false, content: id,
   stance_option: null, upvotes_count: up, created_at: ts, edited_at: null, author_label: 'A', author_avatar: null,
   author_is_owner: false, is_mine: false, my_upvote: false, author_id: null, media: [],
+  reactions: {}, my_reaction: null, author_emoji: null, author_avatar_color: null,
 });
 
 describe('polls', () => {

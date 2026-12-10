@@ -12,7 +12,9 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Text } from '@/components/ui/text';
+import { emojiForSeed } from '@/lib/emoji';
 import { useTheme } from '@/theme/theme-provider';
 import { radius, withAlpha } from '@/theme/tokens';
 import { avatarGradient } from '@/lib/format';
@@ -132,17 +134,21 @@ export function Button({
   );
 }
 
-export function Avatar({ seed, size = 30 }: { seed: string; size?: number }) {
+/**
+ * Animated avatar: an animated emoji on a soft colour. Members pick their own; everyone else gets a
+ * deterministic one from their handle, so anonymous commenters are animated too without revealing anything.
+ */
+export function Avatar({ seed, size = 30, emoji, color }: { seed: string; size?: number; emoji?: string | null; color?: string | null }) {
   const [c1, c2] = avatarGradient(seed);
+  const face = emoji || emojiForSeed(seed);
+  const bg = color ? [withAlpha(color, 0.35), withAlpha(color, 0.18)] : [withAlpha(c1, 0.45), withAlpha(c2, 0.25)];
   return (
     <LinearGradient
-      colors={[c1, c2]}
+      colors={[bg[0], bg[1]]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>
-      <Text weight="bold" style={{ color: '#0b0c10', fontSize: Math.round(size * 0.4) }}>
-        {(seed.trim()[0] ?? '?').toUpperCase()}
-      </Text>
+      <AnimatedEmoji emoji={face} size={Math.round(size * 0.66)} />
     </LinearGradient>
   );
 }

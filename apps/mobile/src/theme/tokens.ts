@@ -54,6 +54,30 @@ export const palettes: Record<ThemeName, Palette> = {
   },
 };
 
+export type AccentId = 'neon' | 'ocean' | 'sunset' | 'grape' | 'mint' | 'rose' | 'mono';
+type AccentSpec = { label: string; dark: { accent: string; onAccent: string }; light: { accent: string; onAccent: string; ink: string } };
+
+/** Slack-style colour themes: they replace the accent used for buttons, chips, links and the first poll option. */
+export const accentThemes: Record<AccentId, AccentSpec> = {
+  neon: { label: 'Neon', dark: { accent: '#D1FE17', onAccent: '#0b0c10' }, light: { accent: '#D1FE17', onAccent: '#0b0c10', ink: '#4A6300' } },
+  ocean: { label: 'Ocean', dark: { accent: '#4CC9F0', onAccent: '#06202b' }, light: { accent: '#4CC9F0', onAccent: '#06202b', ink: '#0A6C8F' } },
+  sunset: { label: 'Sunset', dark: { accent: '#FF9F6B', onAccent: '#2a1204' }, light: { accent: '#FF9F6B', onAccent: '#2a1204', ink: '#B34E12' } },
+  grape: { label: 'Grape', dark: { accent: '#B58CFF', onAccent: '#1a0d33' }, light: { accent: '#B58CFF', onAccent: '#1a0d33', ink: '#6A3FD1' } },
+  mint: { label: 'Mint', dark: { accent: '#3DDC97', onAccent: '#04241a' }, light: { accent: '#3DDC97', onAccent: '#04241a', ink: '#0E7F52' } },
+  rose: { label: 'Rose', dark: { accent: '#FF7AC6', onAccent: '#330a22' }, light: { accent: '#FF7AC6', onAccent: '#330a22', ink: '#B0287A' } },
+  mono: { label: 'Mono', dark: { accent: '#F2F3F7', onAccent: '#0b0c10' }, light: { accent: '#12141A', onAccent: '#FFFFFF', ink: '#12141A' } },
+};
+export const ACCENT_IDS = Object.keys(accentThemes) as AccentId[];
+export const isAccentId = (v: unknown): v is AccentId => typeof v === 'string' && v in accentThemes;
+
+export function withAccent(base: Palette, name: ThemeName, id: AccentId): Palette {
+  if (id === 'neon') return base;
+  const spec = accentThemes[id];
+  const t = name === 'dark' ? spec.dark : spec.light;
+  const ink = name === 'dark' ? spec.dark.accent : spec.light.ink;
+  return { ...base, accent: t.accent, onAccent: t.onAccent, accentInk: ink, stance: [name === 'dark' ? t.accent : ink, ...base.stance.slice(1)] as unknown as Palette['stance'] };
+}
+
 export const radius = { card: 20, field: 14, pill: 999, media: 14, thumb: 12, bar: 12 } as const;
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 

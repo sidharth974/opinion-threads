@@ -1,7 +1,10 @@
-import { ArrowUp, Ellipsis, Reply } from 'lucide-react-native';
-import { memo } from 'react';
-import { Pressable, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { Ellipsis, Reply, SmilePlus, ThumbsUp } from 'lucide-react-native';
+import { memo, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
 
+import { AnimatedEmoji } from '@/components/animated-emoji';
+import { reactionEmoji } from '@/lib/emoji';
 import { MediaView } from '@/components/media-view';
 import { Avatar } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
@@ -21,11 +24,50 @@ export type CommentProps = {
   realName?: string;
   canReply: boolean;
   onUpvote: (id: string) => void;
+  onReact: (id: string, reaction: string) => void;
+  onPickReaction: (node: ThreadNode) => void;
   onReply: (node: ThreadNode) => void;
   onMore: (node: ThreadNode) => void;
 };
 
-function CommentBase({ node, level, options, realName, canReply, onUpvote, onReply, onMore }: CommentProps) {
+/** One reaction pill: animated emoji + count, with a small spring when tapped. */
+function ReactionChip({ emoji, count, mine, onPress }: { emoji: string; count: number; mine: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const [scale] = useState(() => new Animated.Value(1));
+  const press = () => {
+    Haptics.selectionAsync().catch(() => {});
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 1.25, duration: 90, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }),
+    ]).start();
+    onPress();
+  };
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${emoji} ${count}`} accessibilityState={{ selected: mine }} hitSlop={4} onPress={press}>
+      <Animated.View
+        style={{
+          transform: [{ scale }],
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 3,
+          paddingVertical: 2,
+          paddingLeft: 4,
+          paddingRight: 8,
+          borderRadius: 999,
+          borderWidth: 1,
+          borderColor: mine ? colors.accentInk : colors.border,
+          backgroundColor: mine ? withAlpha(colors.accent, 0.14) : colors.surface2,
+        }}>
+        <AnimatedEmoji emoji={emoji} size={18} />
+        <Text size={11} weight={mine ? 'semibold' : 'regular'} style={{ color: mine ? colors.accentInk : colors.muted }}>
+          {count}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function CommentBase({ node, level, options, realName, canReply, onUpvote, onReact, onPickReaction, onReply, onMore }: CommentProps) {
   const { colors } = useTheme();
   const idx = options.findIndex((o) => o.id === node.stance_option);
   const stanceColor = idx >= 0 ? colors.stance[idx % colors.stance.length] : colors.muted;
@@ -44,7 +86,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRep
           ? { marginLeft: indent, paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: colors.border }
           : null,
       ]}>
-      {visible ? <Avatar seed={label || '?'} size={small ? 26 : 30} /> : <View style={{ width: small ? 26 : 30 }} />}
+      {visible ? <Avatar seed={label || '?'} size={small ? 26 : 30} emoji={node.author_emoji} color={node.author_avatar_color} /> : <View style={{ width: small ? 26 : 30 }} />}
       <View style={{ flex: 1 }}>
         {visible ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
@@ -103,7 +145,7 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRep
           : null}
 
         {visible ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Upvote, ${node.upvotes_count}`}
@@ -112,11 +154,19 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRep
               disabled={node.is_mine}
               onPress={() => onUpvote(node.id)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <ArrowUp size={14} strokeWidth={1.8} color={node.my_upvote ? colors.accentInk : colors.muted} />
+              <ThumbsUp size={14} strokeWidth={1.8} color={node.my_upvote ? colors.accentInk : colors.muted} fill={node.my_upvote ? withAlpha(colors.accent, 0.25) : 'none'} />
               <Text size={11} style={{ color: node.my_upvote ? colors.accentInk : colors.muted }} weight={node.my_upvote ? 'semibold' : 'regular'}>
                 {node.upvotes_count}
               </Text>
             </Pressable>
+            {Object.entries(node.reactions ?? {}).map(([id, n]) => (
+              <ReactionChip key={id} emoji={reactionEmoji(id)} count={n} mine={node.my_reaction === id} onPress={() => onReact(node.id, id)} />
+            ))}
+            {!node.is_mine ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Add reaction" hitSlop={8} onPress={() => onPickReaction(node)}>
+                <SmilePlus size={15} strokeWidth={1.8} color={colors.muted} />
+              </Pressable>
+            ) : null}
             {canReply && node.depth < MAX_DEPTH ? (
               <Pressable
                 accessibilityRole="button"

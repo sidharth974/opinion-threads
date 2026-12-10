@@ -127,6 +127,36 @@ export function useToggleUpvote(promptId: string) {
   });
 }
 
+export function useReact(promptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ threadId, reaction }: { threadId: string; reaction: string }) => {
+      const { error } = await supabase.rpc('react_thread', { p_thread_id: threadId, p_reaction: reaction });
+      if (error) throw error;
+    },
+    onMutate: async ({ threadId, reaction }) => {
+      await qc.cancelQueries({ queryKey: keys.threads(promptId) });
+      const prev = qc.getQueryData<ThreadRow[]>(keys.threads(promptId));
+      qc.setQueryData<ThreadRow[]>(keys.threads(promptId), (rows) =>
+        rows?.map((r) => {
+          if (r.id !== threadId) return r;
+          const counts = { ...(r.reactions ?? {}) };
+          if (r.my_reaction) counts[r.my_reaction] = Math.max(0, (counts[r.my_reaction] ?? 1) - 1);
+          const next = r.my_reaction === reaction ? null : reaction;
+          if (next) counts[next] = (counts[next] ?? 0) + 1;
+          for (const k of Object.keys(counts)) if (!counts[k]) delete counts[k];
+          return { ...r, reactions: counts, my_reaction: next };
+        }),
+      );
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData(keys.threads(promptId), ctx.prev);
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: keys.threads(promptId) }),
+  });
+}
+
 export function useEditThread(promptId: string) {
   const qc = useQueryClient();
   return useMutation({

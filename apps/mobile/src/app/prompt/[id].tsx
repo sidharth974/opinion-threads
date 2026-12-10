@@ -3,6 +3,7 @@ import { Ban, EyeOff, Flag, Pencil, Trash2, Archive, Eye, FileText, ImageIcon, V
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, KeyboardAvoidingView, Pressable, TextInput, View } from 'react-native';
 
+import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Comment } from '@/components/comment';
 import { CommentInput } from '@/components/comment-input';
 import { PollBars } from '@/components/poll-bars';
@@ -23,8 +24,10 @@ import {
   useReportThread,
   useThreadRealtime,
   useThreads,
+  useReact,
   useToggleUpvote,
 } from '@/lib/api/threads';
+import { REACTIONS } from '@/lib/emoji';
 import { errorMessage } from '@/lib/errors';
 import { useAttachments, type PickMode } from '@/lib/media';
 import { formatBytes } from '@/lib/format';
@@ -64,6 +67,8 @@ export default function ThreadScreen() {
   const vote = useCastVote();
   const post = usePostThread(promptId);
   const upvote = useToggleUpvote(promptId);
+  const react = useReact(promptId);
+  const [reactFor, setReactFor] = useState<ThreadNode | null>(null);
   const edit = useEditThread(promptId);
   const del = useDeleteThread(promptId);
   const report = useReportThread();
@@ -178,6 +183,8 @@ export default function ThreadScreen() {
         realName={moderating && item.node.author_id ? names?.[item.node.author_id] : undefined}
         canReply={canComment}
         onUpvote={(tid) => upvote.mutate(tid, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+        onReact={(tid, reaction) => react.mutate({ threadId: tid, reaction }, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+        onPickReaction={setReactFor}
         onReply={setReplyTo}
         onMore={setMenu}
       />
@@ -291,6 +298,37 @@ export default function ThreadScreen() {
           </View>
         )}
       </KeyboardAvoidingView>
+
+      {/* Reaction picker */}
+      <Sheet visible={!!reactFor} onClose={() => setReactFor(null)} title="React">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, padding: 12 }}>
+          {REACTIONS.map((r) => (
+            <Pressable
+              key={r.id}
+              accessibilityRole="button"
+              accessibilityLabel={r.label}
+              onPress={() => {
+                if (reactFor) react.mutate({ threadId: reactFor.id, reaction: r.id }, { onError: (e) => toast.show(errorMessage(e), 'error') });
+                setReactFor(null);
+              }}
+              style={{
+                width: 64,
+                paddingVertical: 8,
+                alignItems: 'center',
+                gap: 2,
+                borderRadius: 14,
+                backgroundColor: reactFor?.my_reaction === r.id ? colors.surface2 : 'transparent',
+                borderWidth: 1,
+                borderColor: reactFor?.my_reaction === r.id ? colors.accentInk : 'transparent',
+              }}>
+              <AnimatedEmoji emoji={r.emoji} size={40} />
+              <Text size={10} color="muted">
+                {r.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Sheet>
 
       {/* "+" menu: photo, video, file */}
       <Sheet visible={addOpen} onClose={() => setAddOpen(false)} title="Add to your comment">
