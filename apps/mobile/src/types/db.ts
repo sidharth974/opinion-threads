@@ -62,6 +62,13 @@ export type FeedPrompt = {
   is_guest?: boolean;
   /** Set when the wording was changed after publishing. */
   edited_at?: string | null;
+  /** Auto-generated polls: hotlinked cover (YouTube thumbnail / Wikimedia), its credit, optional embeddable video, source link. */
+  cover_url?: string | null;
+  cover_credit?: string | null;
+  video_id?: string | null;
+  source_name?: string | null;
+  source_url?: string | null;
+  auto_kind?: 'daily' | 'quick' | null;
 };
 
 export type OwnerPrompt = {

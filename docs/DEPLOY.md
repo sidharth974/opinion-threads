@@ -43,3 +43,10 @@ upvote, report → as owner open Users to hide/ban → Insights (Discussion brie
 - Only the **`preview`** (and `production`) builds receive updates; the `development` build uses Metro instead. Build once with `npx eas-cli build --profile preview --platform android` and install that APK.
 - OTA updates carry JavaScript and assets only. Anything native (new native packages, `app.json` plugins/permissions, Expo SDK upgrade) needs a new build. Bump `version` in `app.json` when you do, since updates only apply to builds with the same `version` (`runtimeVersion` policy `appVersion`).
 - Public client values (`EXPO_PUBLIC_*`) are set in `eas.json` (builds) and the workflow (updates); `.env.local` is only for local dev.
+
+## Automated content pipeline (`0023`)
+- Every 10 minutes `content-collect` pulls headlines/videos from `content_sources` (Google News + The Hindu + NDTV RSS, Wikipedia most-read, Hacker News, YouTube channel Shorts). Hourly `content-write` has an AI draft neutral two-option polls; `private.tick()` publishes them (daily cap, spacing, engagement throttle). Settings are `app_config.content_*` and the owner screen `app/content-queue.tsx`.
+- Without any keys the SQL side still works: when the feed has had no auto poll for 24 hours it publishes an unused row from `content_stock`.
+- Deploy: `AI_API_KEY=... YOUTUBE_API_KEY=... scripts/deploy-content.sh` (after `npx supabase login`). `AI_PROVIDER` is `gemini` (default, model `AI_MODEL` default `gemini-2.5-flash`), `anthropic` or `openai`. `CRON_SECRET` must already match `private.config.functions_secret` (same as `send-push`).
+- Images: YouTube thumbnails (only with their video) and Wikimedia Commons thumbnails, each shown with a credit and a source link. Never copy publisher/X/Instagram media. Polls without an image get a designed category card in the app.
+- Logic tests (pure helpers): `npx tsx supabase/tests/content.test.ts`. The edge functions themselves are unverified here (no Deno); check `select * from content_sources` and `select * from content_drafts` after the first runs.

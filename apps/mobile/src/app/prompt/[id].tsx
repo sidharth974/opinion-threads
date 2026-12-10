@@ -7,6 +7,7 @@ import { showAlert } from '@/components/ui/dialog';
 import { AnimatedEmoji } from '@/components/animated-emoji';
 import { Comment } from '@/components/comment';
 import { MediaView } from '@/components/media-view';
+import { PromptCover } from '@/components/prompt-cover';
 import { CommentInput } from '@/components/comment-input';
 import { PollBars } from '@/components/poll-bars';
 import { GifPicker } from '@/components/gif-picker';
@@ -267,6 +268,7 @@ export default function ThreadScreen() {
       {prompt.media.map((m) => (
         <MediaView key={m.id} item={m} />
       ))}
+      {prompt.media.length === 0 ? <PromptCover {...prompt} variant="thread" /> : null}
       <Text size={15} weight="semibold" lineHeight={20}>
         {prompt.title}
       </Text>

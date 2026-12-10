@@ -1,0 +1,131 @@
+// Hourly (pg_cron): turns the best new topics into neutral two-sided polls with an AI model, then queues them.
+// Provider is a setting: AI_PROVIDER = gemini (default) | anthropic | openai (any OpenAI-compatible API, e.g. xAI Grok).
+import { admin, cors, fail, isCron, json } from '../_shared/http.ts';
+import { buildUserPrompt, isAllowedCover, SYSTEM_PROMPT, validateDraft } from '../_shared/content.ts';
+
+const MAX_AI_CALLS = 8;
+const MAX_DRAFTS_PER_RUN = 6;
+
+async function ask(userText: string): Promise<string> {
+  const provider = (Deno.env.get('AI_PROVIDER') ?? 'gemini').toLowerCase();
+  const key = Deno.env.get('AI_API_KEY');
+  if (!key) throw new Error('no_ai_key');
+  const signal = AbortSignal.timeout(30_000);
+
+  if (provider === 'gemini') {
+    const model = Deno.env.get('AI_MODEL') ?? 'gemini-2.5-flash';
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: userText }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 500, responseMimeType: 'application/json' },
+      }),
+    });
+    if (!res.ok) throw new Error(`ai_http_${res.status}`);
+    const j = await res.json();
+    return String(j.candidates?.[0]?.content?.parts?.[0]?.text ?? '');
+  }
+
+  if (provider === 'anthropic') {
+    const model = Deno.env.get('AI_MODEL') ?? 'claude-haiku-5-5';
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model, max_tokens: 500, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
+    });
+    if (!res.ok) throw new Error(`ai_http_${res.status}`);
+    const j = await res.json();
+    return String(j.content?.[0]?.text ?? '');
+  }
+
+  // OpenAI-compatible (xAI Grok by default)
+  const base = Deno.env.get('AI_BASE_URL') ?? 'https://api.x.ai/v1';
+  const model = Deno.env.get('AI_MODEL') ?? 'grok-4.3';
+  const res = await fetch(`${base}/chat/completions`, {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 500, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userText }] }),
+  });
+  if (!res.ok) throw new Error(`ai_http_${res.status}`);
+  const j = await res.json();
+  return String(j.choices?.[0]?.message?.content ?? '');
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (!isCron(req)) return fail(401, 'unauthorized');
+  const db = admin();
+
+  const cfg = async (key: string) => (await db.from('app_config').select('value').eq('key', key).maybeSingle()).data?.value;
+  if ((await cfg('content_enabled')) === false) return json({ skipped: 'disabled' });
+  const autoPublish = (await cfg('content_auto_publish')) !== false;
+  const cap = Number((await cfg('content_daily_cap')) ?? 10);
+  const bw = await cfg('content_blocked_words');
+  const blocked = (Array.isArray(bw) ? bw : []) as string[];
+
+  // How many drafts do we need? Enough to cover the rest of today's cap plus a small buffer.
+  const dayStart = new Date(Date.now() + 5.5 * 3600_000);
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const dayStartUtc = new Date(dayStart.getTime() - 5.5 * 3600_000).toISOString();
+  const { count: publishedToday } = await db.from('prompts').select('id', { count: 'exact', head: true }).not('auto_kind', 'is', null).gte('created_at', dayStartUtc);
+  const { count: queued } = await db.from('content_drafts').select('id', { count: 'exact', head: true }).in('status', ['approved', 'pending']);
+  const need = Math.min(MAX_DRAFTS_PER_RUN, Math.max(0, cap - (publishedToday ?? 0) + 2 - (queued ?? 0)));
+  if (need === 0) return json({ skipped: 'queue_full' });
+
+  // Candidates: new items from the last 2 days, one per category in turn so one story can't take over.
+  const { data: items } = await db.from('content_items').select('*').eq('status', 'new').gte('fetched_at', new Date(Date.now() - 48 * 3600_000).toISOString()).order('fetched_at', { ascending: false }).limit(120);
+  const byCat = new Map<string, Record<string, any>[]>();
+  for (const it of items ?? []) {
+    const k = String(it.category ?? 'Other');
+    byCat.set(k, [...(byCat.get(k) ?? []), it]);
+  }
+  const order: Record<string, any>[] = [];
+  for (let i = 0; order.length < (items?.length ?? 0); i++) {
+    let any = false;
+    for (const list of byCat.values()) if (list[i]) { order.push(list[i]); any = true; }
+    if (!any) break;
+  }
+
+  const summary = { drafted: 0, skipped: 0, calls: 0, error: null as string | null };
+  for (const it of order) {
+    if (summary.drafted >= need || summary.calls >= MAX_AI_CALLS) break;
+    summary.calls++;
+    let reply: string;
+    try {
+      reply = await ask(buildUserPrompt({ title: it.title, summary: it.summary, category: it.category, credit: it.credit }));
+    } catch (e) {
+      summary.error = e instanceof Error ? e.message : String(e);
+      break; // no key / provider down: stop this run, the stock list covers the gap
+    }
+    const d = validateDraft(reply, blocked, it.category);
+    if (typeof d === 'string') {
+      summary.skipped++;
+      await db.from('content_items').update({ status: 'skipped' }).eq('id', it.id);
+      continue;
+    }
+    const cover = isAllowedCover(it.thumbnail_url) ? it.thumbnail_url : null;
+    const coverCredit = cover ? (it.video_id ? `Video: ${it.credit ?? 'YouTube'} on YouTube` : String(it.credit ?? 'Wikimedia Commons')) : null;
+    await db.from('content_drafts').insert({
+      item_id: it.id,
+      title: d.title,
+      body: d.body,
+      category: d.category,
+      poll_options: d.poll_options,
+      cover_url: cover,
+      cover_credit: coverCredit,
+      video_id: it.video_id ?? null,
+      source_name: it.credit ?? null,
+      source_url: typeof it.url === 'string' && it.url.startsWith('https://') ? it.url : null,
+      origin: 'ai',
+      status: autoPublish ? 'approved' : 'pending',
+    });
+    await db.from('content_items').update({ status: 'drafted' }).eq('id', it.id);
+    summary.drafted++;
+  }
+  return json(summary);
+});

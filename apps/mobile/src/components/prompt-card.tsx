@@ -3,6 +3,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 
 import { MediaView } from '@/components/media-view';
+import { PromptCover } from '@/components/prompt-cover';
 import { Badge, Card, Chip } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { compactNumber, dayLabel, timeLabel } from '@/lib/format';
@@ -51,6 +52,7 @@ function PromptCardBase({
   return (
     <Card onPress={() => onOpen(prompt.id)} accessibilityLabel={prompt.title}>
       {prompt.is_open && cover ? <MediaView item={cover} cover /> : null}
+      {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" /> : null}
       {prompt.is_open ? (
         <Tag live>
           ● Live · {timeLabel(published)}

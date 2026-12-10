@@ -20,3 +20,7 @@ secret = "env(APPLE_CLIENT_SECRET)"
 verify_jwt = false
 [functions.media-cleanup]
 verify_jwt = false
+[functions.content-collect]
+verify_jwt = false
+[functions.content-write]
+verify_jwt = false

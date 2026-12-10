@@ -343,3 +343,92 @@ export function useOwnerStatList(kind: StatKind | undefined, promptId?: string) 
 }
 
 export const useAllScheduledPrompts = () => useOwnerPrompts(['owner', 'scheduled-all'], 'scheduled', 'scheduled_at', true, 100);
+
+/* ------------------------------ automated content ------------------------------ */
+
+export type ContentOverview = {
+  enabled: boolean;
+  auto_publish: boolean;
+  daily_cap: number;
+  published_today: number;
+  queued: number;
+  new_items: number;
+  stock_left: number;
+  sources_on: number;
+  last_collect: string | null;
+};
+export type ContentDraft = {
+  id: string;
+  title: string;
+  body: string | null;
+  category: string | null;
+  poll_options: PollOption[];
+  cover_url: string | null;
+  video_id: string | null;
+  source_name: string | null;
+  origin: 'ai' | 'stock';
+  status: string;
+  created_at: string;
+};
+export type ContentSource = { id: string; kind: string; name: string; handle: string | null; category: string | null; enabled: boolean; last_fetched_at: string | null; last_error: string | null };
+
+export function useContentOverview() {
+  return useQuery({
+    queryKey: ['owner', 'content', 'overview'],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_content_overview');
+      if (error) throw error;
+      return data as ContentOverview;
+    },
+  });
+}
+
+export function useContentDrafts() {
+  return useQuery({
+    queryKey: ['owner', 'content', 'drafts'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_list_content_drafts', { p_status: 'approved', p_limit: 30 });
+      if (error) throw error;
+      return (data ?? []) as ContentDraft[];
+    },
+  });
+}
+
+export function useContentSources() {
+  return useQuery({
+    queryKey: ['owner', 'content', 'sources'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_list_content_sources');
+      if (error) throw error;
+      return (data ?? []) as ContentSource[];
+    },
+  });
+}
+
+export function useContentActions() {
+  const qc = useQueryClient();
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['owner', 'content'] });
+  const setting = useMutation({
+    mutationFn: async (v: { key: string; value: unknown }) => {
+      const { error } = await supabase.rpc('owner_set_content_setting', { p_key: v.key, p_value: v.value });
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+  const reject = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc('owner_review_draft', { p_id: id, p_action: 'reject' });
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+  const source = useMutation({
+    mutationFn: async (v: { id: string; enabled: boolean }) => {
+      const { error } = await supabase.rpc('owner_set_content_source', { p_id: v.id, p_enabled: v.enabled });
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+  return { setting, reject, source };
+}

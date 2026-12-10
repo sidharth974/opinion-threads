@@ -154,6 +154,20 @@ export default function DashboardScreen() {
           )}
         </Card>
 
+        <Card onPress={() => router.push('/content-queue')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text size={14} weight="semibold">
+              Auto content
+            </Text>
+            <Text size={11.5} color="muted">
+              Pause, set the daily limit, see what is queued
+            </Text>
+          </View>
+          <Text size={12} color="accentInk">
+            Open
+          </Text>
+        </Card>
+
         {pendingIdeas.length > 0 ? (
           <Card>
             <Text size={13} weight="semibold" style={{ marginBottom: 4 }}>
