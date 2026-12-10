@@ -17,6 +17,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '@/components/ui/toast';
 import { keys, queryClient } from '@/lib/query';
 import { registerForPush } from '@/lib/push';
+import { useIntroSeen } from '@/lib/intro';
 import { useAutoUpdate } from '@/lib/updates';
 import { AuthProvider, useAuth } from '@/providers/auth-provider';
 import { ProfileProvider, useProfile } from '@/providers/profile-provider';
@@ -30,7 +31,8 @@ function RootStack() {
   const { session, loading: authLoading } = useAuth();
   const { profile, loading: profileLoading, error, isOwner, viewAsUser } = useProfile();
 
-  const ready = !authLoading && !(session && profileLoading);
+  const introSeen = useIntroSeen();
+  const ready = !authLoading && !(session && profileLoading) && introSeen !== null;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -64,15 +66,18 @@ function RootStack() {
   const signedIn = !!session;
   const profileFailed = signedIn && !profile;
   const banned = signedIn && !!profile?.is_banned;
-  const ownerMode = signedIn && !!profile && !banned && isOwner && !viewAsUser;
-  const needsOnboarding = signedIn && !!profile && !banned && !isOwner && !profile.onboarded;
+  const needsOnboarding = signedIn && !!profile && !banned && !profile.onboarded;
+  const ownerMode = signedIn && !!profile && !banned && isOwner && !viewAsUser && !needsOnboarding;
   const userMode = signedIn && !!profile && !banned && !ownerMode && !needsOnboarding;
 
   return (
     <>
       <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade_from_bottom' }}>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!signedIn && !introSeen}>
+          <Stack.Screen name="welcome" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn && !!introSeen}>
           <Stack.Screen name="login" />
         </Stack.Protected>
         <Stack.Protected guard={profileFailed && !!error}>

@@ -174,6 +174,11 @@ export default function ProfileScreen() {
           </View>
         </Card>
 
+        <Pressable accessibilityRole="button" onPress={() => update.mutate({ onboarded: false })} style={{ alignItems: 'center', padding: 6 }}>
+          <Text size={12} color="muted">
+            Replay profile setup
+          </Text>
+        </Pressable>
         <Button label="Sign out" variant="outline" danger onPress={() => void onSignOut()} />
         {!isOwner ? (
           <Pressable accessibilityRole="button" disabled={deleting} onPress={onDelete} style={{ alignItems: 'center', padding: 8 }}>

@@ -151,7 +151,6 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
               accessibilityLabel={`Upvote, ${node.upvotes_count}`}
               accessibilityState={{ selected: node.my_upvote }}
               hitSlop={8}
-              disabled={node.is_mine}
               onPress={() => onUpvote(node.id)}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <ThumbsUp size={14} strokeWidth={1.8} color={node.my_upvote ? colors.accentInk : colors.muted} fill={node.my_upvote ? withAlpha(colors.accent, 0.25) : 'none'} />
@@ -162,11 +161,9 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
             {Object.entries(node.reactions ?? {}).map(([id, n]) => (
               <ReactionChip key={id} emoji={reactionEmoji(id)} count={n} mine={node.my_reaction === id} onPress={() => onReact(node.id, id)} />
             ))}
-            {!node.is_mine ? (
-              <Pressable accessibilityRole="button" accessibilityLabel="Add reaction" hitSlop={8} onPress={() => onPickReaction(node)}>
-                <SmilePlus size={15} strokeWidth={1.8} color={colors.muted} />
-              </Pressable>
-            ) : null}
+            <Pressable accessibilityRole="button" accessibilityLabel="Add reaction" hitSlop={8} onPress={() => onPickReaction(node)}>
+              <SmilePlus size={15} strokeWidth={1.8} color={colors.muted} />
+            </Pressable>
             {canReply && node.depth < MAX_DEPTH ? (
               <Pressable
                 accessibilityRole="button"

@@ -100,6 +100,7 @@ export default function LoginScreen() {
           </Pressable>
         )}
 
+        <Note align="center">New here? Continuing creates your account automatically; returning members are signed straight in.</Note>
         <Note align="center">Comments are anonymous by default. You can change that anytime.</Note>
         {!isSupabaseConfigured ? (
           <Text size={11} color="danger" style={{ textAlign: 'center' }}>

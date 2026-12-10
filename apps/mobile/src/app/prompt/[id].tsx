@@ -182,7 +182,10 @@ export default function ThreadScreen() {
         options={options}
         realName={moderating && item.node.author_id ? names?.[item.node.author_id] : undefined}
         canReply={canComment}
-        onUpvote={(tid) => upvote.mutate(tid, { onError: (e) => toast.show(errorMessage(e), 'error') })}
+        onUpvote={(tid) => {
+          if (item.node.id === tid && item.node.is_mine) return toast.show('You can’t like your own comment, but you can react to it.', 'info');
+          upvote.mutate(tid, { onError: (e) => toast.show(errorMessage(e), 'error') });
+        }}
         onReact={(tid, reaction) => react.mutate({ threadId: tid, reaction }, { onError: (e) => toast.show(errorMessage(e), 'error') })}
         onPickReaction={setReactFor}
         onReply={setReplyTo}
