@@ -1,7 +1,9 @@
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { MediaView } from '@/components/media-view';
 import { FadeRise } from '@/components/ui/motion';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Card, EmptyState, ErrorState, Loading, Segmented } from '@/components/ui/primitives';
@@ -77,9 +79,22 @@ function Comments() {
             <Text size={11.5} color="muted" numberOfLines={1}>
               {c.prompt_title}
             </Text>
-            <Text size={13.5} lineHeight={19}>
-              {c.content}
-            </Text>
+            {c.content ? (
+              <Text size={13.5} lineHeight={19}>
+                {c.content}
+              </Text>
+            ) : null}
+            {(c.media ?? []).map((m) => (
+              <MediaView key={m.id} item={m} />
+            ))}
+            {c.gif_url ? (
+              <Image
+                source={{ uri: c.gif_url }}
+                accessibilityLabel="GIF"
+                style={{ width: Math.min(240, c.gif_width ?? 240), aspectRatio: (c.gif_width ?? 1) / (c.gif_height ?? 1), borderRadius: 12, marginVertical: 4 }}
+                contentFit="cover"
+              />
+            ) : null}
             <Text size={11} color="muted">
               {relativeTime(c.created_at)} · {c.upvotes_count} like{c.upvotes_count === 1 ? '' : 's'}
             </Text>

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { keys } from '@/lib/query';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/auth-provider';
-import type { FeedPrompt, LeaderRow, MyStats, Suggestion } from '@/types/db';
+import type { FeedPrompt, LeaderRow, MediaItem, MyStats, Suggestion } from '@/types/db';
 
 /* ------------------------------ suggestions ------------------------------ */
 
@@ -220,7 +220,18 @@ export function useActivityPrompts(kind: 'votes' | 'saved') {
   });
 }
 
-export type MyComment = { id: string; prompt_id: string; content: string; created_at: string; upvotes_count: number; prompt_title: string };
+export type MyComment = {
+  id: string;
+  prompt_id: string;
+  content: string;
+  created_at: string;
+  upvotes_count: number;
+  prompt_title: string;
+  media: MediaItem[];
+  gif_url: string | null;
+  gif_width: number | null;
+  gif_height: number | null;
+};
 
 export function useMyComments() {
   const { session } = useAuth();
@@ -230,7 +241,7 @@ export function useMyComments() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('thread_feed')
-        .select('id,prompt_id,content,created_at,upvotes_count')
+        .select('id,prompt_id,content,created_at,upvotes_count,media,gif_url,gif_width,gif_height')
         .eq('is_mine', true)
         .eq('state', 'visible')
         .order('created_at', { ascending: false })
