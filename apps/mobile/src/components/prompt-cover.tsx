@@ -13,6 +13,15 @@ const CATEGORY_EMOJI: Record<string, string> = {
   Sports: '🏏', Entertainment: '🎬', Tech: '📱', Money: '💰', College: '🎓', Food: '🍛', Lifestyle: '☕', Comedy: '😂', Science: '🔭',
 };
 
+// YouTube refuses to play (error 153) when the embed is opened as a top-level page with no referrer.
+// Wrapping it in an iframe on a real https origin gives it a valid Referer/origin.
+const EMBED_ORIGIN = 'https://sidharth974.github.io';
+function embedHtml(videoId: string): string {
+  const id = videoId.replace(/[^\w-]/g, '').slice(0, 20);
+  const src = `https://www.youtube.com/embed/${id}?playsinline=1&rel=0&autoplay=1&origin=${encodeURIComponent(EMBED_ORIGIN)}`;
+  return `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></body></html>`;
+}
+
 type Props = Pick<FeedPrompt, 'cover_url' | 'cover_credit' | 'video_id' | 'source_name' | 'source_url' | 'category' | 'auto_kind' | 'title'> & {
   /** `thread` plays the video inline and shows the source link; `card` is a still preview. */
   variant: 'card' | 'thread';
@@ -29,7 +38,8 @@ export function PromptCover(p: Props) {
     playing && p.video_id ? (
       <View style={{ aspectRatio: 16 / 9, borderRadius: 16, overflow: 'hidden', backgroundColor: '#000' }}>
         <WebView
-          source={{ uri: `https://www.youtube.com/embed/${p.video_id}?playsinline=1&rel=0&autoplay=1` }}
+          source={{ html: embedHtml(p.video_id), baseUrl: `${EMBED_ORIGIN}/opinion-threads/` }}
+          originWhitelist={['*']}
           allowsInlineMediaPlayback
           mediaPlaybackRequiresUserAction={false}
           javaScriptEnabled
