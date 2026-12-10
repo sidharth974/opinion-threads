@@ -55,11 +55,13 @@ function PromptCardBase({
         <Tag live>
           ● Live · {timeLabel(published)}
           {prompt.is_guest ? ' · Guest host' : ''}
+          {prompt.edited_at ? ' · Edited' : ''}
         </Tag>
       ) : (
         <Tag>
           {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
           {prompt.is_guest ? ' · Guest host' : ''}
+          {prompt.edited_at ? ' · Edited' : ''}
         </Tag>
       )}
       <Text size={16} weight="semibold" lineHeight={21} style={{ marginTop: 6, marginBottom: 4 }}>

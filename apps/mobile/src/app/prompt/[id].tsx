@@ -31,7 +31,7 @@ import {
 import { REACTIONS } from '@/lib/emoji';
 import { errorMessage } from '@/lib/errors';
 import { useAttachments, type PickMode } from '@/lib/media';
-import { formatBytes } from '@/lib/format';
+import { dayTimeLabel, formatBytes } from '@/lib/format';
 import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
@@ -222,6 +222,11 @@ export default function ThreadScreen() {
       <Text size={15} weight="semibold" lineHeight={20}>
         {prompt.title}
       </Text>
+      {prompt.edited_at ? (
+        <Text size={11} color="muted">
+          Edited {dayTimeLabel(new Date(prompt.edited_at))}
+        </Text>
+      ) : null}
       {prompt.body ? (
         <Text size={12.5} color="muted" lineHeight={18}>
           {prompt.body}

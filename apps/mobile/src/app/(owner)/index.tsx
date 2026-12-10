@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Clock, Eye, FileText, Pencil, Radio, Rocket, Trash2 } from 'lucide-react-native';
+import { Clock, Eye, FileText, MessageSquare, Pencil, Radio, Rocket, Trash2, Lock } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -49,6 +49,7 @@ export default function DashboardScreen() {
   const transition = usePromptTransition();
   const del = useDeletePrompt();
   const [selected, setSelected] = useState<OwnerPrompt | null>(null);
+  const [liveSel, setLiveSel] = useState<OwnerPrompt | null>(null);
 
   const refreshing = stats.isRefetching || scheduled.isRefetching || drafts.isRefetching || live.isRefetching;
   const refresh = () => {
@@ -62,6 +63,11 @@ export default function DashboardScreen() {
     Alert.alert('Publish now?', `"${p.title}" will go live immediately and notify members.`, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Publish', onPress: () => transition.mutate({ id: p.id, status: 'published' }, { onSuccess: () => toast.show('Prompt published'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
+    ]);
+  const closeVoting = (p: OwnerPrompt) =>
+    Alert.alert('Close this prompt?', 'Voting stops and it moves to the archive. Members can still read the discussion.', [
+      { text: 'Keep open', style: 'cancel' },
+      { text: 'Close prompt', style: 'destructive', onPress: () => transition.mutate({ id: p.id, status: 'archived' }, { onSuccess: () => toast.show('Prompt closed'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
     ]);
   const remove = (p: OwnerPrompt) =>
     Alert.alert(p.status === 'scheduled' ? 'Cancel this prompt?' : 'Delete this draft?', 'This cannot be undone.', [
@@ -143,7 +149,7 @@ export default function DashboardScreen() {
               <Pressable
                 key={p.id}
                 accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/prompt/[id]', params: { id: p.id } })}
+                onPress={() => setLiveSel(p)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border }}>
                 <Radio size={18} strokeWidth={1.8} color={colors.ok} />
                 <View style={{ flex: 1 }}>
@@ -169,6 +175,16 @@ export default function DashboardScreen() {
           </Card>
         ) : null}
       </Body>
+
+      <Sheet visible={!!liveSel} onClose={() => setLiveSel(null)} title={liveSel?.title}>
+        {liveSel ? (
+          <>
+            <SheetAction label="Edit title, context or category" icon={Pencil} onPress={() => { const id = liveSel.id; setLiveSel(null); router.push({ pathname: '/compose', params: { id } }); }} />
+            <SheetAction label="Open thread" icon={MessageSquare} onPress={() => { const id = liveSel.id; setLiveSel(null); router.push({ pathname: '/prompt/[id]', params: { id } }); }} />
+            <SheetAction label="Close voting now" icon={Lock} danger onPress={() => { const p = liveSel; setLiveSel(null); closeVoting(p); }} />
+          </>
+        ) : null}
+      </Sheet>
 
       <Sheet visible={!!selected} onClose={() => setSelected(null)} title={selected?.title}>
         {selected ? (

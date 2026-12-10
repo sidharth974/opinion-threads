@@ -315,7 +315,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
             <Button label="Add" compact onPress={addLabel} style={{ paddingHorizontal: 18 }} />
           </View>
         ) : null}
-        {locked ? <Note>Options are locked once a prompt has been published.</Note> : <Note>2–6 options. Tap an option to remove it.</Note>}
+        {locked ? <Note>Options are locked once a prompt has been published, so votes stay fair. Title, context and category can still be edited and members will see an Edited tag.</Note> : <Note>2–6 options. Tap an option to remove it.</Note>}
 
         {!editing ? (
           <>

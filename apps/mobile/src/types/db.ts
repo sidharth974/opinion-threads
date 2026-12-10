@@ -59,6 +59,8 @@ export type FeedPrompt = {
   media: MediaItem[];
   /** Published by a Spotlight guest, not the owner. */
   is_guest?: boolean;
+  /** Set when the wording was changed after publishing. */
+  edited_at?: string | null;
 };
 
 export type OwnerPrompt = {
