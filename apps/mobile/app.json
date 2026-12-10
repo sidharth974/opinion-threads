@@ -68,6 +68,17 @@
       "ios",
       "android"
     ],
-    "newArchEnabled": true
+    "newArchEnabled": true,
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "57880cfb-b5e6-4bfb-a4ec-999aaf068f40"
+      }
+    },
+    "owner": "sidddddddddddddd"
   }
 }
