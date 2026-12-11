@@ -1,6 +1,6 @@
 import { ExternalLink, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react-native';
-import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, Linking, Pressable, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { ActivityIndicator, Animated, Linking, Pressable, useWindowDimensions, View } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { Text } from '@/components/ui/text';
@@ -84,6 +84,7 @@ export function VideoPlayer({ videoId, short }: { videoId: string; short: boolea
 
   const toggle = () => {
     if (!ready) return;
+    poke();
     if (ended) {
       cmd('seek', 0);
       cmd('play');
@@ -103,6 +104,25 @@ export function VideoPlayer({ videoId, short }: { videoId: string; short: boolea
       setScrub(null);
     }
   };
+  const [chrome, setChrome] = useState(true);
+  const [fade] = useState(() => new Animated.Value(1));
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const poke = useCallback(() => {
+    setChrome(true);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    hideTimer.current = setTimeout(() => setChrome(false), 2200);
+  }, []);
+  useEffect(() => () => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+  }, []);
+  useEffect(() => {
+    if (playing && !ended) poke();
+  }, [playing, ended, poke]);
+  const visible = !playing || ended || chrome || scrub != null;
+  useEffect(() => {
+    Animated.timing(fade, { toValue: visible ? 1 : 0, duration: 220, useNativeDriver: true }).start();
+  }, [visible, fade]);
+
   const frac = scrub ?? (time.d > 0 ? time.c / time.d : 0);
 
   if (failed) {
@@ -121,6 +141,9 @@ export function VideoPlayer({ videoId, short }: { videoId: string; short: boolea
     );
   }
 
+  const showChrome = !playing || ended || chrome || scrub != null;
+  const glass = { backgroundColor: 'rgba(0,0,0,0.42)', alignItems: 'center', justifyContent: 'center' } as const;
+
   return (
     <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ height, backgroundColor: '#000', overflow: 'hidden' }}>
       <WebView
@@ -135,41 +158,43 @@ export function VideoPlayer({ videoId, short }: { videoId: string; short: boolea
         onError={() => setFailed(true)}
         style={{ backgroundColor: '#000' }}
       />
-      {/* Our controls: tap anywhere to play/pause. */}
-      <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'} onPress={toggle} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 44, alignItems: 'center', justifyContent: 'center' }}>
+      {/* Tap anywhere: play / pause. The controls fade in on tap and out again while playing. */}
+      <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'} onPress={toggle} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 28 }}>
         {!ready ? (
-          <ActivityIndicator color="#fff" />
-        ) : !playing || ended ? (
-          <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}>
-            {ended ? <RotateCcw size={26} color="#fff" /> : <Play size={28} color="#fff" fill="#fff" />}
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <ActivityIndicator color="#fff" />
           </View>
         ) : null}
-      </Pressable>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 44, backgroundColor: 'rgba(0,0,0,0.62)', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'} onPress={toggle} hitSlop={8}>
-          {playing && !ended ? <Pause size={18} color="#fff" fill="#fff" /> : <Play size={18} color="#fff" fill="#fff" />}
-        </Pressable>
-        <Text size={10.5} style={{ color: '#fff', minWidth: 62 }}>
-          {mmss(scrub != null ? scrub * time.d : time.c)} / {mmss(time.d)}
-        </Text>
-        <View
-          onStartShouldSetResponder={() => true}
-          onResponderGrant={(e) => seekFromX(e.nativeEvent.locationX, false)}
-          onResponderMove={(e) => seekFromX(e.nativeEvent.locationX, false)}
-          onResponderRelease={(e) => seekFromX(e.nativeEvent.locationX, true)}
-          onResponderTerminate={() => setScrub(null)}
-          onLayout={(e) => (trackW.current = Math.max(1, e.nativeEvent.layout.width))}
-          style={{ flex: 1, height: 30, justifyContent: 'center' }}>
-          <View pointerEvents="none" style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.28)' }}>
-            <View pointerEvents="none" style={{ width: `${Math.round(frac * 100)}%`, height: 4, borderRadius: 2, backgroundColor: '#D1FE17' }} />
+        <Animated.View pointerEvents="none" style={{ flex: 1, opacity: fade }}>
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={[glass, { width: 60, height: 60, borderRadius: 30 }]}>
+              {ended ? <RotateCcw size={26} color="#fff" /> : playing ? <Pause size={26} color="#fff" fill="#fff" /> : <Play size={26} color="#fff" fill="#fff" style={{ marginLeft: 3 }} />}
+            </View>
           </View>
+          <View style={[glass, { position: 'absolute', top: 10, left: 10, paddingHorizontal: 10, height: 26, borderRadius: 13 }]}>
+            <Text size={11} style={{ color: '#fff' }}>
+              {mmss(scrub != null ? scrub * time.d : time.c)} / {mmss(time.d)}
+            </Text>
+          </View>
+        </Animated.View>
+      </Pressable>
+      <Animated.View style={{ position: 'absolute', top: 10, right: 10, opacity: fade }} pointerEvents={showChrome ? 'auto' : 'none'}>
+        <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Unmute' : 'Mute'} onPress={toggleMute} hitSlop={8} style={[glass, { width: 34, height: 34, borderRadius: 17 }]}>
+          {muted ? <VolumeX size={17} color="#fff" /> : <Volume2 size={17} color="#fff" />}
+        </Pressable>
+      </Animated.View>
+      {/* Thin progress line, always visible; touch the strip to scrub. */}
+      <View
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={(e) => seekFromX(e.nativeEvent.locationX, false)}
+        onResponderMove={(e) => seekFromX(e.nativeEvent.locationX, false)}
+        onResponderRelease={(e) => seekFromX(e.nativeEvent.locationX, true)}
+        onResponderTerminate={() => setScrub(null)}
+        onLayout={(e) => (trackW.current = Math.max(1, e.nativeEvent.layout.width))}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 28, justifyContent: 'flex-end' }}>
+        <View pointerEvents="none" style={{ height: scrub != null ? 6 : 3, backgroundColor: 'rgba(255,255,255,0.28)' }}>
+          <View style={{ width: `${Math.round(frac * 100)}%`, height: '100%', backgroundColor: '#D1FE17' }} />
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel={muted ? 'Unmute' : 'Mute'} onPress={toggleMute} hitSlop={8}>
-          {muted ? <VolumeX size={18} color="#fff" /> : <Volume2 size={18} color="#fff" />}
-        </Pressable>
-        <Pressable accessibilityRole="link" accessibilityLabel="Open on YouTube" onPress={() => void Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`)} hitSlop={8}>
-          <ExternalLink size={16} color="#fff" />
-        </Pressable>
       </View>
     </View>
   );
