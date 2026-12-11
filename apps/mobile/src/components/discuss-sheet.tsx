@@ -1,18 +1,20 @@
-import { ArrowUp, ChevronRight, MessageCircle } from 'lucide-react-native';
+import { ArrowUp, ChevronRight, Flame, Lock } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 
+import { Avatar } from '@/components/ui/primitives';
 import { Sheet } from '@/components/ui/sheet';
 import { Text } from '@/components/ui/text';
 import { useThreads } from '@/lib/api/threads';
 import { compactNumber } from '@/lib/format';
+import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
-import { withAlpha } from '@/theme/tokens';
 import type { FeedPrompt } from '@/types/db';
 
 /** Read-only peek at a poll's discussion, with a small banner that opens the full thread (vote, reply, react). */
 export function DiscussSheet({ prompt, onClose, onJoin }: { prompt: FeedPrompt; onClose: () => void; onJoin: () => void }) {
   const { colors } = useTheme();
+  const { profile } = useProfile();
   const threads = useThreads(prompt.id);
   const top = useMemo(
     () =>
@@ -22,23 +24,35 @@ export function DiscussSheet({ prompt, onClose, onJoin }: { prompt: FeedPrompt; 
         .slice(0, 30),
     [threads.data],
   );
+  const visible = useMemo(() => (threads.data ?? []).filter((r) => r.state === 'visible' && !r.is_hidden), [threads.data]);
+  const total = threads.data ? visible.length : prompt.comment_count;
+  const people = useMemo(() => [...new Set(visible.map((r) => r.author_label ?? ''))].filter(Boolean), [visible]);
   const labelOf = (id: string | null) => prompt.poll_options.find((o) => o.id === id)?.label ?? null;
 
-  const bannerText = !prompt.is_open ? 'Voting is closed · open the full thread' : prompt.my_vote ? 'Join the conversation' : 'Vote to join the conversation';
+  const joinText = !prompt.is_open ? 'Voting is closed. See the full thread' : prompt.my_vote ? 'Add your take…' : 'Vote first, then add your take';
+  const hook = people.length > 1 ? `${people.length} people are debating this right now` : people.length === 1 ? 'The debate has started. Make it two' : 'Nobody has weighed in yet. Start the debate';
 
   return (
-    <Sheet visible onClose={onClose} title={`Discussion · ${compactNumber(prompt.comment_count)} comments`}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={bannerText}
-        onPress={onJoin}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 10, marginBottom: 8, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, backgroundColor: withAlpha(colors.accent, 0.18) }}>
-        <MessageCircle size={17} color={colors.accentInk} />
-        <Text size={13} weight="semibold" color="accentInk" style={{ flex: 1 }}>
-          {bannerText}
-        </Text>
-        <ChevronRight size={17} color={colors.accentInk} />
-      </Pressable>
+    <Sheet visible onClose={onClose} title={`Discussion · ${compactNumber(total)} ${total === 1 ? 'comment' : 'comments'}`}>
+      <View style={{ marginHorizontal: 10, marginBottom: 10, gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Flame size={15} color={colors.accentInk} />
+          <Text size={12.5} weight="semibold" color="accentInk" style={{ flex: 1 }}>
+            {hook}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={joinText}
+          onPress={onJoin}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, paddingLeft: 8, paddingRight: 14, borderRadius: 999, backgroundColor: colors.surface2, borderWidth: 1, borderColor: prompt.my_vote || !prompt.is_open ? colors.border : colors.accent }}>
+          {profile ? <Avatar seed={profile.anon_handle} size={30} emoji={profile.avatar_emoji} color={profile.avatar_color} /> : null}
+          <Text size={13.5} color="muted" style={{ flex: 1 }}>
+            {joinText}
+          </Text>
+          {prompt.is_open && !prompt.my_vote ? <Lock size={15} color={colors.muted} /> : <ChevronRight size={17} color={colors.muted} />}
+        </Pressable>
+      </View>
       {threads.isLoading ? (
         <View style={{ padding: 24 }}>
           <ActivityIndicator color={colors.accentInk} />
@@ -50,7 +64,8 @@ export function DiscussSheet({ prompt, onClose, onJoin }: { prompt: FeedPrompt; 
       ) : (
         top.map((r) => (
           <View key={r.id} style={{ paddingHorizontal: 14, paddingVertical: 10, gap: 3, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Avatar seed={r.author_label ?? 'member'} size={24} emoji={r.author_emoji} color={r.author_avatar_color} />
               <Text size={12} weight="semibold">
                 {r.author_label ?? 'Member'}
               </Text>

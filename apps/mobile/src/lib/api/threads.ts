@@ -109,6 +109,7 @@ export function usePostThread(promptId: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.threads(promptId) });
       void qc.invalidateQueries({ queryKey: keys.prompt(promptId) });
+      void qc.invalidateQueries({ queryKey: keys.feedAll }); // the feed card's comment count
       void qc.invalidateQueries({ queryKey: keys.streak });
     },
   });
@@ -192,6 +193,7 @@ export function useDeleteThread(promptId: string) {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: keys.threads(promptId) });
       void qc.invalidateQueries({ queryKey: keys.prompt(promptId) });
+      void qc.invalidateQueries({ queryKey: keys.feedAll });
     },
   });
 }

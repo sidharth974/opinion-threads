@@ -1,13 +1,14 @@
-import { MessageSquare, Users } from 'lucide-react-native';
+import { MessageSquare, MessagesSquare, Users } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { MediaView } from '@/components/media-view';
 import { PollBars } from '@/components/poll-bars';
 import { PromptCover } from '@/components/prompt-cover';
-import { Badge } from '@/components/ui/primitives';
+import { Avatar, Badge } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { compactNumber, dayLabel, timeLabel } from '@/lib/format';
+import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
 import type { FeedPrompt } from '@/types/db';
 
@@ -30,31 +31,35 @@ function PromptCardBase({
   active?: boolean;
 }) {
   const { colors } = useTheme();
+  const { profile } = useProfile();
   const published = new Date(prompt.published_at);
   const cover = prompt.media[0];
   const myOption = prompt.poll_options.find((o) => o.id === prompt.my_vote);
 
   return (
     <View style={{ backgroundColor: colors.surface, paddingBottom: 14 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        {prompt.is_open ? (
-          <Tag live>
-            ● Live · {timeLabel(published)}
-            {prompt.is_guest ? ' · Guest host' : ''}
-            {prompt.edited_at ? ' · Edited' : ''}
-          </Tag>
-        ) : (
-          <Tag>
-            {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
-            {prompt.is_guest ? ' · Guest host' : ''}
-            {prompt.edited_at ? ' · Edited' : ''}
-          </Tag>
-        )}
-        {prompt.category ? (
-          <Text size={11} color="muted" style={{ marginLeft: 'auto' }}>
-            {prompt.category}
+      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+          <MessagesSquare size={19} strokeWidth={2} color="#101010" />
+        </View>
+        <View style={{ flex: 1, gap: 1 }}>
+          <Text size={13.5} weight="semibold" numberOfLines={1}>
+            {prompt.is_guest ? 'Guest host' : 'Opinion Threads'}
           </Text>
-        ) : null}
+          {prompt.is_open ? (
+            <Tag live>
+              ● Live · {timeLabel(published)}
+              {prompt.category ? ` · ${prompt.category}` : ''}
+              {prompt.edited_at ? ' · Edited' : ''}
+            </Tag>
+          ) : (
+            <Tag>
+              {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
+              {prompt.category ? ` · ${prompt.category}` : ''}
+              {prompt.edited_at ? ' · Edited' : ''}
+            </Tag>
+          )}
+        </View>
       </Pressable>
       {prompt.is_open && cover ? <MediaView item={cover} bleed autoplay={active} muted /> : null}
       {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" active={active} onPressCover={() => onOpen(prompt.id)} /> : null}
@@ -93,6 +98,18 @@ function PromptCardBase({
           </View>
         ) : null}
       </View>
+      {prompt.is_open && profile ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Add your take"
+          onPress={() => (onDiscuss ?? onOpen)(prompt.id)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginTop: 12 }}>
+          <Avatar seed={profile.anon_handle} size={26} emoji={profile.avatar_emoji} color={profile.avatar_color} />
+          <Text size={13} color="muted">
+            {prompt.my_vote ? 'Add your take…' : 'Vote, then add your take…'}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
