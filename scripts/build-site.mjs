@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const iconDir = join(root, 'apps/mobile/node_modules/lucide-react-native/dist/esm/icons');
-const logoPath = 'M287 216 H738 A72 72 0 0 1 810 288 V606 A72 72 0 0 1 738 678 H345 L215 808 V288 A72 72 0 0 1 287 216 Z M288 289 H585 L413 461 V605 H288 Z M737 289 V605 H421 Z';
+const logoBubbles = ['M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z', 'M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1'];
 
 function icon(name) {
   let src = readFileSync(join(iconDir, `${name}.mjs`), 'utf8');
@@ -22,7 +22,7 @@ function icon(name) {
     .join('');
   return `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
-const logo = `<svg class="logo" viewBox="215 216 595 592" aria-hidden="true"><path fill="#D1FE17" fill-rule="evenodd" d="${logoPath}"/></svg>`;
+const logo = `<svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#D1FE17"/><g transform="translate(6 6) scale(0.5)" fill="none" stroke="#101010" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${logoBubbles.map((d) => `<path d="${d}"/>`).join('')}</g></svg>`;
 
 for (const f of readdirSync(join(root, 'docs/src')).filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(join(root, 'docs/src', f), 'utf8')

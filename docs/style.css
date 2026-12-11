@@ -23,8 +23,8 @@ h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0}
 .nav{position:sticky;top:0;z-index:10;background:rgba(246,247,250,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--text);text-decoration:none;letter-spacing:-.01em}
-.mark{width:34px;height:34px;border-radius:10px;background:var(--dark);display:grid;place-items:center}
-.mark .logo{width:20px;height:20px}
+.mark{width:34px;height:34px;display:grid;place-items:center}
+.mark .logo{width:34px;height:34px}
 .nav nav{margin-left:auto;display:flex;align-items:center;gap:22px}
 .nav nav a.link{color:var(--text2);text-decoration:none;font-size:14px;font-weight:500}
 .nav nav a.link:hover{color:var(--text)}

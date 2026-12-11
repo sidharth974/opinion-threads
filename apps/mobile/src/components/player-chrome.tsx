@@ -93,7 +93,7 @@ export function PlayerChrome({
               {ended ? <RotateCcw size={26} color="#fff" /> : playing ? <Pause size={26} color="#fff" fill="#fff" /> : <Play size={26} color="#fff" fill="#fff" style={{ marginLeft: 3 }} />}
             </View>
           </View>
-          <View style={[glass, { position: 'absolute', top: 10, left: 10, paddingHorizontal: 10, height: 26, borderRadius: 13 }]}>
+          <View style={[glass, { position: 'absolute', bottom: 36, left: 10, paddingHorizontal: 10, height: 26, borderRadius: 13 }]}>
             <Text size={11} style={{ color: '#fff' }}>
               {mmss(scrub != null ? scrub * duration : current)} / {mmss(duration)}
             </Text>

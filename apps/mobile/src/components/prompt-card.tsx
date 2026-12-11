@@ -1,7 +1,8 @@
-import { MessageSquare, MessagesSquare, Users } from 'lucide-react-native';
+import { MessageSquare, Users } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { Logo } from '@/components/logo';
 import { MediaView } from '@/components/media-view';
 import { PollBars } from '@/components/poll-bars';
 import { PromptCover } from '@/components/prompt-cover';
@@ -34,35 +35,40 @@ function PromptCardBase({
   const { profile } = useProfile();
   const published = new Date(prompt.published_at);
   const cover = prompt.media[0];
+  const hasMedia = prompt.is_open && (!!cover || !!prompt.cover_url || !!prompt.auto_kind);
+  const statusLine = prompt.is_open
+    ? `● Live · ${timeLabel(published)}${prompt.category ? ` · ${prompt.category}` : ''}${prompt.edited_at ? ' · Edited' : ''}`
+    : `${prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}${prompt.category ? ` · ${prompt.category}` : ''}${prompt.edited_at ? ' · Edited' : ''}`;
   const myOption = prompt.poll_options.find((o) => o.id === prompt.my_vote);
 
   return (
     <View style={{ backgroundColor: colors.surface, paddingBottom: 14 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
-          <MessagesSquare size={19} strokeWidth={2} color="#101010" />
+      {!hasMedia ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 14, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Logo size={38} />
+          <View style={{ flex: 1, gap: 1 }}>
+            <Text size={13.5} weight="semibold" numberOfLines={1}>
+              {prompt.is_guest ? 'Guest host' : 'Opinion Threads'}
+            </Text>
+            {prompt.is_open ? <Tag live>{statusLine}</Tag> : <Tag>{statusLine}</Tag>}
+          </View>
+        </Pressable>
+      ) : (
+        <View>
+          {cover ? <MediaView item={cover} bleed autoplay={active} muted /> : <PromptCover {...prompt} variant="card" active={active} onPressCover={() => onOpen(prompt.id)} />}
+          {/* Logo and live status, translucent over the picture (no name). */}
+          <View pointerEvents="none" style={{ position: 'absolute', top: 10, left: 10, right: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={{ opacity: 0.92 }}>
+              <Logo size={32} />
+            </View>
+            <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'center', flexShrink: 1 }}>
+              <Text size={11} weight="semibold" numberOfLines={1} style={{ color: '#fff' }}>
+                {statusLine}
+              </Text>
+            </View>
+          </View>
         </View>
-        <View style={{ flex: 1, gap: 1 }}>
-          <Text size={13.5} weight="semibold" numberOfLines={1}>
-            {prompt.is_guest ? 'Guest host' : 'Opinion Threads'}
-          </Text>
-          {prompt.is_open ? (
-            <Tag live>
-              ● Live · {timeLabel(published)}
-              {prompt.category ? ` · ${prompt.category}` : ''}
-              {prompt.edited_at ? ' · Edited' : ''}
-            </Tag>
-          ) : (
-            <Tag>
-              {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
-              {prompt.category ? ` · ${prompt.category}` : ''}
-              {prompt.edited_at ? ' · Edited' : ''}
-            </Tag>
-          )}
-        </View>
-      </Pressable>
-      {prompt.is_open && cover ? <MediaView item={cover} bleed autoplay={active} muted /> : null}
-      {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" active={active} onPressCover={() => onOpen(prompt.id)} /> : null}
+      )}
       <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 16, paddingTop: 12 }}>
         <Text size={17} weight="semibold" lineHeight={22}>
           {prompt.title}
