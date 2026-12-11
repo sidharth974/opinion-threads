@@ -8,7 +8,7 @@ const get = (url: string, headers: Record<string, string> = {}) =>
   fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(12_000) });
 
 type Source = { id: string; kind: string; name: string; url: string | null; handle: string | null; channel_id: string | null; category: string | null; fetch_every_minutes: number; last_fetched_at: string | null; fail_count: number };
-type Item = { external_id: string; title: string; url: string | null; summary: string | null; thumbnail_url: string | null; video_id: string | null; credit: string | null; published_at: string | null };
+type Item = { external_id: string; title: string; url: string | null; summary: string | null; thumbnail_url: string | null; video_id: string | null; video_short?: boolean; credit: string | null; published_at: string | null };
 
 const toIso = (s: string | null) => {
   if (!s) return null;
@@ -82,6 +82,17 @@ async function fromHackerNews(): Promise<Item[]> {
   return out;
 }
 
+/** A Short stays on /shorts/<id>; a normal video is redirected to /watch. */
+async function isShort(id: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://www.youtube.com/shorts/${id}`, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(8_000), headers: { 'User-Agent': 'Mozilla/5.0' } });
+    await res.body?.cancel();
+    return res.url.includes('/shorts/');
+  } catch {
+    return false;
+  }
+}
+
 async function fromYouTube(s: Source, db: ReturnType<typeof admin>): Promise<Item[]> {
   const key = Deno.env.get('YOUTUBE_API_KEY');
   if (!key) throw new Error('no_youtube_key');
@@ -119,6 +130,7 @@ async function fromYouTube(s: Source, db: ReturnType<typeof admin>): Promise<Ite
       summary: null,
       thumbnail_url: isAllowedCover(thumb) ? thumb : null,
       video_id: v.id,
+      video_short: await isShort(v.id),
       credit: v.snippet?.channelTitle ?? s.name,
       published_at: v.snippet?.publishedAt ?? null,
     });
@@ -165,6 +177,7 @@ Deno.serve(async (req) => {
           category: s.category,
           thumbnail_url: it.thumbnail_url,
           video_id: it.video_id,
+          video_short: it.video_short ?? false,
           credit: it.credit,
           published_at: it.published_at,
           status: hit ? 'skipped' : 'new',

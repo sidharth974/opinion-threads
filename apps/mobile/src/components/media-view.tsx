@@ -18,7 +18,7 @@ export function mediaRatio(item: Pick<MediaItem, 'width' | 'height'>): number {
   return Math.min(2.2, Math.max(0.75, item.width / item.height));
 }
 
-export function MediaView({ item, cover }: { item: MediaItem; cover?: boolean }) {
+export function MediaView({ item, cover, bleed }: { item: MediaItem; cover?: boolean; bleed?: boolean }) {
   const [measured, setMeasured] = useState<number | null>(null);
   const aspectRatio = item.width && item.height ? mediaRatio(item) : measured ?? mediaRatio(item);
   const onLoad = (e: { source: { width: number; height: number } }) => {
@@ -29,7 +29,9 @@ export function MediaView({ item, cover }: { item: MediaItem; cover?: boolean })
   const thumb = useMediaUrl(item.bucket, item.thumb_path);
   const [playing, setPlaying] = useState(false);
 
-  const frame: ViewStyle = cover
+  const frame: ViewStyle = bleed
+    ? { aspectRatio, overflow: 'hidden', backgroundColor: url ? 'transparent' : colors.surface2 }
+    : cover
     ? { aspectRatio, marginHorizontal: -14, marginTop: -14, marginBottom: 10, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden', backgroundColor: url ? 'transparent' : colors.surface2 }
     : { aspectRatio, marginVertical: 6, borderRadius: radius.media, overflow: 'hidden', backgroundColor: url ? 'transparent' : colors.surface2 };
 

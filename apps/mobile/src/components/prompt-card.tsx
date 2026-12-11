@@ -1,15 +1,17 @@
 import { MessageSquare, Users } from 'lucide-react-native';
 import { memo } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { MediaView } from '@/components/media-view';
+import { PollBars } from '@/components/poll-bars';
 import { PromptCover } from '@/components/prompt-cover';
-import { Badge, Card, Chip } from '@/components/ui/primitives';
+import { Badge } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { compactNumber, dayLabel, timeLabel } from '@/lib/format';
 import { useTheme } from '@/theme/theme-provider';
 import type { FeedPrompt } from '@/types/db';
 
+/** Instagram-style post: full-width, edge-to-edge media, then the question and a simple tap-to-vote list. */
 function PromptCardBase({
   prompt,
   onOpen,
@@ -26,69 +28,68 @@ function PromptCardBase({
   const cover = prompt.media[0];
   const myOption = prompt.poll_options.find((o) => o.id === prompt.my_vote);
 
-  const meta = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Users size={14} strokeWidth={1.8} color={colors.muted} />
-        <Text size={11} color="muted">
-          {compactNumber(prompt.vote_count)}
-          {prompt.is_open ? ' votes' : ''}
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <MessageSquare size={14} strokeWidth={1.8} color={colors.muted} />
-        <Text size={11} color="muted">
-          {compactNumber(prompt.comment_count)}
-        </Text>
-      </View>
-      {!prompt.is_open && myOption ? (
-        <View style={{ marginLeft: 'auto' }}>
-          <Badge label={`You voted · ${myOption.label}`} tone="pub" />
-        </View>
-      ) : null}
-    </View>
-  );
-
   return (
-    <Card onPress={() => onOpen(prompt.id)} accessibilityLabel={prompt.title}>
-      {prompt.is_open && cover ? <MediaView item={cover} cover /> : null}
-      {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" /> : null}
+    <View style={{ backgroundColor: colors.surface, paddingBottom: 14 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          {prompt.is_open ? (
+            <Tag live>
+              ● Live · {timeLabel(published)}
+              {prompt.is_guest ? ' · Guest host' : ''}
+              {prompt.edited_at ? ' · Edited' : ''}
+            </Tag>
+          ) : (
+            <Tag>
+              {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
+              {prompt.is_guest ? ' · Guest host' : ''}
+              {prompt.edited_at ? ' · Edited' : ''}
+            </Tag>
+          )}
+          {prompt.category ? (
+            <Text size={11} color="muted" style={{ marginLeft: 'auto' }}>
+              {prompt.category}
+            </Text>
+          ) : null}
+        </View>
+        {prompt.is_open && cover ? <MediaView item={cover} bleed /> : null}
+        {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" /> : null}
+        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+          <Text size={17} weight="semibold" lineHeight={22}>
+            {prompt.title}
+          </Text>
+          {prompt.is_open && prompt.body ? (
+            <Text size={13} color="muted" lineHeight={18} numberOfLines={2} style={{ marginTop: 4 }}>
+              {prompt.body}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
       {prompt.is_open ? (
-        <Tag live>
-          ● Live · {timeLabel(published)}
-          {prompt.is_guest ? ' · Guest host' : ''}
-          {prompt.edited_at ? ' · Edited' : ''}
-        </Tag>
-      ) : (
-        <Tag>
-          {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
-          {prompt.is_guest ? ' · Guest host' : ''}
-          {prompt.edited_at ? ' · Edited' : ''}
-        </Tag>
-      )}
-      <Text size={16} weight="semibold" lineHeight={21} style={{ marginTop: 6, marginBottom: 4 }}>
-        {prompt.title}
-      </Text>
-      {prompt.is_open && prompt.body ? (
-        <Text size={12.5} color="muted" lineHeight={18} numberOfLines={2}>
-          {prompt.body}
-        </Text>
-      ) : null}
-      {prompt.is_open ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          {prompt.poll_options.map((o) => (
-            <Chip
-              key={o.id}
-              label={o.label}
-              selected={prompt.my_vote === o.id}
-              disabled={voting}
-              onPress={() => onVote(prompt.id, o.id)}
-            />
-          ))}
+        <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
+          <PollBars options={prompt.poll_options} myVote={prompt.my_vote} showResults={false} disabled={voting} onSelect={(id) => onVote(prompt.id, id)} />
         </View>
       ) : null}
-      {meta}
-    </Card>
+      <View style={{ paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <Users size={15} strokeWidth={1.8} color={colors.muted} />
+          <Text size={12} color="muted">
+            {compactNumber(prompt.vote_count)}
+            {prompt.is_open ? ' votes' : ''}
+          </Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open discussion" onPress={() => onOpen(prompt.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <MessageSquare size={15} strokeWidth={1.8} color={colors.muted} />
+          <Text size={12} color="muted">
+            {compactNumber(prompt.comment_count)} · Discuss
+          </Text>
+        </Pressable>
+        {!prompt.is_open && myOption ? (
+          <View style={{ marginLeft: 'auto' }}>
+            <Badge label={`You voted · ${myOption.label}`} tone="pub" />
+          </View>
+        ) : null}
+      </View>
+    </View>
   );
 }
 

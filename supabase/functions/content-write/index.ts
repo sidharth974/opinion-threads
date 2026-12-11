@@ -146,6 +146,7 @@ Deno.serve(async (req) => {
       cover_url: cover,
       cover_credit: coverCredit,
       video_id: it.video_id ?? null,
+      video_short: it.video_short ?? false,
       source_name: it.credit ?? null,
       source_url: typeof it.url === 'string' && it.url.startsWith('https://') ? it.url : null,
       origin: 'ai',

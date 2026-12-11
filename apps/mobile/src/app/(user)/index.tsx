@@ -89,10 +89,10 @@ export default function FeedScreen() {
           const el = index === 0 ? <TourTarget id="prompt">{card}</TourTarget> : card;
           return index < 7 ? <FadeRise index={index}>{el}</FadeRise> : el;
         }}
-        ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
-        contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 4, paddingBottom: 24 }}
+        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: 24 }}
         ListHeaderComponent={
-          <View>
+          <View style={{ paddingHorizontal: 14 }}>
             <SpotlightBanner />
             {(categories.data?.length ?? 0) > 0 ? (
               <TourTarget id="filters">

@@ -66,6 +66,8 @@ export type FeedPrompt = {
   cover_url?: string | null;
   cover_credit?: string | null;
   video_id?: string | null;
+  /** The video is a portrait YouTube Short (the player is sized accordingly). */
+  video_short?: boolean;
   source_name?: string | null;
   source_url?: string | null;
   auto_kind?: 'daily' | 'quick' | null;

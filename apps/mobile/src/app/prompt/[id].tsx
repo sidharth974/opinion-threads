@@ -268,7 +268,11 @@ export default function ThreadScreen() {
       {prompt.media.map((m) => (
         <MediaView key={m.id} item={m} />
       ))}
-      {prompt.media.length === 0 ? <PromptCover {...prompt} variant="thread" /> : null}
+      {prompt.media.length === 0 ? (
+        <View style={{ marginHorizontal: -14 }}>
+          <PromptCover {...prompt} variant="thread" />
+        </View>
+      ) : null}
       <Text size={15} weight="semibold" lineHeight={20}>
         {prompt.title}
       </Text>
