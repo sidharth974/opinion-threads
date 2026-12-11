@@ -123,6 +123,10 @@ async function fromYouTube(s: Source, db: ReturnType<typeof admin>): Promise<Ite
     if (secs === 0 || secs > 180) continue;
     const th = v.snippet?.thumbnails ?? {};
     const thumb = th.maxres?.url ?? th.standard?.url ?? th.high?.url ?? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+    const short = await isShort(v.id);
+    // Normal (landscape) videos play YouTube ads and an "Up next" screen in any embed and that cannot be turned off,
+    // so by default only Shorts are collected. Set YT_SHORTS_ONLY=false to bring landscape clips back.
+    if (!short && (Deno.env.get('YT_SHORTS_ONLY') ?? 'true') !== 'false') continue;
     out.push({
       external_id: v.id,
       title: String(v.snippet?.title ?? '').slice(0, 200),
@@ -130,7 +134,7 @@ async function fromYouTube(s: Source, db: ReturnType<typeof admin>): Promise<Ite
       summary: null,
       thumbnail_url: isAllowedCover(thumb) ? thumb : null,
       video_id: v.id,
-      video_short: await isShort(v.id),
+      video_short: short,
       credit: v.snippet?.channelTitle ?? s.name,
       published_at: v.snippet?.publishedAt ?? null,
     });

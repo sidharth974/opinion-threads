@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { ExternalLink } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Linking, Pressable, useWindowDimensions, View } from 'react-native';
@@ -48,13 +49,14 @@ export function useVideoHeight(width: number, short: boolean): number {
  * Inline YouTube player in our own UI. Sizes itself to the video's shape; a Short is loaded in a landscape frame and
  * cropped to its portrait picture, so YouTube's Shorts overlay (logo, like, share) never appears.
  */
-export function VideoPlayer({ videoId, short, autoPlay = true, startMuted = false }: { videoId: string; short: boolean; autoPlay?: boolean; startMuted?: boolean }) {
+export function VideoPlayer({ videoId, short, poster, autoPlay = true, startMuted = false }: { videoId: string; short: boolean; /** Thumbnail shown until the video starts and after it ends (hides YouTube's end screen). */ poster?: string | null; autoPlay?: boolean; startMuted?: boolean }) {
   const web = useRef<ComponentRef<typeof WebView>>(null);
   const [cw, setCw] = useState(0);
   const ch = useVideoHeight(cw || 360, short);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(startMuted);
   const [failed, setFailed] = useState(false);
   const [time, setTime] = useState({ c: 0, d: 0 });
@@ -71,7 +73,10 @@ export function VideoPlayer({ videoId, short, autoPlay = true, startMuted = fals
       else if (m.t === 'state') {
         setPlaying(m.s === 1 || m.s === 3);
         setEnded(m.s === 0);
-        if (m.s === 1) setReady(true);
+        if (m.s === 1) {
+          setReady(true);
+          setStarted(true);
+        }
       } else if (m.t === 'time') setTime({ c: m.c ?? 0, d: m.d ?? 0 });
       else if (m.t === 'error') setFailed(true);
     } catch {
@@ -116,6 +121,11 @@ export function VideoPlayer({ videoId, short, autoPlay = true, startMuted = fals
           style={{ flex: 1, backgroundColor: '#000' }}
         />
       </View>
+      {poster && (!started || ended) ? (
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: frameLeft, width: frameW, height: ch, backgroundColor: '#000' }}>
+          <Image source={{ uri: poster }} contentFit="cover" style={{ width: '100%', height: '100%' }} />
+        </View>
+      ) : null}
       <PlayerChrome
         ready={ready}
         playing={playing}

@@ -37,7 +37,7 @@ export function PromptCover(p: Props) {
 
   const visual = p.cover_url ? (
     p.video_id && (thread || p.active) ? (
-      <VideoPlayer videoId={p.video_id} short={short} autoPlay startMuted={!thread} />
+      <VideoPlayer videoId={p.video_id} short={short} poster={p.cover_url} autoPlay startMuted={!thread} />
     ) : (
       <Pressable accessibilityRole="button" accessibilityLabel={p.title} disabled={!p.onPressCover} onPress={p.onPressCover} style={{ backgroundColor: '#000' }}>
         <Image

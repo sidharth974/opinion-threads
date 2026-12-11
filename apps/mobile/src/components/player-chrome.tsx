@@ -83,11 +83,11 @@ export function PlayerChrome({
         }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 28 }}>
         {!ready ? (
-          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
             <ActivityIndicator color="#fff" />
           </View>
         ) : null}
-        <Animated.View pointerEvents="none" style={{ flex: 1, opacity: fade }}>
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: fade }}>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <View style={[glass, { width: 60, height: 60, borderRadius: 30 }]}>
               {ended ? <RotateCcw size={26} color="#fff" /> : playing ? <Pause size={26} color="#fff" fill="#fff" /> : <Play size={26} color="#fff" fill="#fff" style={{ marginLeft: 3 }} />}
