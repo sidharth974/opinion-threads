@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
-import { useVideoPlayer, VideoView } from 'expo-video';
 import { Download, FileText, Music, Play } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, View, type ViewStyle } from 'react-native';
 
+import { NativeVideo } from '@/components/native-video';
 import { Text } from '@/components/ui/text';
 import { useMediaUrl } from '@/lib/api/media-url';
 import { formatBytes, formatDuration } from '@/lib/format';
@@ -18,7 +18,7 @@ export function mediaRatio(item: Pick<MediaItem, 'width' | 'height'>): number {
   return Math.min(2.2, Math.max(0.75, item.width / item.height));
 }
 
-export function MediaView({ item, cover, bleed }: { item: MediaItem; cover?: boolean; bleed?: boolean }) {
+export function MediaView({ item, cover, bleed, autoplay, muted }: { item: MediaItem; cover?: boolean; bleed?: boolean; /** Start playing as soon as it is on screen (feed: the post in view). */ autoplay?: boolean; /** Autoplay without sound (feed). */ muted?: boolean }) {
   const [measured, setMeasured] = useState<number | null>(null);
   const aspectRatio = item.width && item.height ? mediaRatio(item) : measured ?? mediaRatio(item);
   const onLoad = (e: { source: { width: number; height: number } }) => {
@@ -86,8 +86,8 @@ export function MediaView({ item, cover, bleed }: { item: MediaItem; cover?: boo
 
   return (
     <View style={frame}>
-      {playing && url ? (
-        <InlineVideo url={url} />
+      {(playing || autoplay) && url ? (
+        <NativeVideo url={url} startMuted={!playing && !!muted} />
       ) : (
         <Pressable accessibilityRole="button" accessibilityLabel="Play video" onPress={() => setPlaying(true)} style={{ flex: 1 }}>
           {thumb ? <Image source={{ uri: thumb }} style={{ flex: 1 }} contentFit="contain" /> : null}
@@ -118,12 +118,4 @@ export function MediaView({ item, cover, bleed }: { item: MediaItem; cover?: boo
       )}
     </View>
   );
-}
-
-function InlineVideo({ url }: { url: string }) {
-  const player = useVideoPlayer({ uri: url }, (p) => {
-    p.loop = false;
-    p.play();
-  });
-  return <VideoView player={player} style={{ flex: 1 }} contentFit="contain" nativeControls />;
 }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import { NotificationBell } from '@/components/notification-bell';
+import { DiscussSheet } from '@/components/discuss-sheet';
 import { PromptCard } from '@/components/prompt-card';
 import { SpotlightBanner } from '@/components/spotlight-banner';
 import { StreakButton } from '@/components/streak';
@@ -27,6 +28,8 @@ export default function FeedScreen() {
   const { colors } = useTheme();
   const { isOwner, setViewAsUser } = useProfile();
   const [category, setCategory] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [discuss, setDiscuss] = useState<FeedPrompt | null>(null);
 
   const { offer } = useTour();
   const feed = useFeed(category);
@@ -47,6 +50,12 @@ export default function FeedScreen() {
   }, [prompts]);
 
   const open = useCallback((id: string) => router.push({ pathname: '/prompt/[id]', params: { id } }), [router]);
+  // Autoplay: the first post that is mostly on screen and has a video plays (muted), like Instagram.
+  const viewability = useMemo(() => ({ itemVisiblePercentThreshold: 60 }), []);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: FeedPrompt; isViewable: boolean }[] }) => {
+    const hit = viewableItems.find((v) => v.isViewable && v.item.is_open && (v.item.video_id || v.item.media[0]?.kind === 'video'));
+    setActiveId(hit?.item.id ?? null);
+  }, []);
   const onVote = useCallback(
     (promptId: string, option: string) => {
       vote.mutate({ promptId, option }, { onError: (e) => toast.show(errorMessage(e), 'error') });
@@ -85,10 +94,13 @@ export default function FeedScreen() {
         data={prompts}
         keyExtractor={(p) => p.id}
         renderItem={({ item, index }) => {
-          const card = <PromptCard prompt={item} onOpen={open} onVote={onVote} voting={vote.isPending && vote.variables?.promptId === item.id} />;
+          const card = <PromptCard prompt={item} active={item.id === activeId} onOpen={open} onVote={onVote} onDiscuss={() => setDiscuss(item)} voting={vote.isPending && vote.variables?.promptId === item.id} />;
           const el = index === 0 ? <TourTarget id="prompt">{card}</TourTarget> : card;
           return index < 7 ? <FadeRise index={index}>{el}</FadeRise> : el;
         }}
+        viewabilityConfig={viewability}
+        onViewableItemsChanged={onViewable}
+        extraData={activeId}
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         contentContainerStyle={{ paddingTop: 4, paddingBottom: 24 }}
         ListHeaderComponent={
@@ -126,6 +138,17 @@ export default function FeedScreen() {
           )
         }
       />
+      {discuss ? (
+        <DiscussSheet
+          prompt={discuss}
+          onClose={() => setDiscuss(null)}
+          onJoin={() => {
+            const id = discuss.id;
+            setDiscuss(null);
+            open(id);
+          }}
+        />
+      ) : null}
     </Screen>
   );
 }

@@ -140,7 +140,7 @@ export default function ProfileScreen() {
         </View>
 
         {lv ? (
-          <Card onPress={() => setSheet('progress')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Card bleed onPress={() => setSheet('progress')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
               <Text size={17} weight="bold" style={{ color: colors.onAccent }}>
                 {lv.index}
@@ -168,7 +168,7 @@ export default function ProfileScreen() {
           </Card>
         ) : null}
 
-        <Card style={{ paddingVertical: 2 }}>
+        <Card bleed style={{ paddingVertical: 2 }}>
           <Row icon={Trophy} title="Stats and badges" value={stats ? `${stats.votes} votes` : undefined} onPress={() => setSheet('progress')} />
           <Row icon={History} title="My activity" value="Saved, votes, comments" onPress={() => router.push('/activity')} />
           <Row icon={EyeOff} title="Privacy" value={showName ? 'Name shown' : 'Anonymous'} onPress={() => setSheet('privacy')} />

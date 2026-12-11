@@ -16,6 +16,10 @@ const CATEGORY_EMOJI: Record<string, string> = {
 type Props = Pick<FeedPrompt, 'cover_url' | 'cover_credit' | 'video_id' | 'video_short' | 'source_name' | 'source_url' | 'category' | 'auto_kind' | 'title'> & {
   /** `thread` plays the video inline and shows the source link; `card` is a still preview. */
   variant: 'card' | 'thread';
+  /** Feed: this post is the one on screen, so its video plays (muted) like Instagram. */
+  active?: boolean;
+  /** Feed: tapping the still picture opens the thread. */
+  onPressCover?: () => void;
 };
 
 /**
@@ -25,7 +29,6 @@ type Props = Pick<FeedPrompt, 'cover_url' | 'cover_credit' | 'video_id' | 'video
  */
 export function PromptCover(p: Props) {
   const { colors } = useTheme();
-  const [playing, setPlaying] = useState(false);
   const [width, setWidth] = useState(0);
   const thread = p.variant === 'thread';
   const short = !!p.video_short;
@@ -33,19 +36,14 @@ export function PromptCover(p: Props) {
   if (!p.cover_url && !p.auto_kind) return null;
 
   const visual = p.cover_url ? (
-    playing && thread && p.video_id ? (
-      <VideoPlayer videoId={p.video_id} short={short} />
+    p.video_id && (thread || p.active) ? (
+      <VideoPlayer videoId={p.video_id} short={short} autoPlay startMuted={!thread} />
     ) : (
-      <Pressable
-        accessibilityRole={thread && p.video_id ? 'button' : undefined}
-        accessibilityLabel={p.video_id ? 'Play video' : undefined}
-        disabled={!(thread && p.video_id)}
-        onPress={() => setPlaying(true)}
-        style={{ backgroundColor: '#000' }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={p.title} disabled={!p.onPressCover} onPress={p.onPressCover} style={{ backgroundColor: '#000' }}>
         <Image
           source={{ uri: p.cover_url }}
           contentFit="cover"
-          style={thread ? { width: '100%', height: threadHeight, backgroundColor: colors.surface2 } : { width: '100%', aspectRatio: short ? 4 / 5 : 16 / 9, backgroundColor: colors.surface2 }}
+          style={{ width: '100%', height: threadHeight, backgroundColor: colors.surface2 }}
           accessibilityLabel={p.title}
         />
         {p.video_id ? (

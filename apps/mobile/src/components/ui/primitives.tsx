@@ -20,9 +20,9 @@ import { SvgXml } from 'react-native-svg';
 import { useTheme } from '@/theme/theme-provider';
 import { radius, withAlpha } from '@/theme/tokens';
 
-export function Card({ style, children, ...rest }: { style?: StyleProp<ViewStyle>; children: ReactNode } & Omit<PressableProps, 'style' | 'children'>) {
+export function Card({ style, children, bleed, ...rest }: { style?: StyleProp<ViewStyle>; children: ReactNode; /** Full width, edge to edge (cancels the screen's side padding). */ bleed?: boolean } & Omit<PressableProps, 'style' | 'children'>) {
   const { colors } = useTheme();
-  const s = [styles.card, { backgroundColor: colors.surface, borderColor: 'transparent' }, style];
+  const s = [styles.card, { backgroundColor: colors.surface, borderColor: 'transparent' }, bleed ? { marginHorizontal: -14, borderRadius: 0, paddingHorizontal: 16 } : null, style];
   if (rest.onPress) {
     return (
       <Pressable accessibilityRole="button" {...rest} style={s}>

@@ -16,12 +16,18 @@ function PromptCardBase({
   prompt,
   onOpen,
   onVote,
+  onDiscuss,
   voting,
+  active,
 }: {
   prompt: FeedPrompt;
   onOpen: (id: string) => void;
   onVote: (promptId: string, option: string) => void;
+  /** Opens the read-only discussion card. */
+  onDiscuss?: (id: string) => void;
   voting?: boolean;
+  /** This post is the one on screen: its video plays (muted). */
+  active?: boolean;
 }) {
   const { colors } = useTheme();
   const published = new Date(prompt.published_at);
@@ -30,39 +36,37 @@ function PromptCardBase({
 
   return (
     <View style={{ backgroundColor: colors.surface, paddingBottom: 14 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          {prompt.is_open ? (
-            <Tag live>
-              ● Live · {timeLabel(published)}
-              {prompt.is_guest ? ' · Guest host' : ''}
-              {prompt.edited_at ? ' · Edited' : ''}
-            </Tag>
-          ) : (
-            <Tag>
-              {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
-              {prompt.is_guest ? ' · Guest host' : ''}
-              {prompt.edited_at ? ' · Edited' : ''}
-            </Tag>
-          )}
-          {prompt.category ? (
-            <Text size={11} color="muted" style={{ marginLeft: 'auto' }}>
-              {prompt.category}
-            </Text>
-          ) : null}
-        </View>
-        {prompt.is_open && cover ? <MediaView item={cover} bleed /> : null}
-        {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" /> : null}
-        <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
-          <Text size={17} weight="semibold" lineHeight={22}>
-            {prompt.title}
+      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {prompt.is_open ? (
+          <Tag live>
+            ● Live · {timeLabel(published)}
+            {prompt.is_guest ? ' · Guest host' : ''}
+            {prompt.edited_at ? ' · Edited' : ''}
+          </Tag>
+        ) : (
+          <Tag>
+            {prompt.status === 'archived' ? `Archived · ${dayLabel(published)}` : dayLabel(published)}
+            {prompt.is_guest ? ' · Guest host' : ''}
+            {prompt.edited_at ? ' · Edited' : ''}
+          </Tag>
+        )}
+        {prompt.category ? (
+          <Text size={11} color="muted" style={{ marginLeft: 'auto' }}>
+            {prompt.category}
           </Text>
-          {prompt.is_open && prompt.body ? (
-            <Text size={13} color="muted" lineHeight={18} numberOfLines={2} style={{ marginTop: 4 }}>
-              {prompt.body}
-            </Text>
-          ) : null}
-        </View>
+        ) : null}
+      </Pressable>
+      {prompt.is_open && cover ? <MediaView item={cover} bleed autoplay={active} muted /> : null}
+      {prompt.is_open && !cover ? <PromptCover {...prompt} variant="card" active={active} onPressCover={() => onOpen(prompt.id)} /> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel={prompt.title} onPress={() => onOpen(prompt.id)} style={{ paddingHorizontal: 16, paddingTop: 12 }}>
+        <Text size={17} weight="semibold" lineHeight={22}>
+          {prompt.title}
+        </Text>
+        {prompt.is_open && prompt.body ? (
+          <Text size={13} color="muted" lineHeight={18} numberOfLines={2} style={{ marginTop: 4 }}>
+            {prompt.body}
+          </Text>
+        ) : null}
       </Pressable>
       {prompt.is_open ? (
         <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
@@ -77,7 +81,7 @@ function PromptCardBase({
             {prompt.is_open ? ' votes' : ''}
           </Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open discussion" onPress={() => onOpen(prompt.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open discussion" onPress={() => (onDiscuss ?? onOpen)(prompt.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
           <MessageSquare size={15} strokeWidth={1.8} color={colors.muted} />
           <Text size={12} color="muted">
             {compactNumber(prompt.comment_count)} · Discuss

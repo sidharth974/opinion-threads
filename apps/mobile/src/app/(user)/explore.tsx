@@ -72,7 +72,7 @@ function Ideas() {
         <FadeRise key={s.id} index={Math.min(i, 8)}>
           {i === 0 && open.length > 0 ? <Text size={11} weight="semibold" color="muted" style={{ marginBottom: 6, letterSpacing: 0.6 }}>OPEN FOR VOTES</Text> : null}
           {i === firstDecided && decided.length > 0 ? <Text size={11} weight="semibold" color="muted" style={{ marginBottom: 6, marginTop: open.length ? 8 : 0, letterSpacing: 0.6 }}>DECIDED</Text> : null}
-          <Card style={{ gap: 8 }}>
+          <Card bleed style={{ gap: 8 }}>
             <View style={{ flexDirection: 'row', gap: 12 }}>
               <Pressable
                 accessibilityRole="button"
@@ -131,7 +131,7 @@ function Results() {
       {!q.isLoading && !q.error && rows.length === 0 ? <EmptyState title="Nothing closed yet" message="Finished prompts will appear here with their results." /> : null}
       {rows.map((p, i) => (
         <FadeRise key={p.id} index={i}>
-          <Card onPress={() => router.push({ pathname: '/prompt/[id]', params: { id: p.id } })} style={{ gap: 6 }}>
+          <Card bleed onPress={() => router.push({ pathname: '/prompt/[id]', params: { id: p.id } })} style={{ gap: 6 }}>
             <Text size={14} weight="semibold" lineHeight={19}>
               {p.title}
             </Text>
@@ -182,7 +182,7 @@ function Leaders() {
       {q.error ? <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
       {rows.map((r, i) => (
         <FadeRise key={`${r.rank}-${r.name}`} index={i}>
-          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: r.is_me ? 1.5 : 0, borderColor: colors.accent }}>
+          <Card bleed style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: r.is_me ? 1.5 : 0, borderColor: colors.accent }}>
             <View style={{ width: 28, alignItems: 'center' }}>
               {r.rank === 1 ? <Crown size={20} strokeWidth={1.8} color={colors.accentInk} /> : <Text size={14} weight="semibold" color="muted">{r.rank}</Text>}
             </View>

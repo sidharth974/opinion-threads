@@ -266,7 +266,7 @@ export default function ThreadScreen() {
   const header = (
     <View style={{ gap: 10, paddingBottom: 12 }}>
       {prompt.media.map((m) => (
-        <MediaView key={m.id} item={m} />
+        <MediaView key={m.id} item={m} autoplay />
       ))}
       {prompt.media.length === 0 ? (
         <View style={{ marginHorizontal: -14 }}>
