@@ -14,6 +14,7 @@ import { Chip, EmptyState, ErrorState, Loading } from '@/components/ui/primitive
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { useCastVote, useCategories, useFeed, type FeedSort } from '@/lib/api/feed';
+import { categoriesForInterests, FOR_YOU_PREFIX } from '@/lib/localize';
 import { useFeedRealtime } from '@/lib/api/threads';
 import { errorMessage } from '@/lib/errors';
 import { useProfile } from '@/providers/profile-provider';
@@ -26,7 +27,9 @@ export default function FeedScreen() {
   const router = useRouter();
   const toast = useToast();
   const { colors } = useTheme();
-  const { isOwner, setViewAsUser } = useProfile();
+  const { isOwner, setViewAsUser, profile } = useProfile();
+  const forYou = useMemo(() => categoriesForInterests(profile?.interests), [profile?.interests]);
+  const forYouKey = `${FOR_YOU_PREFIX}${forYou.join(',')}`;
   const [category, setCategory] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [discuss, setDiscuss] = useState<FeedPrompt | null>(null);
@@ -138,6 +141,7 @@ export default function FeedScreen() {
               <TourTarget id="filters">
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
                   <Chip label="All" selected={category === null} onPress={() => setCategory(null)} />
+                  {forYou.length > 0 ? <Chip label="✨ For you" selected={category === forYouKey} onPress={() => setCategory(forYouKey)} /> : null}
                   {categories.data!.map((c) => (
                     <Chip key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />
                   ))}

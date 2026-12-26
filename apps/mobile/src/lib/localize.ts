@@ -25,3 +25,15 @@ export function useLocalized(p: FeedPrompt | null | undefined) {
   const lang = profile?.language;
   return useMemo(() => (p ? localizePrompt(p, lang) : p), [p, lang]);
 }
+
+/** Profile interests -> the poll categories they most likely mean (powers the "For you" feed chip). */
+const INTEREST_TO_CATEGORIES: Record<string, string[]> = {
+  Tech: ['Tech'], Gaming: ['Tech', 'Entertainment'], Politics: ['News'], Sports: ['Sports'], Music: ['Entertainment'],
+  'Movies & TV': ['Entertainment', 'Comedy'], Food: ['Food'], Science: ['Science'], Climate: ['Science', 'News'],
+  Business: ['Money'], Education: ['College'], Health: ['Lifestyle'], Travel: ['Lifestyle'], Fashion: ['Lifestyle'],
+  Books: ['Lifestyle'], Relationships: ['Lifestyle'],
+};
+export function categoriesForInterests(interests: string[] | null | undefined): string[] {
+  return [...new Set((interests ?? []).flatMap((i) => INTEREST_TO_CATEGORIES[i] ?? []))];
+}
+export const FOR_YOU_PREFIX = 'cats:';

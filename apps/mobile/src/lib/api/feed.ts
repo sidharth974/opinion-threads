@@ -24,7 +24,8 @@ export function useFeed(category: string | null, sort: FeedSort = 'latest', sear
       if (sort === 'trending') q = q.eq('is_open', true).order('vote_count', { ascending: false });
       if (sort === 'heated') q = q.eq('is_open', true).eq('is_heated', true).order('comment_count', { ascending: false });
       q = q.order('published_at', { ascending: false }).order('id', { ascending: false }).range(pageParam, pageParam + PAGE - 1);
-      if (category) q = q.eq('category', category);
+      if (category?.startsWith('cats:')) q = q.in('category', category.slice(5).split(',').filter(Boolean));
+      else if (category) q = q.eq('category', category);
       if (term) q = q.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
       const { data, error } = await q;
       if (error) throw error;
