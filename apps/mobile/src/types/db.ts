@@ -185,6 +185,8 @@ export type PromptInsights = {
 export type VoteDelta = { bucket: string; option_id: string; delta: number };
 
 export type AppConfig = {
+  /** Owner switch for the in-app feedback form. */
+  feedback_enabled: boolean;
   comments_enabled: boolean;
   require_vote_to_comment: boolean;
   allow_user_media: boolean;

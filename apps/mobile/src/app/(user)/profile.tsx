@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { Bell, ChevronRight, Hash, Dices, EyeOff, Flame, History, LifeBuoy, LogOut, Palette, PlayCircle, RotateCcw, Trash2, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
+import { type Href, useRouter } from 'expo-router';
+import { Bell, ChevronRight, Hash, MessageSquarePlus, Dices, EyeOff, Flame, History, LifeBuoy, LogOut, Palette, PlayCircle, RotateCcw, Trash2, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
@@ -15,7 +15,7 @@ import { ModeToggle, ThemePicker } from '@/features/profile-form';
 import { useMyStats } from '@/lib/api/community';
 import { useMyStreak } from '@/lib/api/streak';
 import { levelOf, xpOf } from '@/lib/progress';
-import { useRegenerateHandle, useUpdateProfile } from '@/lib/api/profile';
+import { useAppConfig, useRegenerateHandle, useUpdateProfile } from '@/lib/api/profile';
 import { signOut, deleteAccount } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
 import { shortHandle } from '@/lib/format';
@@ -55,6 +55,7 @@ export default function ProfileScreen() {
   const { start } = useTour();
   const { profile, isOwner } = useProfile();
   const update = useUpdateProfile();
+  const config = useAppConfig().data;
   const regen = useRegenerateHandle();
   const [deleting, setDeleting] = useState(false);
   const [sheet, setSheet] = useState<null | 'progress' | 'appearance' | 'privacy' | 'account' | 'topics'>(null);
@@ -176,6 +177,7 @@ export default function ProfileScreen() {
           <Row icon={Hash} title="Topics I follow" value={(profile.followed_topics?.length ?? 0) > 0 ? `${profile.followed_topics!.length} followed` : 'Pick what you see first'} onPress={() => setSheet('topics')} />
           <Row icon={EyeOff} title="Privacy" value={showName ? 'Name shown' : 'Anonymous'} onPress={() => setSheet('privacy')} />
           <Row icon={Palette} title="Appearance" value={`${pref === 'system' ? 'Auto' : pref === 'dark' ? 'Dark' : 'Light'} · ${accentThemes[accent].label}`} onPress={() => setSheet('appearance')} />
+          {config?.feedback_enabled !== false ? <Row icon={MessageSquarePlus} title="Send feedback" value="Tell the owner what to improve" onPress={() => router.push('/feedback' as Href)} /> : null}
           <Row icon={LifeBuoy} title="Account and help" onPress={() => setSheet('account')} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 }}>
             <Bell size={19} strokeWidth={1.8} color={colors.text} />

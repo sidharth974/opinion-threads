@@ -140,3 +140,8 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Weak sources:** `private.source_quality()` (Mon 12:10 IST) pauses sources with ≥6 polls in 21 days averaging <2 votes and notifies the owner.
 - **Error log (instead of Sentry):** `lib/error-reporter.ts` hooks the global handler → `report_client_error` → `client_errors`; owner screen `app/app-errors.tsx`. Native crashes are not captured (needs Sentry/Crashlytics + a DSN).
 - **Tests:** `lib/__tests__/features.test.ts`; Maestro flows in `apps/mobile/.maestro` (unverified, need a signed-in device).
+
+## In-app feedback (`0033`, JS-only on 1.4.0)
+- Profile → "Send feedback" (`app/feedback.tsx`: kind, 1-5 stars, message) → RPC `submit_feedback` (5/day/user) → `app_feedback`, an owner inbox notification ("New feedback", opens `app/feedback-inbox.tsx`) and a call to edge function `feedback-mail`.
+- Email: `supabase/functions/feedback-mail` sends via **Resend** when the secret `RESEND_API_KEY` is set (`FEEDBACK_FROM`, `FEEDBACK_TO` optional; default recipient = the owner's account email; with the default `onboarding@resend.dev` sender Resend only delivers to the Resend account's own email). A 10-minute cron sweep retries unsent rows. Deploy with `RESEND_API_KEY=... scripts/deploy-content.sh`.
+- Owner can switch the form off (`app_config.feedback_enabled`, toggle at the top of the Feedback inbox).

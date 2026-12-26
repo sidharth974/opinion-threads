@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/inter';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack, useRouter } from 'expo-router';
+import { type Href, Stack, useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -55,6 +55,7 @@ function RootStack() {
       const id = data?.prompt_id;
       if (typeof id === 'string') router.push({ pathname: '/prompt/[id]', params: { id } });
       else if (data?.route === 'spotlight') router.push('/spotlight');
+      else if (data?.route === 'feedback') router.push('/feedback-inbox' as Href);
     };
     const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data));
     // A push that arrives while the app is open refreshes the inbox and the bell badge.
@@ -104,6 +105,8 @@ function RootStack() {
           <Stack.Screen name="prompt/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
           <Stack.Screen name="watch" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="feedback" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="feedback-inbox" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="app-errors" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="spotlight" options={{ animation: 'slide_from_right' }} />

@@ -70,6 +70,7 @@ export function useRegenerateHandle() {
 }
 
 const CONFIG_DEFAULTS: AppConfig = {
+  feedback_enabled: true,
   comments_enabled: true,
   require_vote_to_comment: true,
   allow_user_media: true,

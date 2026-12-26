@@ -17,7 +17,10 @@ args=()
 [ -n "${AI_MODEL:-}" ]         && args+=("AI_MODEL=$AI_MODEL")
 [ -n "${AI_BASE_URL:-}" ]      && args+=("AI_BASE_URL=$AI_BASE_URL")
 [ -n "${YOUTUBE_API_KEY:-}" ]  && args+=("YOUTUBE_API_KEY=$YOUTUBE_API_KEY")
+[ -n "${RESEND_API_KEY:-}" ]   && args+=("RESEND_API_KEY=$RESEND_API_KEY")   # emails in-app feedback to the owner
+[ -n "${FEEDBACK_FROM:-}" ]    && args+=("FEEDBACK_FROM=$FEEDBACK_FROM")
+[ -n "${FEEDBACK_TO:-}" ]      && args+=("FEEDBACK_TO=$FEEDBACK_TO")
 if [ ${#args[@]} -gt 0 ]; then npx supabase secrets set --project-ref "$REF" "${args[@]}"; fi
 
-npx supabase functions deploy content-collect content-write --project-ref "$REF" --no-verify-jwt
+npx supabase functions deploy content-collect content-write feedback-mail --project-ref "$REF" --no-verify-jwt
 echo "Done. Check it: select * from public.content_sources; (last_fetched_at fills in within 10 minutes)"

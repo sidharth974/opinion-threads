@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { type Href, useFocusEffect, useRouter } from 'expo-router';
 import { ArrowUp, Bell, Flame, Lightbulb, Megaphone, MessageCircle, Smile, Sparkles, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
@@ -68,6 +68,7 @@ export default function NotificationsScreen() {
   const open = (n: AppNotification) => {
     if (!n.read_at) mark.mutate([n.id]);
     if (n.data?.prompt_id) router.push({ pathname: '/prompt/[id]', params: { id: n.data.prompt_id } });
+    else if (n.data?.route === 'feedback') router.push('/feedback-inbox' as Href);
     else if (n.data?.route === 'spotlight' || n.kind === 'spotlight_won' || n.kind === 'spotlight_reminder') router.push('/spotlight');
   };
 

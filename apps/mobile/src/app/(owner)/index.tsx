@@ -168,6 +168,20 @@ export default function DashboardScreen() {
           </Text>
         </Card>
 
+        <Card onPress={() => router.push('/feedback-inbox' as Href)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text size={14} weight="semibold">
+              Feedback
+            </Text>
+            <Text size={11.5} color="muted">
+              What members send from the app
+            </Text>
+          </View>
+          <Text size={12} color="accentInk">
+            Open
+          </Text>
+        </Card>
+
         <Card onPress={() => router.push('/app-errors' as Href)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}>
             <Text size={14} weight="semibold">
