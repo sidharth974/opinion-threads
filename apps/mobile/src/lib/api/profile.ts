@@ -21,6 +21,7 @@ export type ProfilePatch = Partial<
     | 'avatar_color'
     | 'accent_theme'
     | 'show_on_leaderboard'
+    | 'language'
   >
 >;
 

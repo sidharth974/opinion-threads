@@ -10,13 +10,14 @@ import { PromptCover } from '@/components/prompt-cover';
 import { Avatar, Badge } from '@/components/ui/primitives';
 import { Tag, Text } from '@/components/ui/text';
 import { compactNumber, dayLabel, timeLabel } from '@/lib/format';
+import { useLocalized } from '@/lib/localize';
 import { useProfile } from '@/providers/profile-provider';
 import { useTheme } from '@/theme/theme-provider';
 import type { FeedPrompt } from '@/types/db';
 
 /** Instagram-style post: full-width, edge-to-edge media, then the question and a simple tap-to-vote list. */
 function PromptCardBase({
-  prompt,
+  prompt: rawPrompt,
   onOpen,
   onVote,
   onDiscuss,
@@ -34,6 +35,7 @@ function PromptCardBase({
 }) {
   const { colors } = useTheme();
   const { profile } = useProfile();
+  const prompt = useLocalized(rawPrompt);
   const published = new Date(prompt.published_at);
   const cover = prompt.media[0];
   const hasMedia = prompt.is_open && (!!cover || !!prompt.cover_url || !!prompt.auto_kind);

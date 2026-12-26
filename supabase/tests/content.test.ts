@@ -28,3 +28,14 @@ assert.equal(validateDraft(JSON.stringify({ question: 'Is this a great film? See
 assert.equal(validateDraft(JSON.stringify({ question: 'Is this a great film to watch?', options: ['A', 'a'] }), blocked, null), 'duplicate_options');
 assert.equal(validateDraft(JSON.stringify({ question: 'Short?', options: ['A', 'B'] }), blocked, null), 'bad_question_length');
 console.log('content helpers OK');
+
+// Hindi + article are optional extras: a good English poll survives a bad Hindi block.
+{
+  const base = { question: 'Is this a great film to watch?', description: 'A short context line.', options: ['Yes', 'No'], category: 'Sports' };
+  const art = 'This question is about films. '.repeat(10);
+  const ok = validateDraft(JSON.stringify({ ...base, article: art, hi: { question: 'क्या यह फिल्म देखने लायक है?', description: 'संक्षिप्त जानकारी।', options: ['हाँ', 'नहीं'], article: 'यह सवाल फिल्मों के बारे में है। '.repeat(10) } }), blocked, null);
+  assert.ok(typeof ok !== 'string'); if (typeof ok !== 'string') { assert.equal(ok.i18n?.hi.options[1], 'नहीं'); assert.ok(ok.article); }
+  const bad = validateDraft(JSON.stringify({ ...base, hi: { question: 'english only question here', options: ['a'] } }), blocked, null);
+  assert.ok(typeof bad !== 'string'); if (typeof bad !== 'string') { assert.equal(bad.i18n, null); assert.equal(bad.article, null); }
+}
+console.log('hindi/article OK');

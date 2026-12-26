@@ -34,6 +34,7 @@ export type Profile = {
   theme_pref: ThemePref;
   push_enabled: boolean;
   show_on_leaderboard?: boolean;
+  language?: 'en' | 'hi';
   gender: 'female' | 'male' | 'non_binary' | 'self_describe' | 'prefer_not' | null;
   age_range: '13_17' | '18_24' | '25_34' | '35_44' | '45_54' | '55_plus' | null;
   bio: string | null;
@@ -72,6 +73,8 @@ export type FeedPrompt = {
   article?: string | null;
   /** At least 10 votes and a near-even split. */
   is_heated?: boolean;
+  /** Translations written with the post (currently Hindi). */
+  i18n?: { hi?: { title: string; body: string | null; options: string[]; article: string | null } } | null;
   source_name?: string | null;
   source_url?: string | null;
   auto_kind?: 'daily' | 'quick' | null;

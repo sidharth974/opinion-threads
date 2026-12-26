@@ -40,6 +40,7 @@ import { errorMessage } from '@/lib/errors';
 import { useAttachments, type PickMode } from '@/lib/media';
 import { dayTimeLabel, formatBytes } from '@/lib/format';
 import { buildThreadTree, flattenTree, type FlatThread, type ThreadNode } from '@/lib/threads';
+import { useLocalized } from '@/lib/localize';
 import { useProfile } from '@/providers/profile-provider';
 import { TourTarget } from '@/providers/tour-provider';
 import { percentages } from '@/lib/polls';
@@ -73,7 +74,7 @@ export default function ThreadScreen() {
   const config = configQ.data!;
   useThreadRealtime(promptId);
 
-  const prompt = promptQ.data;
+  const prompt = useLocalized(promptQ.data);
   const open = !!prompt?.is_open;
   const archived = prompt?.status === 'archived';
   const resultsQ = usePromptResults(promptId, !!prompt && (!!prompt.my_vote || archived || moderating), open);

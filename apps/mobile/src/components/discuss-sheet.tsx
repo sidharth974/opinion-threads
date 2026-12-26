@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 
 import { Avatar } from '@/components/ui/primitives';
 import { Sheet } from '@/components/ui/sheet';
+import { useLocalized } from '@/lib/localize';
 import { Text } from '@/components/ui/text';
 import { useThreads } from '@/lib/api/threads';
 import { compactNumber } from '@/lib/format';
@@ -12,9 +13,10 @@ import { useTheme } from '@/theme/theme-provider';
 import type { FeedPrompt } from '@/types/db';
 
 /** Read-only peek at a poll's discussion, with a small banner that opens the full thread (vote, reply, react). */
-export function DiscussSheet({ prompt, onClose, onJoin }: { prompt: FeedPrompt; onClose: () => void; onJoin: () => void }) {
+export function DiscussSheet({ prompt: rawPrompt, onClose, onJoin }: { prompt: FeedPrompt; onClose: () => void; onJoin: () => void }) {
   const { colors } = useTheme();
   const { profile } = useProfile();
+  const prompt = useLocalized(rawPrompt);
   const threads = useThreads(prompt.id);
   const top = useMemo(
     () =>

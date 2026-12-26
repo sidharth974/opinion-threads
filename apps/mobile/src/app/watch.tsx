@@ -10,10 +10,12 @@ import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { VideoPlayer, useVideoHeight } from '@/components/video-player';
 import { useCastVote, useWatchFeed } from '@/lib/api/feed';
+import { useLocalized } from '@/lib/localize';
 import { errorMessage } from '@/lib/errors';
 import type { FeedPrompt } from '@/types/db';
 
-function Page({ p, height, active, onVote, voting, onOpen }: { p: FeedPrompt; height: number; active: boolean; onVote: (id: string, o: string) => void; voting: boolean; onOpen: () => void }) {
+function Page({ p: rawP, height, active, onVote, voting, onOpen }: { p: FeedPrompt; height: number; active: boolean; onVote: (id: string, o: string) => void; voting: boolean; onOpen: () => void }) {
+  const p = useLocalized(rawP);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const vh = useVideoHeight(width, !!p.video_short);

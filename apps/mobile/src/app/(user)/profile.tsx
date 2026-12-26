@@ -204,6 +204,16 @@ export default function ProfileScreen() {
         <View style={{ padding: 10, gap: 14 }}>
           <ModeToggle value={pref} onChange={onTheme} />
           <ThemePicker value={accent} onChange={onAccent} />
+          <View style={{ gap: 8 }}>
+            <Text size={13} weight="semibold">
+              Poll language
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Chip label="English" selected={(profile.language ?? 'en') === 'en'} onPress={() => update.mutate({ language: 'en' })} />
+              <Chip label="हिन्दी" selected={profile.language === 'hi'} onPress={() => update.mutate({ language: 'hi' })} />
+            </View>
+            <Note>Hindi shows on polls that have a Hindi version. The rest stay in English.</Note>
+          </View>
         </View>
       </Sheet>
 

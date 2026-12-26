@@ -32,7 +32,7 @@ async function ask(userText: string): Promise<string> {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
             contents: [{ role: 'user', parts: [{ text: userText }] }],
-            generationConfig: { temperature: 0.7, maxOutputTokens: 1500, responseMimeType: 'application/json' },
+            generationConfig: { temperature: 0.7, maxOutputTokens: 3500, responseMimeType: 'application/json' },
           }),
         });
       } catch (e) {
@@ -54,7 +54,7 @@ async function ask(userText: string): Promise<string> {
       method: 'POST',
       signal,
       headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 1400, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
+      body: JSON.stringify({ model, max_tokens: 3000, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
     });
     if (!res.ok) throw new Error(`ai_http_${res.status}`);
     const j = await res.json();
@@ -68,7 +68,7 @@ async function ask(userText: string): Promise<string> {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 1400, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userText }] }),
+    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 3000, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userText }] }),
   });
   if (!res.ok) throw new Error(`ai_http_${res.status}`);
   const j = await res.json();
@@ -142,6 +142,7 @@ Deno.serve(async (req) => {
       title: d.title,
       body: d.body,
       article: d.article,
+      i18n: d.i18n,
       category: d.category,
       poll_options: d.poll_options,
       cover_url: cover,
