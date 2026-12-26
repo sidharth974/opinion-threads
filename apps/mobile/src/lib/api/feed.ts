@@ -34,6 +34,24 @@ export function useFeed(category: string | null, sort: FeedSort = 'latest', sear
   });
 }
 
+/** Open polls that carry a video, newest first, for the full-screen Watch pager. */
+export function useWatchFeed() {
+  return useQuery({
+    queryKey: ['feed', 'watch'] as const,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('feed_prompts')
+        .select('*')
+        .eq('is_open', true)
+        .not('video_id', 'is', null)
+        .order('published_at', { ascending: false })
+        .limit(30);
+      if (error) throw error;
+      return (data ?? []) as FeedPrompt[];
+    },
+  });
+}
+
 export function useCategories() {
   return useQuery({
     queryKey: keys.categories,

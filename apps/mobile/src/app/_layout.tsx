@@ -102,6 +102,7 @@ function RootStack() {
         <Stack.Protected guard={userMode || ownerMode}>
           <Stack.Screen name="prompt/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="watch" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="spotlight" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="suggest" options={{ presentation: 'modal' }} />

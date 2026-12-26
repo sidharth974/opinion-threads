@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join the debate – Opinion Threads</title>
+<meta name="description" content="Someone shared a poll with you on Opinion Threads. Vote, then discuss.">
+<meta property="og:title" content="Join the debate on Opinion Threads">
+<meta property="og:description" content="Pick a side, then talk it out. Anonymous by default.">
+<meta name="theme-color" content="#F6F7FA">
+<link rel="stylesheet" href="style.css">
+<style>.go{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}.go .card{max-width:420px;padding:32px 24px;display:grid;gap:16px;justify-items:center}.go .logo{width:72px;height:72px}</style>
+</head>
+<body>
+<main class="go"><div class="card">
+  <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#D1FE17"/><g transform="translate(6 6) scale(0.5)" fill="none" stroke="#101010" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></g></svg>
+  <h1 style="margin:0;font-size:26px">You’re invited to a debate</h1>
+  <p class="muted" style="margin:0">Someone shared a poll with you. Vote, then see what everyone thinks.</p>
+  <a id="open" class="btn primary" href="opinionthreads://">Open in Opinion Threads</a>
+  <a class="btn" href="https://github.com/sidharth974/opinion-threads/releases/latest/download/opinion-threads.apk">Get the Android app</a>
+  <p class="muted" style="margin:0;font-size:13px">Don’t have it yet? Install the app, then tap “Open” again.</p>
+</div></main>
+<script>
+  var id = new URLSearchParams(location.search).get('id');
+  if (id && /^[0-9a-f-]{36}$/i.test(id)) {
+    var link = 'opinionthreads://prompt/' + id;
+    document.getElementById('open').href = link;
+    if (/Android/i.test(navigator.userAgent)) setTimeout(function () { location.href = link; }, 400);
+  }
+</script>
+</body></html>

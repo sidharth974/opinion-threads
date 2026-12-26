@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { Eye, Search, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -132,6 +132,7 @@ export default function FeedScreen() {
               <Chip label="Latest" selected={sort === 'latest'} onPress={() => setSort('latest')} />
               <Chip label="🔥 Trending" selected={sort === 'trending'} onPress={() => setSort('trending')} />
               <Chip label="⚡ Heated" selected={sort === 'heated'} onPress={() => setSort('heated')} />
+              <Chip label="▶ Watch" onPress={() => router.push('/watch' as Href)} />
             </ScrollView>
             {(categories.data?.length ?? 0) > 0 ? (
               <TourTarget id="filters">

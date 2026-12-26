@@ -258,7 +258,7 @@ export default function ThreadScreen() {
     const pcts = results ? percentages(results.map((r) => Number(r.votes))) : null;
     const lines = prompt.poll_options.map((o, i) => `${o.label}${pcts ? `: ${pcts[i]}%` : ''}`);
     try {
-      await Share.share({ message: `${prompt.title}\n${lines.join('\n')}\n\nJoin the debate on Opinion Threads: https://sidharth974.github.io/opinion-threads/` });
+      await Share.share({ message: `${prompt.title}\n${lines.join('\n')}\n\nJoin the debate on Opinion Threads: https://sidharth974.github.io/opinion-threads/p.html?id=${promptId}` });
     } catch {
       /* dismissed */
     }
