@@ -68,6 +68,8 @@ export type FeedPrompt = {
   video_id?: string | null;
   /** The video is a portrait YouTube Short (the player is sized accordingly). */
   video_short?: boolean;
+  /** Blog-style background text read before voting. */
+  article?: string | null;
   source_name?: string | null;
   source_url?: string | null;
   auto_kind?: 'daily' | 'quick' | null;
@@ -85,6 +87,7 @@ export type OwnerPrompt = {
   closes_at: string | null;
   series_id: string | null;
   created_at: string;
+  article?: string | null;
 };
 
 export type ThreadState = 'visible' | 'removed' | 'deleted';

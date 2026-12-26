@@ -83,6 +83,7 @@ export type CreatePromptInput = {
   times: Date[] | null;
   closesAfterHours: number | null;
   mediaIds: string[];
+  article?: string;
 };
 
 export function useCreatePrompts() {
@@ -100,7 +101,14 @@ export function useCreatePrompts() {
         p_media_ids: v.mediaIds,
       });
       if (error) throw error;
-      return (data ?? []) as OwnerPrompt[];
+      const rows = (data ?? []) as OwnerPrompt[];
+      if (v.article?.trim()) {
+        for (const r of rows) {
+          const { error: aErr } = await supabase.rpc('owner_set_article', { p_prompt_id: r.id, p_article: v.article });
+          if (aErr) throw aErr;
+        }
+      }
+      return rows;
     },
     onSuccess: () => invalidatePrompts(qc),
   });
@@ -115,6 +123,7 @@ export type UpdatePromptInput = {
   scheduledAt?: Date | null;
   closesAt?: Date | null;
   mediaIds?: string[];
+  article?: string;
 };
 
 export function useUpdatePrompt() {
@@ -126,6 +135,7 @@ export function useUpdatePrompt() {
         body: v.body || null,
         category: v.category || null,
       };
+      if (v.article !== undefined) patch.article = v.article.trim() || null;
       if (v.options) patch.poll_options = v.options;
       if (v.scheduledAt !== undefined) patch.scheduled_at = v.scheduledAt ? v.scheduledAt.toISOString() : null;
       if (v.closesAt !== undefined) patch.closes_at = v.closesAt ? v.closesAt.toISOString() : null;
@@ -371,6 +381,32 @@ export type ContentDraft = {
   created_at: string;
 };
 export type ContentSource = { id: string; kind: string; name: string; handle: string | null; category: string | null; enabled: boolean; last_fetched_at: string | null; last_error: string | null };
+
+export type ContentHealth = {
+  last_auto_at: string | null;
+  hours_since_last: number | null;
+  tick_failures_1h: number;
+  last_tick_error: string | null;
+  drafts_ready: number;
+  drafts_pending: number;
+  items_new: number;
+  stock_left: number;
+  sources_failing: number;
+  last_collect: string | null;
+  last_write_error: string | null;
+};
+
+export function useContentHealth() {
+  return useQuery({
+    queryKey: ['owner', 'content', 'health'],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_content_health');
+      if (error) throw error;
+      return data as ContentHealth;
+    },
+  });
+}
 
 export function useContentOverview() {
   return useQuery({

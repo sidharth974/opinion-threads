@@ -54,7 +54,7 @@ async function ask(userText: string): Promise<string> {
       method: 'POST',
       signal,
       headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 500, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
+      body: JSON.stringify({ model, max_tokens: 1400, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userText }] }),
     });
     if (!res.ok) throw new Error(`ai_http_${res.status}`);
     const j = await res.json();
@@ -68,7 +68,7 @@ async function ask(userText: string): Promise<string> {
     method: 'POST',
     signal,
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 500, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userText }] }),
+    body: JSON.stringify({ model, temperature: 0.7, max_tokens: 1400, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: userText }] }),
   });
   if (!res.ok) throw new Error(`ai_http_${res.status}`);
   const j = await res.json();
@@ -141,6 +141,7 @@ Deno.serve(async (req) => {
       item_id: it.id,
       title: d.title,
       body: d.body,
+      article: d.article,
       category: d.category,
       poll_options: d.poll_options,
       cover_url: cover,

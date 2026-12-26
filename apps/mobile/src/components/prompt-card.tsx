@@ -1,7 +1,8 @@
-import { MessageSquare, Users } from 'lucide-react-native';
+import { BookOpen, MessageSquare, Users } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { readMinutes } from '@/components/article-card';
 import { Logo } from '@/components/logo';
 import { MediaView } from '@/components/media-view';
 import { PollBars } from '@/components/poll-bars';
@@ -77,6 +78,14 @@ function PromptCardBase({
           <Text size={13} color="muted" lineHeight={18} numberOfLines={2} style={{ marginTop: 4 }}>
             {prompt.body}
           </Text>
+        ) : null}
+        {prompt.is_open && prompt.article ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 }}>
+            <BookOpen size={14} strokeWidth={1.8} color={colors.accentInk} />
+            <Text size={12} weight="medium" color="accentInk">
+              Read the background · {readMinutes(prompt.article)} min
+            </Text>
+          </View>
         ) : null}
       </Pressable>
       {prompt.is_open ? (

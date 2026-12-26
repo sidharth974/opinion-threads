@@ -135,6 +135,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
 
   const [title, setTitle] = useState(loaded?.title ?? '');
   const [body, setBody] = useState(loaded?.body ?? '');
+  const [article, setArticle] = useState(loaded?.article ?? '');
   const [category, setCategory] = useState(loaded?.category ?? '');
   const [labels, setLabels] = useState<string[]>(loaded?.poll_options.map((o) => o.label) ?? []);
   const [adding, setAdding] = useState(false);
@@ -191,6 +192,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
           id: loaded.id,
           title: title.trim(),
           body: body.trim(),
+          article,
           category: category.trim(),
           options: locked ? undefined : options,
           scheduledAt: loaded.status === 'scheduled' ? start : undefined,
@@ -225,6 +227,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
       {
         title: title.trim(),
         body: body.trim(),
+        article,
         category: category.trim(),
         options,
         status,
@@ -239,6 +242,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
           );
           setTitle('');
           setBody('');
+          setArticle('');
           setCategory('');
           setLabels([]);
           setMode('once');
@@ -274,6 +278,7 @@ function ComposerForm({ loaded }: { loaded?: OwnerPrompt }) {
         </Field>
         <Field label="Context (optional)">
           <Input label="Context" value={body} onChangeText={setBody} placeholder="Add a sentence of background…" multiline maxLength={2000} />
+          <Input label="Background article (optional)" value={article} onChangeText={setArticle} placeholder={'What it is about.\n\nWhy some say yes: …\n\nWhy others say no: …'} multiline maxLength={3000} />
         </Field>
         <Field label="Category (optional)">
           <Input label="Category" value={category} onChangeText={setCategory} placeholder="Tech, Society, Work…" maxLength={30} />

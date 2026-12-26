@@ -5,6 +5,7 @@ import { FlatList, KeyboardAvoidingView, Pressable, Share, TextInput, View } fro
 import { showAlert } from '@/components/ui/dialog';
 
 import { AnimatedEmoji } from '@/components/animated-emoji';
+import { ArticleCard } from '@/components/article-card';
 import { Comment } from '@/components/comment';
 import { MediaView } from '@/components/media-view';
 import { PromptCover } from '@/components/prompt-cover';
@@ -286,6 +287,7 @@ export default function ThreadScreen() {
           {prompt.body}
         </Text>
       ) : null}
+      {prompt.article ? <ArticleCard article={prompt.article} defaultOpen={!prompt.my_vote} /> : null}
       {open && !prompt.my_vote ? (
         <TourTarget id="predict">
           <PredictRow

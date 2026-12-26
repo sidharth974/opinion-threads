@@ -6,7 +6,7 @@ import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Badge, Button, Card, EmptyState, ErrorState, Loading, Note, Switch } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
-import { useContentActions, useContentDrafts, useContentOverview, useContentSources } from '@/lib/api/owner';
+import { useContentActions, useContentDrafts, useContentHealth, useContentOverview, useContentSources } from '@/lib/api/owner';
 import { errorMessage } from '@/lib/errors';
 import { relativeTime } from '@/lib/format';
 import { useTheme } from '@/theme/theme-provider';
@@ -18,6 +18,7 @@ export default function ContentQueueScreen() {
   const ov = useContentOverview();
   const drafts = useContentDrafts();
   const sources = useContentSources();
+  const health = useContentHealth();
   const { setting, reject, source } = useContentActions();
   const o = ov.data;
   const err = (e: unknown) => toast.show(errorMessage(e), 'error');
@@ -27,6 +28,7 @@ export default function ContentQueueScreen() {
     void ov.refetch();
     void drafts.refetch();
     void sources.refetch();
+    void health.refetch();
   };
 
   return (
@@ -35,6 +37,35 @@ export default function ContentQueueScreen() {
       <Body refreshing={refreshing} onRefresh={refresh}>
         {ov.isLoading ? <Loading /> : null}
         {ov.error ? <ErrorState message={errorMessage(ov.error)} onRetry={() => void ov.refetch()} /> : null}
+        {health.data ? (() => {
+          const h = health.data;
+          const problems = [
+            h.tick_failures_1h > 0 ? `Publisher errors in the last hour (${h.tick_failures_1h}): ${h.last_tick_error ?? ''}` : null,
+            h.hours_since_last !== null && h.hours_since_last > 12 ? `No auto post for ${Math.round(h.hours_since_last)} h` : null,
+            h.drafts_ready + h.drafts_pending === 0 && h.stock_left === 0 ? 'Nothing queued and no stock left' : null,
+            h.last_write_error ? `Writer error: ${h.last_write_error}` : null,
+            h.sources_failing > 0 ? `${h.sources_failing} source${h.sources_failing === 1 ? '' : 's'} failing` : null,
+          ].filter(Boolean) as string[];
+          return (
+            <Card style={{ gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: problems.length ? colors.danger : colors.ok }} />
+                <Text size={14} weight="semibold">
+                  {problems.length ? 'Needs attention' : 'Healthy'}
+                </Text>
+                <Text size={11} color="muted" style={{ marginLeft: 'auto' }}>
+                  Last post {h.last_auto_at ? relativeTime(h.last_auto_at) : 'never'}
+                </Text>
+              </View>
+              {problems.map((p) => (
+                <Text key={p} size={12} color="danger" lineHeight={17}>
+                  • {p}
+                </Text>
+              ))}
+              {problems.length === 0 ? <Note>Posting on schedule. Collector last ran {h.last_collect ? relativeTime(h.last_collect) : 'never'}. You get an alert if it stalls.</Note> : null}
+            </Card>
+          );
+        })() : null}
         {o ? (
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
