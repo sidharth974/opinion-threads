@@ -119,3 +119,15 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Shorts only from YouTube:** landscape videos always show YouTube ads and an 'Up next' end screen in any embed (not removable), so `content-collect` keeps only Shorts unless `YT_SHORTS_ONLY=false`; the player shows the thumbnail as a poster before start and after the end. Member-uploaded videos (any shape) use `native-video.tsx` and never show ads.
 
 - **0026 (applied live):** auto-posting had stalled 13 Dec because a >120-char `cover_credit` violated a CHECK and aborted `private.tick()` every minute. Publisher now truncates credit/validates cover host, and `tick()` isolates the content step (poison draft gets rejected). Writer also caps credit at 120.
+
+## 1.3.x OTA feature drop (`0027`–`0031`, applied live)
+- **Background article:** `prompts.article` / `content_drafts.article` (≤3000 chars); the AI writes a 3-paragraph neutral explainer (context / why some say yes / why others no) with each poll; `components/article-card.tsx` shows it above the poll ("Before you vote · N min read"), the feed card links to it; owners edit it in the composer (`owner_set_article`).
+- **Health + watchdog:** `owner_content_health()` feeds a status card on Auto content; `private.content_watchdog()` (hourly) alerts the owner via a `system` notification when nothing posted for 12 h or the publisher fails 3×.
+- **Feed:** search, Trending / Heated sorts (`is_heated` = ≥10 votes and leader <58%, a flag only), "✨ For you" chip from profile interests (`lib/localize.ts`), `app/watch.tsx` full-screen vertical pager for video polls.
+- **Hindi (opt-in):** `profiles.language`, `prompts.i18n.hi` written by `content-write` (validated; dropped, not the poll, when off); `useLocalized()` swaps title/body/options/article.
+- **Notifications:** `private.result_notifications()` ("Your side won…", hourly) and `private.weekly_digest()` (Sun 12:00 IST).
+- **Auto-moderation (`0031`):** trigger hides comments matching `app_config.moderation_words` and opens a report for the owner.
+- **Share:** `docs/p.html?id=<prompt>` landing page opens `opinionthreads://prompt/<id>` (no App Links yet).
+- **Tests:** `supabase/tests/pipeline.sql` (rolled-back regression for the 13 Dec stall); `content.test.ts` covers article/Hindi.
+- Throttle note: `content_min_avg_votes` (15) caps auto-posts at 4/day while recent polls average fewer votes.
+- Edge functions (`content-write`/`content-collect`) must be redeployed (`scripts/deploy-content.sh`) for the article/Hindi/Shorts-only changes to take effect; the DB side is already live.
