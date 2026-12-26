@@ -8,7 +8,7 @@ import { StatsCard } from '@/components/stats-card';
 import { StreakCard } from '@/components/streak';
 import { AppBar, Body, Screen } from '@/components/ui/layout';
 import { Sheet, SheetAction } from '@/components/ui/sheet';
-import { Avatar, Button, Card, Note, Switch } from '@/components/ui/primitives';
+import { Avatar, Button, Card, Chip, Note, Switch } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
 import { ModeToggle, ThemePicker } from '@/features/profile-form';
