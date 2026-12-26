@@ -131,3 +131,12 @@ Additions beyond the mockup (needed for a shippable app): category field + feed 
 - **Tests:** `supabase/tests/pipeline.sql` (rolled-back regression for the 13 Dec stall); `content.test.ts` covers article/Hindi.
 - Throttle note: `content_min_avg_votes` (15) caps auto-posts at 4/day while recent polls average fewer votes.
 - Edge functions (`content-write`/`content-collect`) must be redeployed (`scripts/deploy-content.sh`) for the article/Hindi/Shorts-only changes to take effect; the DB side is already live.
+
+## 1.4.0 (native: adds `expo-sharing`; `0032` applied live)
+- **Steelman:** `threads.is_steelman`, RPC `post_steelman` (stance must differ from your vote; trigger enforces), `components/steelman-sheet.tsx`, "🧠 Steelman" tag on comments (`thread_feed.is_steelman`).
+- **Appeals:** auto-hidden comments notify the author; the author taps "Appeal" on the removed row → `appeal_thread` → an open report whose details start with `APPEAL:` (owner sees it in Users and moderation with Restore). Restoring notifies the author (`threads_notify_restored`).
+- **Follow topics:** `profiles.followed_topics` (Profile → Topics I follow); feeds the "✨ For you" chip (falls back to mapped interests).
+- **Share card:** `components/share-card.tsx` renders an SVG poster, exports a PNG via `Svg.toDataURL`, shares through `expo-sharing` (needs the native build). Share menu: image or link (`docs/p.html?id=`). Android App Links are NOT set up (needs `/.well-known/assetlinks.json` at the root of the github.io user site, which this project-pages repo can't serve).
+- **Weak sources:** `private.source_quality()` (Mon 12:10 IST) pauses sources with ≥6 polls in 21 days averaging <2 votes and notifies the owner.
+- **Error log (instead of Sentry):** `lib/error-reporter.ts` hooks the global handler → `report_client_error` → `client_errors`; owner screen `app/app-errors.tsx`. Native crashes are not captured (needs Sentry/Crashlytics + a DSN).
+- **Tests:** `lib/__tests__/features.test.ts`; Maestro flows in `apps/mobile/.maestro` (unverified, need a signed-in device).
