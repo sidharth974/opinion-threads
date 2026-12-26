@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
       category: d.category,
       poll_options: d.poll_options,
       cover_url: cover,
-      cover_credit: coverCredit,
+      cover_credit: coverCredit ? coverCredit.slice(0, 120) : null,
       video_id: it.video_id ?? null,
       video_short: it.video_short ?? false,
       source_name: it.credit ?? null,
