@@ -1,5 +1,5 @@
 import { TourTarget, useTour } from '@/providers/tour-provider';
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { Clock, Eye, FileText, MessageSquare, Pencil, Radio, Rocket, Trash2, Lock } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -161,6 +161,20 @@ export default function DashboardScreen() {
             </Text>
             <Text size={11.5} color="muted">
               Pause, set the daily limit, see what is queued
+            </Text>
+          </View>
+          <Text size={12} color="accentInk">
+            Open
+          </Text>
+        </Card>
+
+        <Card onPress={() => router.push('/app-errors' as Href)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text size={14} weight="semibold">
+              App errors
+            </Text>
+            <Text size={11.5} color="muted">
+              Crashes and uncaught errors from devices
             </Text>
           </View>
           <Text size={12} color="accentInk">

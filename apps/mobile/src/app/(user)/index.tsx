@@ -28,7 +28,7 @@ export default function FeedScreen() {
   const toast = useToast();
   const { colors } = useTheme();
   const { isOwner, setViewAsUser, profile } = useProfile();
-  const forYou = useMemo(() => categoriesForInterests(profile?.interests), [profile?.interests]);
+  const forYou = useMemo(() => ((profile?.followed_topics?.length ?? 0) > 0 ? profile!.followed_topics! : categoriesForInterests(profile?.interests)), [profile]);
   const forYouKey = `${FOR_YOU_PREFIX}${forYou.join(',')}`;
   const [category, setCategory] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);

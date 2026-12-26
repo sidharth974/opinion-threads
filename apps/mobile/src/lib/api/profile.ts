@@ -22,6 +22,7 @@ export type ProfilePatch = Partial<
     | 'accent_theme'
     | 'show_on_leaderboard'
     | 'language'
+    | 'followed_topics'
   >
 >;
 

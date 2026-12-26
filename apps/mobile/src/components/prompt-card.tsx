@@ -2,7 +2,7 @@ import { BookOpen, MessageSquare, Users } from 'lucide-react-native';
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { readMinutes } from '@/components/article-card';
+import { readMinutes } from '@/lib/article';
 import { Logo } from '@/components/logo';
 import { MediaView } from '@/components/media-view';
 import { PollBars } from '@/components/poll-bars';

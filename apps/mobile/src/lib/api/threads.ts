@@ -228,3 +228,35 @@ export function useArchivePrompt() {
 }
 
 export type { FeedPrompt };
+
+export function usePostSteelman(promptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { content: string; stance: string; parentId?: string | null }) => {
+      const { error } = await supabase.rpc('post_steelman', {
+        p_id: Crypto.randomUUID(),
+        p_prompt_id: promptId,
+        p_parent_id: v.parentId ?? null,
+        p_content: v.content,
+        p_stance: v.stance,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: keys.threads(promptId) });
+      void qc.invalidateQueries({ queryKey: keys.feedAll });
+      void qc.invalidateQueries({ queryKey: keys.streak });
+    },
+  });
+}
+
+export function useAppealThread(promptId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { threadId: string; note?: string }) => {
+      const { error } = await supabase.rpc('appeal_thread', { p_thread: v.threadId, p_note: v.note ?? null });
+      if (error) throw error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: keys.threads(promptId) }),
+  });
+}

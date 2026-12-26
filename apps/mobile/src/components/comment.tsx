@@ -32,6 +32,8 @@ export type CommentProps = {
   onPickReaction: (node: ThreadNode) => void;
   onReply: (node: ThreadNode) => void;
   onMore: (node: ThreadNode) => void;
+  /** Author of a moderator-hidden comment asks for a second look. */
+  onAppeal?: (node: ThreadNode) => void;
 };
 
 /** One reaction pill: animated emoji + count, with a small spring when tapped. */
@@ -71,7 +73,7 @@ function ReactionChip({ emoji, count, mine, onPress }: { emoji: string; count: n
   );
 }
 
-function CommentBase({ node, level, options, realName, canReply, onUpvote, onReact, onPickReaction, onReply, onMore, tourReact }: CommentProps) {
+function CommentBase({ node, level, options, realName, canReply, onUpvote, onReact, onPickReaction, onReply, onMore, onAppeal, tourReact }: CommentProps) {
   const { colors } = useTheme();
   const reactRef = useTourTarget(tourReact ? 'react' : '__none');
   const idx = options.findIndex((o) => o.id === node.stance_option);
@@ -117,6 +119,11 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
                 </Text>
               </View>
             ) : null}
+            {node.is_steelman ? (
+              <Text size={10} weight="medium" color="accentInk">
+                🧠 Steelman
+              </Text>
+            ) : null}
             {realName ? (
               <Text size={10} color="muted">
                 {realName}
@@ -146,6 +153,13 @@ function CommentBase({ node, level, options, realName, canReply, onUpvote, onRea
             {node.state === 'deleted' ? 'This comment was deleted.' : 'Removed by a moderator.'}
           </Text>
         )}
+        {!visible && node.state === 'removed' && node.is_mine && onAppeal ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Appeal" onPress={() => onAppeal(node)} hitSlop={8} style={{ alignSelf: 'flex-start', paddingVertical: 2 }}>
+            <Text size={12} weight="medium" color="accentInk">
+              Think this is a mistake? Appeal
+            </Text>
+          </Pressable>
+        ) : null}
 
         {visible
           ? node.media.map((m) => <MediaView key={m.id} item={m} />)

@@ -124,13 +124,22 @@ export default function UsersScreen() {
         ) : (
           (reports.data as OwnerReport[]).map((r) => (
             <Card key={r.id}>
-              <Tag style={{ marginBottom: 6 }}>Flagged comment · {REASONS[r.reason] ?? r.reason}</Tag>
+              <Tag style={{ marginBottom: 6 }}>{r.details?.startsWith('APPEAL:') ? 'Appeal' : 'Flagged comment'} · {REASONS[r.reason] ?? r.reason}</Tag>
               <Text size={12.5} color="text2" lineHeight={18}>“{r.thread_content}”</Text>
+              {r.details ? (
+                <Text size={11.5} color="text2" style={{ marginTop: 4 }}>
+                  {r.details}
+                </Text>
+              ) : null}
               <Text size={11} color="muted" style={{ marginTop: 4, marginBottom: 10 }}>
                 by {r.author_is_anonymous ? `${shortHandle(r.author_handle ?? 'Unknown')}${r.author_name ? ` (${r.author_name})` : ''}` : r.author_name ?? 'Deleted user'}
               </Text>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button label={r.thread_hidden ? 'Hidden' : 'Hide'} variant="outline" compact disabled={r.thread_hidden} style={{ flex: 1 }} onPress={() => hide.mutate({ threadId: r.thread_id, hidden: true, reason: r.reason }, { onError: fail })} />
+                {r.thread_hidden ? (
+                  <Button label="Restore" variant="outline" compact style={{ flex: 1 }} onPress={() => hide.mutate({ threadId: r.thread_id, hidden: false, reason: 'restored after review' }, { onSuccess: () => resolve.mutate(r.id), onError: fail })} />
+                ) : (
+                  <Button label="Hide" variant="outline" compact style={{ flex: 1 }} onPress={() => hide.mutate({ threadId: r.thread_id, hidden: true, reason: r.reason }, { onError: fail })} />
+                )}
                 {r.author_id && !r.author_banned ? (
                   <Button label="Ban user" variant="outline" danger compact style={{ flex: 1 }} onPress={() => confirmBan({ id: r.author_id!, name: r.author_name ?? 'this user', banned: false })} />
                 ) : null}

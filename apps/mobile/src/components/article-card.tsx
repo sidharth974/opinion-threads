@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
+import { readMinutes } from '@/lib/article';
 import { useTheme } from '@/theme/theme-provider';
 
-export const readMinutes = (article: string) => Math.max(1, Math.round(article.trim().split(/\s+/).length / 200));
 
 /** Blog-style background for a post, read before voting. A paragraph starting "Why …" becomes a small heading. */
 export function ArticleCard({ article, defaultOpen = true }: { article: string; defaultOpen?: boolean }) {

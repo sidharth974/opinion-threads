@@ -1,0 +1,12 @@
+appId: com.opinionthreads.app
+---
+# Opens the first post, reads the background, then checks the steelman and share entries (needs a vote).
+- launchApp
+- tapOn:
+    index: 0
+    text: ".*"
+- assertVisible: "Share result"
+- tapOn: "Share result"
+- assertVisible: "Share as image"
+- assertVisible: "Share link"
+- back

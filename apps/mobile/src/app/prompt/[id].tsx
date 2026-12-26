@@ -7,6 +7,8 @@ import { showAlert } from '@/components/ui/dialog';
 import { AnimatedEmoji } from '@/components/animated-emoji';
 import { ArticleCard } from '@/components/article-card';
 import { Comment } from '@/components/comment';
+import { ShareCard, shareCardImage } from '@/components/share-card';
+import { SteelmanSheet } from '@/components/steelman-sheet';
 import { MediaView } from '@/components/media-view';
 import { PromptCover } from '@/components/prompt-cover';
 import { CommentInput } from '@/components/comment-input';
@@ -24,10 +26,12 @@ import { useCastVote, usePrompt, usePromptResults } from '@/lib/api/feed';
 import { useAppConfig } from '@/lib/api/profile';
 import { useSetThreadHidden, useSetUserBan, useTopComments } from '@/lib/api/owner';
 import {
+  useAppealThread,
   useArchivePrompt,
   useAuthorNames,
   useDeleteThread,
   useEditThread,
+  usePostSteelman,
   usePostThread,
   useReportThread,
   useThreadRealtime,
@@ -104,6 +108,11 @@ export default function ThreadScreen() {
   const [gifOpen, setGifOpen] = useState(false);
   const inputRef = useRef<ElementRef<typeof TextInput>>(null);
   const [menu, setMenu] = useState<ThreadNode | null>(null);
+  const [steelOpen, setSteelOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const cardRef = useRef<import('react-native-svg').default>(null);
+  const steelman = usePostSteelman(promptId);
+  const appeal = useAppealThread(promptId);
   const [reporting, setReporting] = useState<ThreadNode | null>(null);
   const [editing, setEditing] = useState<ThreadNode | null>(null);
   const [editText, setEditText] = useState('');
@@ -230,6 +239,12 @@ export default function ThreadScreen() {
           setTimeout(() => inputRef.current?.focus(), 50);
         }}
         onMore={setMenu}
+        onAppeal={(n) =>
+          showAlert('Appeal this removal?', 'The owner will take another look at your comment.', [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Appeal', onPress: () => appeal.mutate({ threadId: n.id }, { onSuccess: () => toast.show('Appeal sent'), onError: (e) => toast.show(errorMessage(e), 'error') }) },
+          ])
+        }
         tourReact={item.node.id === flat[0]?.node.id}
       />
     ),
@@ -262,6 +277,14 @@ export default function ThreadScreen() {
       await Share.share({ message: `${prompt.title}\n${lines.join('\n')}\n\nJoin the debate on Opinion Threads: https://sidharth974.github.io/opinion-threads/p.html?id=${promptId}` });
     } catch {
       /* dismissed */
+    }
+  };
+
+  const shareImage = async () => {
+    try {
+      await shareCardImage(cardRef.current);
+    } catch (e) {
+      toast.show(errorMessage(e), 'error');
     }
   };
 
@@ -308,6 +331,13 @@ export default function ThreadScreen() {
         disabled={vote.isPending}
       />
       </TourTarget>
+      {open && prompt.my_vote && canComment ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Steelman the other side" onPress={() => setSteelOpen(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+          <Text size={12.5} weight="medium" color="accentInk">
+            🧠 Steelman: argue the other side
+          </Text>
+        </Pressable>
+      ) : null}
       {prompt.my_vote && prediction.data ? (
         <Text size={11.5} color="muted">
           You predicted {prompt.poll_options.find((o) => o.id === prediction.data)?.label ?? '–'}
@@ -357,7 +387,7 @@ export default function ThreadScreen() {
                   onPress={() => toggleBm.mutate(promptId, { onError: (e) => toast.show(errorMessage(e), 'error') })}>
                   <Bookmark size={19} strokeWidth={1.8} color={saved ? colors.accentInk : colors.muted} fill={saved ? colors.accentInk : 'transparent'} />
                 </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel="Share result" hitSlop={10} onPress={() => void sharePrompt()}>
+                <Pressable accessibilityRole="button" accessibilityLabel="Share result" hitSlop={10} onPress={() => setShareOpen(true)}>
                   <Share2 size={18} strokeWidth={1.8} color={colors.muted} />
                 </Pressable>
               </View>
@@ -434,6 +464,34 @@ export default function ThreadScreen() {
 
       {/* Reaction picker */}
       <GifPicker visible={gifOpen} apiKey={config.gif_api_key} onClose={() => setGifOpen(false)} onPick={(g) => { setGif(g); setGifOpen(false); }} />
+      <Sheet visible={shareOpen} onClose={() => setShareOpen(false)} title="Share this poll">
+        <SheetAction label="Share as image" icon={ImageIcon} subtitle="A poster with the question and results" onPress={() => { setShareOpen(false); setTimeout(() => void shareImage(), 250); }} />
+        <SheetAction label="Share link" icon={Share2} subtitle="Opens the poll in the app" onPress={() => { setShareOpen(false); void sharePrompt(); }} />
+      </Sheet>
+      <ShareCard
+        ref={cardRef}
+        data={{
+          title: prompt.title,
+          options: prompt.poll_options.map((o, i) => ({ label: o.label, pct: results ? percentages(results.map((r) => Number(r.votes)))[i] : null })),
+          votes: prompt.vote_count,
+          mine: prompt.poll_options.find((o) => o.id === prompt.my_vote)?.label ?? null,
+        }}
+      />
+
+      <SteelmanSheet
+        visible={steelOpen}
+        onClose={() => setSteelOpen(false)}
+        options={prompt.poll_options}
+        myVote={prompt.my_vote}
+        busy={steelman.isPending}
+        onSubmit={(stance, content) =>
+          steelman.mutate(
+            { stance, content },
+            { onSuccess: () => { setSteelOpen(false); toast.show('Steelman posted'); }, onError: (e) => toast.show(errorMessage(e), 'error') },
+          )
+        }
+      />
+
       <Sheet visible={!!reactFor} onClose={() => setReactFor(null)} title="React">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, padding: 12 }}>
           {REACTIONS.map((r) => (

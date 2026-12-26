@@ -35,6 +35,7 @@ export type Profile = {
   push_enabled: boolean;
   show_on_leaderboard?: boolean;
   language?: 'en' | 'hi';
+  followed_topics?: string[];
   gender: 'female' | 'male' | 'non_binary' | 'self_describe' | 'prefer_not' | null;
   age_range: '13_17' | '18_24' | '25_34' | '35_44' | '45_54' | '55_plus' | null;
   bio: string | null;
@@ -125,6 +126,8 @@ export type ThreadRow = {
   gif_url?: string | null;
   gif_width?: number | null;
   gif_height?: number | null;
+  /** The author argued the side they did not vote for. */
+  is_steelman?: boolean;
 };
 
 export type OwnerUser = {

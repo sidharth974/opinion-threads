@@ -1,0 +1,11 @@
+appId: com.opinionthreads.app
+---
+- launchApp
+- assertVisible: "Today"
+- assertVisible: "Latest"
+- tapOn: "🔥 Trending"
+- tapOn: "Latest"
+- tapOn: "Search"
+- inputText: "cricket"
+- hideKeyboard
+- tapOn: "Search"

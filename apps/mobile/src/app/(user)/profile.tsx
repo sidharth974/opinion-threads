@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Bell, ChevronRight, Dices, EyeOff, Flame, History, LifeBuoy, LogOut, Palette, PlayCircle, RotateCcw, Trash2, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
+import { Bell, ChevronRight, Hash, Dices, EyeOff, Flame, History, LifeBuoy, LogOut, Palette, PlayCircle, RotateCcw, Trash2, Pencil, Trophy, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { showAlert } from '@/components/ui/dialog';
@@ -46,6 +46,8 @@ function Row({ icon: Icon, title, value, onPress }: { icon: LucideIcon; title: s
   );
 }
 
+const TOPICS = ['Sports', 'Entertainment', 'Tech', 'Money', 'College', 'Food', 'Lifestyle', 'Comedy', 'Science', 'News'];
+
 export default function ProfileScreen() {
   const toast = useToast();
   const router = useRouter();
@@ -55,7 +57,7 @@ export default function ProfileScreen() {
   const update = useUpdateProfile();
   const regen = useRegenerateHandle();
   const [deleting, setDeleting] = useState(false);
-  const [sheet, setSheet] = useState<null | 'progress' | 'appearance' | 'privacy' | 'account'>(null);
+  const [sheet, setSheet] = useState<null | 'progress' | 'appearance' | 'privacy' | 'account' | 'topics'>(null);
   const stats = useMyStats().data;
   const streak = useMyStreak().data;
 
@@ -171,6 +173,7 @@ export default function ProfileScreen() {
         <Card bleed style={{ paddingVertical: 2 }}>
           <Row icon={Trophy} title="Stats and badges" value={stats ? `${stats.votes} votes` : undefined} onPress={() => setSheet('progress')} />
           <Row icon={History} title="My activity" value="Saved, votes, comments" onPress={() => router.push('/activity')} />
+          <Row icon={Hash} title="Topics I follow" value={(profile.followed_topics?.length ?? 0) > 0 ? `${profile.followed_topics!.length} followed` : 'Pick what you see first'} onPress={() => setSheet('topics')} />
           <Row icon={EyeOff} title="Privacy" value={showName ? 'Name shown' : 'Anonymous'} onPress={() => setSheet('privacy')} />
           <Row icon={Palette} title="Appearance" value={`${pref === 'system' ? 'Auto' : pref === 'dark' ? 'Dark' : 'Light'} · ${accentThemes[accent].label}`} onPress={() => setSheet('appearance')} />
           <Row icon={LifeBuoy} title="Account and help" onPress={() => setSheet('account')} />
@@ -198,6 +201,19 @@ export default function ProfileScreen() {
         {!isOwner ? (
           <SheetAction label={deleting ? 'Deleting…' : 'Delete account'} icon={Trash2} danger onPress={() => { setSheet(null); setTimeout(onDelete, 250); }} />
         ) : null}
+      </Sheet>
+
+      <Sheet visible={sheet === 'topics'} onClose={() => setSheet(null)} title="Topics I follow">
+        <View style={{ padding: 10, gap: 12 }}>
+          <Note>Followed topics fill the “For you” tab on the feed.</Note>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {TOPICS.map((t) => {
+              const list = profile.followed_topics ?? [];
+              const on = list.includes(t);
+              return <Chip key={t} label={t} selected={on} onPress={() => update.mutate({ followed_topics: on ? list.filter((x) => x !== t) : list.length >= 12 ? list : [...list, t] })} />;
+            })}
+          </View>
+        </View>
       </Sheet>
 
       <Sheet visible={sheet === 'appearance'} onClose={() => setSheet(null)} title="Appearance">

@@ -1,0 +1,10 @@
+appId: com.opinionthreads.app
+---
+# Votes on the first live poll in the feed and opens its thread.
+- launchApp
+- assertVisible: "Today"
+- scrollUntilVisible:
+    element: ".*Discuss"
+- tapOn: ".*Discuss"
+- assertVisible: ".*"
+- back

@@ -15,6 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { UpdateBanner } from '@/components/update-banner';
+import { installErrorReporter } from '@/lib/error-reporter';
 import { AppDialogHost } from '@/components/ui/dialog';
 import { ToastProvider } from '@/components/ui/toast';
 import { TourProvider } from '@/providers/tour-provider';
@@ -103,6 +104,7 @@ function RootStack() {
           <Stack.Screen name="prompt/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="compose" options={{ presentation: 'modal' }} />
           <Stack.Screen name="watch" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="app-errors" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="notifications" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="spotlight" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="suggest" options={{ presentation: 'modal' }} />
@@ -117,6 +119,7 @@ function RootStack() {
 }
 
 export default function RootLayout() {
+  useEffect(() => installErrorReporter(), []);
   useAutoUpdate();
   useApkUpdatePrompt();
   const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });

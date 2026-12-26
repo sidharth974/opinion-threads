@@ -1,0 +1,9 @@
+appId: com.opinionthreads.app
+---
+- launchApp
+- tapOn: "Profile"
+- assertVisible: "Topics I follow"
+- tapOn: "Appearance"
+- assertVisible: "Poll language"
+- tapOn: "हिन्दी"
+- tapOn: "English"

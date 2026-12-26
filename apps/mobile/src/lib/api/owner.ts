@@ -468,3 +468,15 @@ export function useContentActions() {
   });
   return { setting, reject, source };
 }
+
+export type ClientError = { id: number; message: string; stack: string | null; context: string | null; app_version: string | null; platform: string | null; created_at: string; user_label: string | null };
+export function useClientErrors() {
+  return useQuery({
+    queryKey: ['owner', 'client-errors'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('owner_list_client_errors', { p_limit: 80 });
+      if (error) throw error;
+      return (data ?? []) as ClientError[];
+    },
+  });
+}
