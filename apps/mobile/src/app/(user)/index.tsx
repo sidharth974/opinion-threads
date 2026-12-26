@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { Eye } from 'lucide-react-native';
+import { Eye, Search, X } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { NotificationBell } from '@/components/notification-bell';
 import { DiscussSheet } from '@/components/discuss-sheet';
@@ -13,13 +13,13 @@ import { AppBar, Screen } from '@/components/ui/layout';
 import { Chip, EmptyState, ErrorState, Loading } from '@/components/ui/primitives';
 import { Text } from '@/components/ui/text';
 import { useToast } from '@/components/ui/toast';
-import { useCastVote, useCategories, useFeed } from '@/lib/api/feed';
+import { useCastVote, useCategories, useFeed, type FeedSort } from '@/lib/api/feed';
 import { useFeedRealtime } from '@/lib/api/threads';
 import { errorMessage } from '@/lib/errors';
 import { useProfile } from '@/providers/profile-provider';
 import { TourTarget, useTour } from '@/providers/tour-provider';
 import { useTheme } from '@/theme/theme-provider';
-import { withAlpha } from '@/theme/tokens';
+import { fonts, withAlpha } from '@/theme/tokens';
 import type { FeedPrompt } from '@/types/db';
 
 export default function FeedScreen() {
@@ -32,7 +32,15 @@ export default function FeedScreen() {
   const [discuss, setDiscuss] = useState<FeedPrompt | null>(null);
 
   const { offer } = useTour();
-  const feed = useFeed(category);
+  const [sort, setSort] = useState<FeedSort>('latest');
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const [debounced, setDebounced] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(query), 350);
+    return () => clearTimeout(t);
+  }, [query]);
+  const feed = useFeed(category, sort, debounced);
   const categories = useCategories();
   const vote = useCastVote();
   useFeedRealtime();
@@ -81,6 +89,9 @@ export default function FeedScreen() {
                 </Text>
               </Pressable>
             ) : null}
+            <Pressable accessibilityRole="button" accessibilityLabel="Search" onPress={() => { setSearching((v) => !v); if (searching) setQuery(''); }} hitSlop={8}>
+              {searching ? <X size={20} strokeWidth={1.8} color={colors.text} /> : <Search size={20} strokeWidth={1.8} color={colors.text} />}
+            </Pressable>
             <TourTarget id="streak">
               <StreakButton />
             </TourTarget>
@@ -106,6 +117,22 @@ export default function FeedScreen() {
         ListHeaderComponent={
           <View style={{ paddingHorizontal: 14 }}>
             <SpotlightBanner />
+            {searching ? (
+              <TextInput
+                autoFocus
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search polls…"
+                placeholderTextColor={colors.muted}
+                returnKeyType="search"
+                style={{ height: 42, borderRadius: 14, paddingHorizontal: 14, marginBottom: 10, backgroundColor: colors.surface2, color: colors.text, fontFamily: fonts.regular, fontSize: 14 }}
+              />
+            ) : null}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
+              <Chip label="Latest" selected={sort === 'latest'} onPress={() => setSort('latest')} />
+              <Chip label="🔥 Trending" selected={sort === 'trending'} onPress={() => setSort('trending')} />
+              <Chip label="⚡ Heated" selected={sort === 'heated'} onPress={() => setSort('heated')} />
+            </ScrollView>
             {(categories.data?.length ?? 0) > 0 ? (
               <TourTarget id="filters">
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
@@ -134,7 +161,7 @@ export default function FeedScreen() {
           ) : feed.error ? (
             <ErrorState message={errorMessage(feed.error)} onRetry={() => void feed.refetch()} />
           ) : (
-            <EmptyState title="No prompts yet" message="New prompts appear here the moment they go live." />
+            <EmptyState title={debounced ? 'No matches' : 'No prompts yet'} message={debounced ? 'Try a different word.' : sort === 'heated' ? 'No near-even debates right now.' : 'New prompts appear here the moment they go live.'} />
           )
         }
       />

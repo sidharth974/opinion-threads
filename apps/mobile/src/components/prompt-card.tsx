@@ -79,6 +79,11 @@ function PromptCardBase({
             {prompt.body}
           </Text>
         ) : null}
+        {prompt.is_open && prompt.is_heated ? (
+          <Text size={12} weight="medium" style={{ marginTop: 6 }}>
+            ⚡ Heated: opinions are split
+          </Text>
+        ) : null}
         {prompt.is_open && prompt.article ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 }}>
             <BookOpen size={14} strokeWidth={1.8} color={colors.accentInk} />

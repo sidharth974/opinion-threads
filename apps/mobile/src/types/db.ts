@@ -70,6 +70,8 @@ export type FeedPrompt = {
   video_short?: boolean;
   /** Blog-style background text read before voting. */
   article?: string | null;
+  /** At least 10 votes and a near-even split. */
+  is_heated?: boolean;
   source_name?: string | null;
   source_url?: string | null;
   auto_kind?: 'daily' | 'quick' | null;

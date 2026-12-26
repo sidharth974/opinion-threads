@@ -19,7 +19,7 @@ focusManager.setEventListener((handle) => {
 export const keys = {
   profile: (uid: string) => ['profile', uid] as const,
   config: ['app-config'] as const,
-  feed: (category: string | null) => ['feed', category] as const,
+  feed: (category: string | null, sort = 'latest', q = '') => ['feed', category, sort, q] as const,
   feedAll: ['feed'] as const,
   categories: ['categories'] as const,
   prompt: (id: string) => ['prompt', id] as const,

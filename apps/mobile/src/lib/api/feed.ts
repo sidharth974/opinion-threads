@@ -12,18 +12,20 @@ import type { FeedPrompt } from '@/types/db';
 
 const PAGE = 20;
 
-export function useFeed(category: string | null) {
+export type FeedSort = 'latest' | 'trending' | 'heated';
+
+export function useFeed(category: string | null, sort: FeedSort = 'latest', search = '') {
+  const term = search.trim().replace(/[%,()*]/g, ' ').slice(0, 60);
   return useInfiniteQuery({
-    queryKey: keys.feed(category),
+    queryKey: keys.feed(category, sort, term),
     initialPageParam: 0,
     queryFn: async ({ pageParam }) => {
-      let q = supabase
-        .from('feed_prompts')
-        .select('*')
-        .order('published_at', { ascending: false })
-        .order('id', { ascending: false })
-        .range(pageParam, pageParam + PAGE - 1);
+      let q = supabase.from('feed_prompts').select('*');
+      if (sort === 'trending') q = q.eq('is_open', true).order('vote_count', { ascending: false });
+      if (sort === 'heated') q = q.eq('is_open', true).eq('is_heated', true).order('comment_count', { ascending: false });
+      q = q.order('published_at', { ascending: false }).order('id', { ascending: false }).range(pageParam, pageParam + PAGE - 1);
       if (category) q = q.eq('category', category);
+      if (term) q = q.or(`title.ilike.%${term}%,body.ilike.%${term}%`);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as FeedPrompt[];
