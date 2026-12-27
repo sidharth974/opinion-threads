@@ -131,12 +131,13 @@ export default function FeedScreen() {
                 style={{ height: 42, borderRadius: 14, paddingHorizontal: 14, marginBottom: 10, backgroundColor: colors.surface2, color: colors.text, fontFamily: fonts.regular, fontSize: 14 }}
               />
             ) : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
-              <Chip label="Latest" selected={sort === 'latest'} onPress={() => setSort('latest')} />
-              <Chip label="🔥 Trending" selected={sort === 'trending'} onPress={() => setSort('trending')} />
-              <Chip label="⚡ Heated" selected={sort === 'heated'} onPress={() => setSort('heated')} />
-              <Chip label="▶ Watch" onPress={() => router.push('/watch' as Href)} />
-            </ScrollView>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 22, paddingHorizontal: 4, paddingBottom: 10 }}>
+              <SortTab label="Latest" selected={sort === 'latest'} onPress={() => setSort('latest')} />
+              <SortTab label="🔥 Trending" selected={sort === 'trending'} onPress={() => setSort('trending')} />
+              <SortTab label="⚡ Heated" selected={sort === 'heated'} onPress={() => setSort('heated')} />
+              <View style={{ flex: 1 }} />
+              <SortTab label="▶ Watch" selected={false} onPress={() => router.push('/watch' as Href)} />
+            </View>
             {(categories.data?.length ?? 0) > 0 ? (
               <TourTarget id="filters">
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }}>
@@ -182,5 +183,17 @@ export default function FeedScreen() {
         />
       ) : null}
     </Screen>
+  );
+}
+
+function SortTab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable onPress={onPress} hitSlop={8} style={{ paddingVertical: 4 }}>
+      <Text size={14} weight={selected ? 'bold' : 'regular'} color={selected ? 'text' : 'muted'}>
+        {label}
+      </Text>
+      <View style={{ height: 3, borderRadius: 2, marginTop: 4, backgroundColor: selected ? colors.accent : 'transparent' }} />
+    </Pressable>
   );
 }
